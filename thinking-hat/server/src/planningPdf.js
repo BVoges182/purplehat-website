@@ -5,7 +5,7 @@ import PDFDocument from "pdfkit";
 import { budgetPack, cashMonthPack, cashWeekPack, loadPlanning, variancePack } from "./planning.js";
 
 const fontDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts");
-const logoPath = path.resolve(fontDir, "..", "..", "..", "docs", "budget-cash-refs-v2", "pdf-mockups", "src", "logo_ph.png");
+const logoPath = path.resolve(fontDir, "..", "planning", "templates", "logo_ph.png");
 
 const NAVY = "#1F3864";
 const SKY = "#CCEEFF";

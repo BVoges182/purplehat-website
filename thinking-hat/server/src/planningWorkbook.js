@@ -7,10 +7,7 @@ import JSZip from "jszip";
 const templateDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
-  "..",
-  "..",
-  "docs",
-  "budget-cash-refs-v2",
+  "planning",
   "templates",
 );
 
