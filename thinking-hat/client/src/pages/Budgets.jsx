@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { CommentaryEditor, DataChips, KpiCard, VarianceTable } from "../components/planning/widgets";
+import { CommentaryEditor, KpiCard, VarianceTable } from "../components/planning/widgets";
 import { monthLabel, planMoney, planPercent } from "../components/planning/format";
 import { Alert, Button, Card, PageIntro, SegmentedPills } from "../components/ui";
 
@@ -156,10 +156,6 @@ export default function Budgets() {
           </Button>
         </div>
       </PageIntro>
-      <DataChips
-        real="December 2026 actuals and the FY2026 year-to-date result."
-        illustrative="The FY2027 budget, the Q1 reforecast, and the commentary draft."
-      />
       {error ? <div className="mt-4"><Alert>{error}</Alert></div> : null}
       <div className="mt-4 max-w-xl">
         <SegmentedPills

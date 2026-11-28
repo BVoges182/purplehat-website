@@ -10,7 +10,7 @@ const templateDir = path.resolve(
   "..",
   "..",
   "docs",
-  "budget-cash-refs",
+  "budget-cash-refs-v2",
   "templates",
 );
 

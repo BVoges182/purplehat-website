@@ -32,17 +32,6 @@ export function TonePill({ tone, children }) {
   return <span className={`inline-flex px-2 py-0.5 text-xs font-semibold ${PILL[tone] || PILL.green}`}>{children}</span>;
 }
 
-export function DataChips({ real, illustrative }) {
-  return (
-    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mute">
-      <span className="bg-band px-2 py-0.5 font-display text-xs font-semibold tracking-[0.08em] text-heading">Real demo data</span>
-      <span>{real}</span>
-      <span className="bg-[var(--illustrative-bg)] px-2 py-0.5 font-display text-xs font-semibold tracking-[0.08em] text-[var(--illustrative-text)]">Illustrative</span>
-      <span>{illustrative}</span>
-    </p>
-  );
-}
-
 function sectionTitle(section) {
   if (section === "revenue") return "Net revenue";
   if (section === "cogs") return "Cost of goods sold";

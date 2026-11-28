@@ -2282,7 +2282,8 @@ app.get("/api/me/planning/budgets/2027/xlsx", requireAuth, async (req, res) => {
   if (!planningGate(req, res)) return;
   try {
     sendPlanningXlsx(res, await buildBudgetWorkbook(), PLANNING_FILES.budget);
-  } catch {
+  } catch (error) {
+    console.error("[planning] Could not build the workbook:", error?.message || error);
     res.status(500).json({ error: "Could not build the workbook." });
   }
 });
@@ -2291,7 +2292,8 @@ app.get("/api/me/planning/budget-vs-actual/2026-12/xlsx", requireAuth, async (re
   if (!planningGate(req, res)) return;
   try {
     sendPlanningXlsx(res, await buildVarianceWorkbook(), PLANNING_FILES.variance);
-  } catch {
+  } catch (error) {
+    console.error("[planning] Could not build the workbook:", error?.message || error);
     res.status(500).json({ error: "Could not build the workbook." });
   }
 });
@@ -2300,7 +2302,8 @@ app.get("/api/me/planning/cash/13-week/xlsx", requireAuth, async (req, res) => {
   if (!planningGate(req, res)) return;
   try {
     sendPlanningXlsx(res, await buildWeekWorkbook(), PLANNING_FILES.week);
-  } catch {
+  } catch (error) {
+    console.error("[planning] Could not build the workbook:", error?.message || error);
     res.status(500).json({ error: "Could not build the workbook." });
   }
 });
@@ -2309,7 +2312,8 @@ app.get("/api/me/planning/cash/monthly/2027/xlsx", requireAuth, async (req, res)
   if (!planningGate(req, res)) return;
   try {
     sendPlanningXlsx(res, await buildMonthWorkbook(), PLANNING_FILES.month);
-  } catch {
+  } catch (error) {
+    console.error("[planning] Could not build the workbook:", error?.message || error);
     res.status(500).json({ error: "Could not build the workbook." });
   }
 });

@@ -77,9 +77,16 @@ test("budget PDF follows the five-page report", async () => {
   assert.equal(pageCount(buffer), 5);
   assert.match(buffer.toString("latin1"), /595\.28 841\.89/);
   assert.match(buffer.toString("latin1"), /841\.89 595\.28/);
-  const month = variancePack().month;
+  const variance = variancePack();
+  const month = variance.month;
   assert.equal(month.kpis.netRevenue.actual, 86700);
   assert.equal(month.kpis.netIncome.actual, 7760);
+  assert.equal(month.kpis.netIncome.budget, 11040);
+  assert.equal(month.kpis.redLines.length, 1);
+  assert.equal(month.kpis.redLines[0].key, "online_product_sales");
+  assert.equal(variance.ytd.kpis.redLines.length, 0);
+  assert.equal(variance.ytd.kpis.netRevenue.actual, 712800);
+  assert.equal(variance.ytd.kpis.netIncome.actual, 19070);
   assert.equal(month.rows.find((row) => row.key === "online_product_sales").budget, 92000);
   assert.equal(PLANNING_FILES.budgetPdf, "PurpleHatDemo_Budget_report.pdf");
 });

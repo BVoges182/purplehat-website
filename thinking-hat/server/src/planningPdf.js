@@ -5,7 +5,7 @@ import PDFDocument from "pdfkit";
 import { budgetPack, cashMonthPack, cashWeekPack, loadPlanning, variancePack } from "./planning.js";
 
 const fontDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts");
-const logoPath = path.resolve(fontDir, "..", "..", "..", "docs", "budget-cash-refs", "pdf-mockups", "src", "logo_ph.png");
+const logoPath = path.resolve(fontDir, "..", "..", "..", "docs", "budget-cash-refs-v2", "pdf-mockups", "src", "logo_ph.png");
 
 const NAVY = "#1F3864";
 const SKY = "#CCEEFF";
@@ -905,7 +905,7 @@ function cashPages(generated) {
       y = drawBars(doc, 34, y, doc.page.width - 68, 210, { labels, values: closings, minimum });
       y += 8;
       const head = closings.map((value) => value - minimum);
-      drawTable(doc, y, {
+      const tableEnd = drawTable(doc, y, {
         width: doc.page.width - 68,
         columns: weekColumns(doc.page.width - 68, ""),
         rows: [
@@ -917,13 +917,12 @@ function cashPages(generated) {
         headerHeight: 20,
       });
       const summit = week.lines.find((line) => line.key === "summit");
-      drawWrapped(
+      drawCallout(
         doc,
         `Closing bank stays ${low.amount >= minimum ? "above" : "below"} the ${dollars(minimum)} minimum in the base case. The tightest week is week ${low.week} (w/c ${formatIso(low.start)}), with ${dollars(low.amount)} in the bank. Week 10 includes the Summit Supplies balance of ${dollars(summit?.weekly?.[9] || 0)}. Bars are closing bank. The dashed line is the minimum. A bar is red when closing bank is below the minimum.`,
         34,
-        doc.page.height - 78,
+        tableEnd + 8,
         doc.page.width - 68,
-        { size: 7.4, color: INK },
       );
       drawFooter(doc, `Minimum cash ${dollars(minimum)} · base case`, page, 6);
     };
@@ -1054,7 +1053,7 @@ function cashPages(generated) {
       rows.push(moneyCells("Headroom vs $50,000 minimum", closing.map((value) => value - minimum), { kind: "memo", dash: false, neg: true, total: closing[closing.length - 1] - minimum }));
       y = drawTable(doc, y, { width, columns, rows, fontSize: 6.2, rowHeight: 11, headerHeight: 14 });
       y = drawCardTitle(doc, y + 6, "Closing bank by month");
-      drawBars(doc, 34, y, width, 118, {
+      const chartEnd = drawBars(doc, 34, y, width, 118, {
         labels: month.periods.map((period) => MONTHS[Number(period.slice(5)) - 1]),
         values: closing,
         minimum,
@@ -1062,13 +1061,12 @@ function cashPages(generated) {
       const below = closing.map((value, index) => (value < minimum ? MONTHS[index] : null)).filter(Boolean);
       const lowIndex = closing.indexOf(Math.min(...closing));
       const marchInventory = Math.abs(rowMap.changeInventory.values[2] || 0);
-      drawWrapped(
+      drawCallout(
         doc,
         `Closing bank is below the ${dollars(minimum)} minimum in ${below[0]}–${below[below.length - 1]} 2027. The low point is ${dollars(closing[lowIndex])} in ${MONTHS[lowIndex]}. December closes at ${dollars(closing[closing.length - 1])}. March includes an inventory movement of ${dollars(marchInventory)}, and April includes ${month.assumptions.capex}.`,
         34,
-        doc.page.height - 72,
+        chartEnd + 4,
         width,
-        { size: 7, color: MUTED },
       );
       drawFooter(doc, "FY2027 monthly indirect cash forecast · budget version fy2027-v1", page, 6);
     };

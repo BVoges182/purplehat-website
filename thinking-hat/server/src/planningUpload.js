@@ -579,6 +579,7 @@ export async function parseCashWorkbook(buffer) {
     lines: lines.map((line) => ({ key: line.key, label: line.label, total: line.weekly.reduce((sum, value) => sum + value, 0) })),
     totals: {
       openingCash: openingCash == null ? null : Math.round(openingCash),
+      week13Closing: positions?.base.week13Closing ?? null,
       baseLow: positions?.base.low?.amount ?? null,
       downsideLow: positions?.downside.low?.amount ?? null,
       upsideLow: positions?.upside.low?.amount ?? null,

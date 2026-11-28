@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { planMoney, shortMonth, weekLabel } from "../components/planning/format";
-import { CashBars, CashLineChart, DataChips, HeadroomPill, KpiCard, MoneyCells, NoteList } from "../components/planning/widgets";
+import { CashBars, CashLineChart, HeadroomPill, KpiCard, MoneyCells, NoteList } from "../components/planning/widgets";
 import { Alert, Button, Card, PageIntro, SegmentedPills } from "../components/ui";
 
 function ageingTotal(ageing) {
@@ -76,14 +76,6 @@ export default function CashForecast() {
           <Button type="button" variant="secondary" onClick={() => downloadPdf()}>Download PDF</Button>
         </div>
       </PageIntro>
-      <DataChips
-        real={view === "week"
-          ? "31 December 2026 opening bank, receivables, and payables."
-          : "July to December 2026 closing cash and the 31 December opening bank."}
-        illustrative={view === "week"
-          ? "2027 receipts, payments, timing, and the three scenarios."
-          : "The FY2027 bridge, working capital, capex, and drawings."}
-      />
       {error ? <div className="mt-4"><Alert>{error}</Alert></div> : null}
       <div className="mt-4 max-w-md">
         <SegmentedPills
@@ -122,7 +114,7 @@ export default function CashForecast() {
             <p className="mt-1 text-sm text-mute">Base is the solid line. Downside and upside are dashed. The band under the minimum is the shortfall.</p>
             <CashLineChart positions={week.positions} minimum={week.minimumCash} />
             {week.accuracyLastCycle ? (
-              <p className="mt-2 text-sm text-mute">{week.accuracyLastCycle.label}: {week.accuracyLastCycle.pct}% · illustrative</p>
+              <p className="mt-2 text-sm text-mute">{week.accuracyLastCycle.label}: {week.accuracyLastCycle.pct}%</p>
             ) : null}
           </Card>
           <div className="grid gap-4 lg:grid-cols-2">

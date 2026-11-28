@@ -62,6 +62,7 @@ test("the cash master parses to the 13-week and monthly control totals", async (
   assert.equal(parsed.ok, true, parsed.errors.join("\n"));
   assert.equal(parsed.preview.actualsSaved, false);
   assert.equal(parsed.preview.totals.openingCash, 71970);
+  assert.equal(parsed.preview.totals.week13Closing, 58930);
   assert.equal(parsed.preview.totals.baseLow, 55550);
   assert.equal(parsed.preview.totals.downsideLow, 39139);
   assert.equal(parsed.preview.totals.upsideLow, 61156);
@@ -148,7 +149,11 @@ test("planning PDFs do not draw a line key", async () => {
     const cash = await renderCashReport({ generated: new Date(2026, 10, 28) });
     assert.equal(budget.subarray(0, 5).toString(), "%PDF-");
     assert.equal(cash.subarray(0, 5).toString(), "%PDF-");
-    assert.equal(seen.some((text) => /line_key/i.test(text)), false);
+    const drawn = seen.join("\n");
+    assert.equal(/line_key/i.test(drawn), false);
+    assert.equal(/real demo data/i.test(drawn), false);
+    assert.equal(/illustrative/i.test(drawn), false);
+    assert.equal(/unaudited/i.test(drawn), false);
     assert.ok(seen.includes("of 13 account lines"));
     assert.ok(seen.includes("Online product sales"));
     assert.ok(seen.includes("Purple Hat"));
