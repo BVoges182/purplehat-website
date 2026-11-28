@@ -149,8 +149,9 @@ test("planning PDFs do not draw a line key", async () => {
     assert.equal(budget.subarray(0, 5).toString(), "%PDF-");
     assert.equal(cash.subarray(0, 5).toString(), "%PDF-");
     assert.equal(seen.some((text) => /line_key/i.test(text)), false);
-    assert.ok(seen.includes("1 account line"));
+    assert.ok(seen.includes("of 13 account lines"));
     assert.ok(seen.includes("Online product sales"));
+    assert.ok(seen.includes("Purple Hat"));
   } finally {
     PDFDocument.prototype.text = original;
   }

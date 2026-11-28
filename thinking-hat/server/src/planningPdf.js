@@ -1,20 +1,25 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
 import { budgetPack, cashMonthPack, cashWeekPack, loadPlanning, variancePack } from "./planning.js";
 
 const fontDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts");
+const logoPath = path.resolve(fontDir, "..", "..", "..", "docs", "budget-cash-refs", "pdf-mockups", "src", "logo_ph.png");
 
-const NAVY = "#15244A";
-const LIGHT = "#E4EEF9";
-const LIGHT2 = "#CFE1F4";
-const INK = "#1B2433";
-const MUTED = "#6B778C";
-const LINE = "#D5DDE8";
+const NAVY = "#1F3864";
+const SKY = "#CCEEFF";
+const RULE = "#D5D8DE";
+const HAIR = "#E7EAEE";
+const INK = NAVY;
+const TXT = "#4A4F57";
+const MUTED = "#8F9BB1";
+const ROWALT = "#F4F6F8";
 const RED = "#C0392B";
 const GREEN = "#1E7B45";
 const AMBER = "#D98E04";
 const WHITE = "#FFFFFF";
+const KPI_BG = ["#E8E8E8", "#F0F0F0", "#F5F5F5", "#FAFAFA"];
 const COMPANY = "PurpleHat Demo, LLC";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -123,81 +128,116 @@ function addPage(doc, layout) {
   return { x: 34, width: doc.page.width - 68 };
 }
 
-function drawHeader(doc, { title, period, page, pages, badges, generated }) {
-  const x = 34;
-  const width = doc.page.width - 68;
-  doc.fillColor(MUTED).font("BodySemi").fontSize(8).text(COMPANY, x, 26, { width: width * 0.62, lineBreak: false });
-  doc.fillColor(NAVY).font("BodySemi").fontSize(8).text(`Page ${page} of ${pages}`, x, 26, { width, align: "right", lineBreak: false });
-  doc.fillColor(MUTED).font("Body").fontSize(8).text(`Generated ${generated} · USD`, x, 38, { width, align: "right", lineBreak: false });
-  doc.fillColor(NAVY).font("Condensed").fontSize(22).text(title, x, 40, { width: width * 0.7, lineBreak: false });
-  doc.fillColor(MUTED).font("Body").fontSize(8).text(period, x, 66, { width: width * 0.72, lineBreak: false });
-  let badgeX = x;
-  const badgeY = 80;
-  for (const badge of badges) {
-    const label = badge.label.toUpperCase();
-    doc.font("BodySemi").fontSize(6.2);
-    const box = doc.widthOfString(label) + 12;
-    doc.roundedRect(badgeX, badgeY, box, 12, 6).fill(badge.bg);
-    doc.fillColor(badge.fg).text(label, badgeX, badgeY + 2.6, { width: box, align: "center", lineBreak: false });
-    badgeX += box + 4;
-  }
-  const rule = 98;
-  doc.moveTo(x, rule).lineTo(x + width, rule).lineWidth(1.3).strokeColor(NAVY).stroke();
-  return rule + 8;
+function trackedText(doc, text, x, y, { font, size, color, tracking = 1.2, align, width }) {
+  doc.font(font).fontSize(size).fillColor(color);
+  const chars = [...String(text)];
+  const widths = chars.map((char) => doc.widthOfString(char));
+  const total = widths.reduce((sum, value) => sum + value, 0) + tracking * Math.max(chars.length - 1, 0);
+  let cursor = align === "right" && width ? x + width - total : x;
+  chars.forEach((char, index) => {
+    doc.text(char, cursor, y, { lineBreak: false });
+    cursor += widths[index] + tracking;
+  });
 }
 
-function drawFooter(doc, left) {
+function drawLogo(doc, x, y, height) {
+  if (!fs.existsSync(logoPath)) return 0;
+  doc.image(logoPath, x, y, { height });
+  return height;
+}
+
+function drawHeader(doc, { cover = false, kicker = "", period = "", right = "", generated = "" }) {
   const x = 34;
   const width = doc.page.width - 68;
-  const y = doc.page.height - 26;
-  doc.moveTo(x, y).lineTo(x + width, y).lineWidth(0.4).strokeColor(LINE).stroke();
-  doc.fillColor(MUTED).font("Body").fontSize(7);
-  doc.text(left, x, y + 5, { width: width * 0.68, lineBreak: false });
-  doc.text("Demo data · Unaudited · PurpleHat Demo, LLC", x, y + 5, { width, align: "right", lineBreak: false });
+  const top = 26;
+  if (cover) {
+    const logoH = 46;
+    drawLogo(doc, x, top, logoH);
+    const textX = x + 54;
+    trackedText(doc, "PURPLE HAT", textX, top + 10, { font: "BodySemi", size: 8, color: NAVY, tracking: 1.5 });
+    doc.fillColor(TXT).font("Body").fontSize(8).text("Thinking Hat", textX, top + 22, { lineBreak: false });
+    trackedText(doc, String(kicker).toUpperCase(), x, top + 10, { font: "BodySemi", size: 8, color: NAVY, tracking: 1.3, align: "right", width });
+    doc.fillColor(TXT).font("Body").fontSize(7.5).text(`Generated ${generated} · USD`, x, top + 24, { width, align: "right", lineBreak: false });
+    const titleY = top + logoH + 8;
+    doc.fillColor(NAVY).font("Condensed").fontSize(22).text(COMPANY, x, titleY, { width, lineBreak: false });
+    doc.fillColor(NAVY).font("Body").fontSize(9).text(period, x, titleY + 26, { width, lineBreak: false });
+    const rule = titleY + 42;
+    doc.moveTo(x, rule).lineTo(x + width, rule).lineWidth(1.3).strokeColor(NAVY).stroke();
+    return rule + 10;
+  }
+  const logoH = 20;
+  drawLogo(doc, x, top, logoH);
+  doc.fillColor(NAVY).font("Condensed").fontSize(12).text(COMPANY, x + 26, top + 4, { lineBreak: false });
+  doc.fillColor(TXT).font("Body").fontSize(8).text(right || period, x, top + 5, { width, align: "right", lineBreak: false });
+  const rule = top + logoH + 8;
+  doc.moveTo(x, rule).lineTo(x + width, rule).lineWidth(0.7).strokeColor(RULE).stroke();
+  return rule + 12;
+}
+
+function drawFooter(doc, left, page, pages) {
+  const x = 34;
+  const width = doc.page.width - 68;
+  const y = doc.page.height - 28;
+  if (left) {
+    doc.fillColor(MUTED).font("Body").fontSize(7).text(left, x, y - 12, { width, lineBreak: false });
+  }
+  doc.moveTo(x, y).lineTo(x + width, y).lineWidth(0.6).strokeColor(RULE).stroke();
+  doc.fillColor(NAVY).font("BodySemi").fontSize(7).text("Purple Hat", x, y + 5, { lineBreak: false });
+  const brandWidth = doc.widthOfString("Purple Hat");
+  doc.fillColor(MUTED).font("Body").fontSize(7).text("·", x + brandWidth + 4, y + 5, { lineBreak: false });
+  doc.fillColor(TXT).text(COMPANY, x + brandWidth + 12, y + 5, { lineBreak: false });
+  doc.fillColor(TXT).text(`${page} / ${pages}`, x, y + 5, { width, align: "right", lineBreak: false });
 }
 
 function drawCardTitle(doc, y, title, note) {
-  doc.fillColor(NAVY).font("Condensed").fontSize(11).text(title, 34, y, { lineBreak: false });
+  doc.fillColor(NAVY).font("Condensed").fontSize(14).text(title, 34, y, { width: doc.page.width - 68, lineBreak: false });
   if (note) {
-    const used = doc.widthOfString(title);
-    doc.fillColor(MUTED).font("Body").fontSize(7.5).text(note, 42 + used, y + 2, { lineBreak: false });
+    doc.fillColor(TXT).font("Body").fontSize(7.5).text(note, 34, y + 16, { width: doc.page.width - 68, lineBreak: false });
+    return y + 30;
   }
-  return y + 15;
+  return y + 18;
 }
 
 function drawKpis(doc, y, cards) {
   const x0 = 34;
-  const gap = 8;
-  const width = (doc.page.width - 68 - gap * (cards.length - 1)) / cards.length;
-  const height = 64;
+  const width = (doc.page.width - 68) / cards.length;
+  const height = 62;
   cards.forEach((card, index) => {
-    const x = x0 + index * (width + gap);
-    doc.roundedRect(x, y, width, height, 4).lineWidth(0.7).fillAndStroke(WHITE, LINE);
-    doc.fillColor(MUTED).font("BodySemi").fontSize(6.5).text(card.label.toUpperCase(), x + 7, y + 6, { width: width - 14, lineBreak: false });
-    doc.fillColor(card.valueColor || NAVY).font("Condensed").fontSize(16).text(card.value, x + 7, y + 18, { width: width - 14, lineBreak: false });
-    doc.fillColor(MUTED).font("Body").fontSize(7).text(card.detail || "", x + 7, y + 38, { width: width - 14, lineBreak: false });
-    if (card.note) {
-      doc.fillColor(card.noteColor || MUTED).font("BodySemi").fontSize(7).text(card.note, x + 7, y + 48, { width: width - 14, lineBreak: false });
-    }
+    const x = x0 + index * width;
+    doc.rect(x, y, width, height).fill(KPI_BG[index] || KPI_BG[3]);
+    const pad = 8;
+    doc.fillColor(TXT).font("Body").fontSize(6.3).text(String(card.label || "").toUpperCase(), x + pad, y + 6, { width: width - pad * 2, lineBreak: false });
+    doc.fillColor(card.valueColor || NAVY).font("Condensed").fontSize(16).text(card.value, x + pad, y + 16, { width: width - pad * 2, lineBreak: false });
+    if (card.detail) doc.fillColor(TXT).font("Body").fontSize(6.6).text(card.detail, x + pad, y + 36, { width: width - pad * 2, lineBreak: false });
+    if (card.note) doc.fillColor(card.noteColor || TXT).font("Body").fontSize(6.6).text(card.note, x + pad, y + 46, { width: width - pad * 2, lineBreak: false });
   });
-  return y + height + 8;
+  return y + height + 10;
+}
+
+function drawCallout(doc, text, x, y, width) {
+  doc.font("Body").fontSize(8);
+  const height = doc.heightOfString(text, { width: width - 16 }) + 10;
+  doc.rect(x, y, width, height).fill(ROWALT);
+  doc.rect(x, y, 2.2, height).fill(NAVY);
+  doc.fillColor(NAVY).font("Body").fontSize(8).text(text, x + 8, y + 5, { width: width - 16 });
+  return y + height;
 }
 
 function drawTable(doc, y, { x = 34, width, columns, rows, fontSize = 7.4, rowHeight = 13, headerHeight = 16 }) {
   let cursor = y;
-  doc.rect(x, cursor, width, headerHeight).fill(NAVY);
   let headX = x;
   for (const column of columns) {
-    doc.fillColor(WHITE).font("BodySemi").fontSize(Math.max(5.8, fontSize - 0.5));
-    const textY = column.sub ? cursor + 1.4 : cursor + 3.2;
-    doc.text(String(column.text || "").toUpperCase(), headX + 2, textY, {
+    const label = String(column.text || "").toUpperCase();
+    const textY = column.sub ? cursor + 0.5 : cursor + 2.4;
+    doc.fillColor(NAVY).font("BodySemi").fontSize(Math.max(5.5, fontSize - 0.6));
+    doc.text(label, headX + 2, textY, {
       width: column.width - 4,
       align: column.align || "right",
       lineBreak: false,
       height: headerHeight,
     });
     if (column.sub) {
-      doc.font("Body").fontSize(Math.max(5.4, fontSize - 1.1)).text(column.sub, headX + 2, textY + 7.2, {
+      doc.fillColor(MUTED).font("Body").fontSize(Math.max(5.1, fontSize - 1.3)).text(column.sub, headX + 2, textY + 7.2, {
         width: column.width - 4,
         align: column.align || "right",
         lineBreak: false,
@@ -205,37 +245,37 @@ function drawTable(doc, y, { x = 34, width, columns, rows, fontSize = 7.4, rowHe
     }
     headX += column.width;
   }
+  doc.moveTo(x, cursor + headerHeight).lineTo(x + width, cursor + headerHeight).lineWidth(1.1).strokeColor(RULE).stroke();
   cursor += headerHeight;
   for (const row of rows) {
     const height = row.height || rowHeight;
     if (row.kind === "sec") {
-      doc.rect(x, cursor, width, height).fill("#F3F6FA");
-      doc.fillColor(NAVY).font("BodySemi").fontSize(Math.max(6, fontSize - 0.3)).text(String(row.label || "").toUpperCase(), x + 4, cursor + 2.4, {
+      doc.fillColor(NAVY).font("Condensed").fontSize(Math.max(7.2, fontSize + 0.2)).text(String(row.label || ""), x + 4, cursor + 1.2, {
         width: width - 8,
         lineBreak: false,
         height,
       });
     } else {
-      const background = row.kind === "net" ? LIGHT2 : row.kind === "sub" ? LIGHT : null;
-      if (background) doc.rect(x, cursor, width, height).fill(background);
+      if (row.kind === "sub" || row.kind === "net") doc.rect(x, cursor, width, height).fill(SKY);
       doc.save();
-      if (row.kind === "net") {
-        doc.moveTo(x, cursor).lineTo(x + width, cursor).lineWidth(1).strokeColor(NAVY).stroke();
-        doc.moveTo(x, cursor + height).lineTo(x + width, cursor + height).stroke();
+      if (row.kind === "sub" || row.kind === "net") {
+        doc.moveTo(x, cursor).lineTo(x + width, cursor).lineWidth(0.9).strokeColor(NAVY).stroke();
+        if (row.kind === "net") doc.moveTo(x, cursor + height).lineTo(x + width, cursor + height).stroke();
       } else {
-        doc.moveTo(x, cursor + height).lineTo(x + width, cursor + height).lineWidth(0.35).strokeColor("#E9EEF5").stroke();
+        doc.moveTo(x, cursor + height).lineTo(x + width, cursor + height).lineWidth(0.35).strokeColor(HAIR).stroke();
       }
       doc.restore();
       let cellX = x;
       row.cells.forEach((item, index) => {
         const column = columns[index];
         if (item?.dot) {
-          doc.circle(cellX + column.width / 2, cursor + height / 2, 3).fill(RAG[item.dot] || MUTED);
+          doc.circle(cellX + column.width / 2, cursor + height / 2, 2.6).fill(RAG[item.dot] || MUTED);
         } else if (item) {
-          const color = item.color || (row.kind === "memo" ? MUTED : row.kind === "sub" || row.kind === "net" ? NAVY : INK);
-          const pad = index === 0 && row.indent ? 10 : 3;
-          doc.fillColor(color).font(item.bold || row.kind === "sub" || row.kind === "net" ? "BodySemi" : "Body").fontSize(fontSize);
-          doc.text(item.text, cellX + pad, cursor + 2.3, {
+          const color = item.color || (row.kind === "memo" ? TXT : NAVY);
+          const pad = index === 0 && row.indent ? 12 : 3;
+          const strong = item.bold || row.kind === "sub" || row.kind === "net";
+          doc.fillColor(color).font(strong ? "Condensed" : "Body").fontSize(strong ? fontSize + 0.3 : fontSize);
+          doc.text(item.text, cellX + pad, cursor + 2.1, {
             width: column.width - pad - 3,
             align: index === 0 ? "left" : (column.align || "right"),
             lineBreak: false,
@@ -291,8 +331,8 @@ function drawChartFrame(doc, x, y, width, height, { lo, hi, ticks }) {
   const yOf = (value) => y + plotTop + ((hi - value) / (hi - lo)) * plotH;
   for (const value of ticks) {
     const line = yOf(value);
-    doc.moveTo(plotX, line).lineTo(plotX + plotW, line).lineWidth(0.4).strokeColor("#E3E9F1").stroke();
-    doc.fillColor(MUTED).font("Body").fontSize(6).text(money(value), x, line - 3, { width: 36, align: "right", lineBreak: false });
+    doc.moveTo(plotX, line).lineTo(plotX + plotW, line).lineWidth(0.4).strokeColor(HAIR).stroke();
+    doc.fillColor(TXT).font("Body").fontSize(6).text(money(value), x, line - 3, { width: 36, align: "right", lineBreak: false });
   }
   return { plotX, plotW, plotH, plotTop, yOf };
 }
@@ -318,8 +358,8 @@ function drawBars(doc, x, y, width, height, { labels, values, minimum }) {
     const bottom = yOf(Math.min(value, 0));
     const color = minimum != null && value < minimum ? RED : NAVY;
     doc.rect(center - bar / 2, top, bar, Math.max(bottom - top, 0.6)).fill(color);
-    doc.fillColor(INK).font("Body").fontSize(5.4).text(money(value), center - slot / 2, Math.max(y + 1, top - 7), { width: slot, align: "center", lineBreak: false });
-    doc.fillColor(MUTED).font("Body").fontSize(5.2).text(labels[index], center - slot / 2, y + plotTop + plotH + 2, { width: slot, align: "center", lineBreak: false });
+    doc.fillColor(NAVY).font("Body").fontSize(5.4).text(money(value), center - slot / 2, Math.max(y + 1, top - 7), { width: slot, align: "center", lineBreak: false });
+    doc.fillColor(TXT).font("Body").fontSize(5.2).text(labels[index], center - slot / 2, y + plotTop + plotH + 2, { width: slot, align: "center", lineBreak: false });
   });
   drawMinimum(doc, plotX, plotW, yOf, minimum);
   return y + height;
@@ -348,13 +388,10 @@ function drawLines(doc, x, y, width, height, { labels, series, minimum }) {
     });
   }
   labels.forEach((label, index) => {
-    doc.fillColor(MUTED).font("Body").fontSize(5.4).text(label, xOf(index) - 18, y + plotTop + plotH + 2, { width: 36, align: "center", lineBreak: false });
+    doc.fillColor(TXT).font("Body").fontSize(5.4).text(label, xOf(index) - 18, y + plotTop + plotH + 2, { width: 36, align: "center", lineBreak: false });
   });
   return y + height;
 }
-
-const REAL = { label: "Real demo data", bg: "#DCEBFA", fg: "#1F5A99" };
-const ILLUSTRATIVE = { label: "Illustrative", bg: "#F4EAD3", fg: "#8A6516" };
 
 function byKey(rows) {
   return Object.fromEntries(rows.map((row) => [row.key, row]));
@@ -363,15 +400,15 @@ function byKey(rows) {
 
 
 function bvaColumns(width) {
-  const account = Math.round(width * 0.34);
+  const account = Math.round(width * 0.36);
   const rest = (width - account) / 5;
   return [
-    { text: "Account", width: account, align: "left" },
-    { text: "Actual $", width: rest, align: "right" },
-    { text: "Budget $", width: rest, align: "right" },
-    { text: "Variance $", width: rest, align: "right" },
-    { text: "Variance %", width: rest, align: "right" },
-    { text: "Flag", width: width - account - rest * 4, align: "center" },
+    { text: "Account", sub: " ", width: account, align: "left" },
+    { text: "Actual", sub: "$", width: rest, align: "right" },
+    { text: "Budget", sub: "$", width: rest, align: "right" },
+    { text: "Variance", sub: "$", width: rest, align: "right" },
+    { text: "Variance", sub: "%", width: rest, align: "right" },
+    { text: "Flag", sub: " ", width: width - account - rest * 4, align: "center" },
   ];
 }
 
@@ -390,7 +427,7 @@ function bvaRows(rows) {
         cell(money(row.budget)),
         cell(money(row.varUsd), tone),
         cell(row.varPct == null ? "–" : percent(row.varPct), tone),
-        kind === "in" ? { dot: row.rag } : cell(""),
+        { dot: row.rag },
       ],
     };
   });
@@ -403,7 +440,7 @@ function kpiVariance(actual, budget, label) {
     value: label === "Gross margin" ? `${(actual * 100).toFixed(1)}%` : dollars(actual),
     detail: label === "Gross margin" ? `Budget ${(budget * 100).toFixed(1)}%` : `Budget ${dollars(budget)}`,
     note: label === "Gross margin"
-      ? `${(actual - budget) < 0 ? `(${Math.abs((actual - budget) * 100).toFixed(1)} pts)` : `${((actual - budget) * 100).toFixed(1)} pts`} vs budget`
+      ? `${((actual - budget) * 100).toFixed(1)} pts vs budget`
       : `${money(gap)} · ${budget ? percent(gap / Math.abs(budget)) : "–"} vs budget`,
     noteColor: label === "Gross margin"
       ? (actual < budget ? RED : actual > budget ? GREEN : INK)
@@ -462,12 +499,14 @@ function budgetPages(generated, commentaryOverride) {
   function pageBva(page, slice, period, tag) {
     return (doc) => {
       addPage(doc, "portrait");
+      const periodLine = tag === "Month"
+        ? "Budget versus actual · December 2026 · FY2026 v2"
+        : "Budget versus actual · Year to date · FY2026 v2";
       let y = drawHeader(doc, {
-        title: "BUDGETS",
-        period: `Budget versus actual · ${tag}`,
-        page,
-        pages: 5,
-        badges: [REAL, ILLUSTRATIVE],
+        cover: page === 1,
+        kicker: "Budget report",
+        period: periodLine,
+        right: periodLine,
         generated: stamp,
       });
       const accountLines = slice.rows.filter((row) => row.rowType === "input");
@@ -484,35 +523,40 @@ function budgetPages(generated, commentaryOverride) {
           label: "Lines flagged red",
           value: String(redLines.length),
           valueColor: redLines.length ? RED : NAVY,
-          detail: `${redLines.length} account line${redLines.length === 1 ? "" : "s"}`,
-          note: redLines.map((row) => row.label).join(", ") || `${amber} amber · ${green} green`,
-          noteColor: redLines.length ? RED : MUTED,
+          detail: `of ${accountLines.length} account lines`,
+          note: `${amber} amber · ${green} green`,
+          noteColor: TXT,
         },
       ]);
-      y = drawCardTitle(doc, y, period, "Budget versus actual · USD");
+      y = drawCardTitle(doc, y, period, `${COMPANY} · Budget versus actual · USD`);
       y = drawTable(doc, y, {
         width: doc.page.width - 68,
         columns: bvaColumns(doc.page.width - 68),
         rows: bvaRows(slice.rows),
         fontSize: 8,
-        rowHeight: 15,
-        headerHeight: 16,
+        rowHeight: 14.2,
+        headerHeight: 20,
       });
-      y = drawWrapped(
-        doc,
-        "Variance: positive is favourable. Revenue and profit = actual − budget; costs = budget − actual. Green is within threshold, amber is watch, and red is over 5% and over $1,000 adverse.",
-        34,
-        y + 6,
-        doc.page.width - 68,
-        { size: 7.2, color: MUTED },
-      );
+      y += 4;
+      doc.fillColor(TXT).font("Body").fontSize(7).text("Variance: positive is favourable. Revenue and profit = actual − budget; costs = budget − actual. Flag:", 34, y, { lineBreak: false });
+      const legend = [
+        [GREEN, "within threshold"],
+        [AMBER, "watch"],
+        [RED, "red (over 5% and over $1,000 adverse)."],
+      ];
+      let legendX = 34 + doc.widthOfString("Variance: positive is favourable. Revenue and profit = actual − budget; costs = budget − actual. Flag:") + 6;
+      for (const [color, label] of legend) {
+        doc.circle(legendX + 3, y + 3, 2.4).fill(color);
+        doc.fillColor(TXT).font("Body").fontSize(7).text(label, legendX + 8, y, { lineBreak: false });
+        legendX += 8 + doc.widthOfString(label) + 8;
+      }
       const reasons = Object.entries(commentary.lineReasons || {}).filter(([, text]) => String(text || "").trim());
       if (tag === "Month" && reasons.length) {
         const labels = byKey(slice.rows);
         const note = reasons.map(([key, text]) => `${labels[key]?.label || key} — ${text}`).join(" ");
-        drawWrapped(doc, `Reason noted: ${note}`, 34, y + 4, doc.page.width - 68, { size: 7.4, color: INK });
+        drawCallout(doc, `Reason noted: ${note}`, 34, y + 16, doc.page.width - 68);
       }
-      drawFooter(doc, "Actuals: real demo data agreed to the master P&L · Budget version fy2026-v2 (illustrative)");
+      drawFooter(doc, "Actuals agreed to the master P&L · Budget version fy2026-v2", page, 5);
     };
   }
 
@@ -520,14 +564,10 @@ function budgetPages(generated, commentaryOverride) {
     return (doc) => {
       addPage(doc, "portrait");
       let y = drawHeader(doc, {
-        title: "BUDGETS",
-        period: "Commentary and review trail · December 2026 · FY2026 v2",
-        page,
-        pages: 5,
-        badges: [REAL, ILLUSTRATIVE],
+        right: "Commentary and review trail · December 2026 · FY2026 v2",
         generated: stamp,
       });
-      y = drawCardTitle(doc, y, "VARIANCE COMMENTARY", `${commentary.status === "approved" ? "Approved" : "Draft"} · December 2026`);
+      y = drawCardTitle(doc, y, "Variance commentary", `${COMPANY} · ${commentary.status === "approved" ? "Approved" : "Draft"} · December 2026`);
       for (const paragraph of commentary.paragraphs) {
         y = drawWrapped(doc, paragraph.heading.toUpperCase(), 34, y, doc.page.width - 68, { font: "BodySemi", size: 8, color: NAVY });
         y = drawWrapped(doc, paragraph.text, 34, y + 1, doc.page.width - 68, { size: 8.2 }) + 6;
@@ -573,7 +613,7 @@ function budgetPages(generated, commentaryOverride) {
           { kind: "line", cells: [cell("Favourable variance is green"), cell(thresholds.favourableIsGreen ? "yes" : "no")] },
         ],
       });
-      drawFooter(doc, "Review trail from the budget versions · no extra approvals have been inferred");
+      drawFooter(doc, "Review trail from the Versions sheet and export metadata; no extra approvals have been inferred", page, 5);
     };
   }
 
@@ -581,11 +621,7 @@ function budgetPages(generated, commentaryOverride) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "BUDGETS",
-        period: "Setup and approval · FY2027 budget v1 by month",
-        page,
-        pages: 5,
-        badges: [ILLUSTRATIVE],
+        right: "Setup and approval · FY2027 budget v1 by month",
         generated: stamp,
       });
       const fy = v1.fyTotal;
@@ -620,7 +656,7 @@ function budgetPages(generated, commentaryOverride) {
           noteColor: MUTED,
         },
       ]);
-      y = drawCardTitle(doc, y, "FY2027 budget v1", "Monthly budget by line · USD");
+      y = drawCardTitle(doc, y, "FY2027 budget v1", `${COMPANY} · Monthly budget by line · USD`);
       const periods = planning.budget2027.periods;
       const account = 118;
       const width = doc.page.width - 68;
@@ -645,7 +681,7 @@ function budgetPages(generated, commentaryOverride) {
         };
       });
       drawTable(doc, y, { width, columns, rows, fontSize: 6.3, rowHeight: 11.2, headerHeight: 14 });
-      drawFooter(doc, "FY2027 budget workbook · version fy2027-v1 · all FY2027 figures are illustrative");
+      drawFooter(doc, "FY2027 budget workbook · version fy2027-v1", page, 5);
     };
   }
 
@@ -653,11 +689,7 @@ function budgetPages(generated, commentaryOverride) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "BUDGETS",
-        period: "Setup and approval · versions, drivers and Q1 reforecast",
-        page,
-        pages: 5,
-        badges: [ILLUSTRATIVE],
+        right: "Setup and approval · versions, drivers and Q1 reforecast",
         generated: stamp,
       });
       y = drawCardTitle(doc, y, "Versions and approval status");
@@ -755,24 +787,13 @@ function budgetPages(generated, commentaryOverride) {
         col,
         { size: 6.5, color: MUTED },
       );
-      const later = [v1.approvedAt, rf.preparedAt].filter((iso) => iso && iso > today);
-      if (later.length) {
-        drawWrapped(
-          doc,
-          `The FY2027 v1 approval is recorded as ${formatIso(v1.approvedAt)} and the Q1 reforecast as prepared on ${formatIso(rf.preparedAt)}. Dates after this report are shown as recorded in the workbook.`,
-          34,
-          doc.page.height - 58,
-          width,
-          { size: 7, color: MUTED },
-        );
-      }
-      drawFooter(doc, "Versions and drivers from the FY2027 budget workbook · illustrative");
+      drawFooter(doc, `Note: the FY2027 v1 approval is recorded as ${formatIso(v1.approvedAt)} and the Q1 reforecast as prepared on ${formatIso(rf.preparedAt)}, both after this report was generated (${stamp}). They are shown as recorded in the source workbook.`, page, 5);
     };
   }
 
   return [
-    pageBva(1, variance.month, "DECEMBER 2026 · FY2026 V2", "Month"),
-    pageBva(2, variance.ytd, "YEAR TO DATE · JANUARY–DECEMBER 2026 · FY2026 V2", "Year to date"),
+    pageBva(1, variance.month, "December 2026 · FY2026 v2", "Month"),
+    pageBva(2, variance.ytd, "Year to date · January–December 2026 · FY2026 v2", "Year to date"),
     pageCommentary(3),
     pageSetup(4),
     pageVersions(5),
@@ -826,16 +847,14 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
+        cover: true,
+        kicker: "Cash flow forecast",
         period: "13-week direct forecast · 4 Jan – 29 Mar 2027 · base case",
-        page,
-        pages: 6,
-        badges: [REAL, ILLUSTRATIVE],
         generated: stamp,
       });
       const last = closings[closings.length - 1];
       y = drawKpis(doc, y, [
-        { label: "Opening bank", value: dollars(week.openingCash), detail: "31 Dec 2026 · real demo data" },
+        { label: "Opening bank", value: dollars(week.openingCash), detail: "31 Dec 2026" },
         { label: "Closing bank, week 13", value: dollars(last), detail: `w/c ${formatIso(week.weekStarts[12]).replace(/ 2027$/, "")} · net ${money(sum(base.weeks.map((item) => item.net)))}` },
         { label: "Lowest closing bank", value: dollars(low.amount), detail: `Week ${low.week} (w/c ${formatIso(low.start).replace(/ 2027$/, "")}) · base case` },
         {
@@ -845,7 +864,7 @@ function cashPages(generated) {
           detail: `above the ${dollars(minimum)} minimum cash`,
         },
       ]);
-      y = drawCardTitle(doc, y, "13-week direct cash forecast", "Weeks start on the Monday shown · USD · payments shown as positive amounts");
+      y = drawCardTitle(doc, y, "13-week direct cash forecast", `${COMPANY} · Weeks start on the Monday shown · USD · payments shown as positive amounts`);
       const receipts = week.lines.filter((line) => line.direction === "receipt");
       const payments = week.lines.filter((line) => line.direction === "payment");
       const receiptWeekly = week.weekStarts.map((_, index) => sum(receipts.map((line) => line.weekly[index])));
@@ -870,7 +889,7 @@ function cashPages(generated) {
         rowHeight: 10.4,
         headerHeight: 20,
       });
-      drawFooter(doc, "13-week direct cash forecast · opens 31 Dec 2026 · version base · receipts and payments are illustrative");
+      drawFooter(doc, "13-week direct cash forecast · opens 31 Dec 2026 · version base", page, 6);
     };
   }
 
@@ -878,14 +897,10 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
-        period: "13-week closing cash and headroom vs minimum · base case",
-        page,
-        pages: 6,
-        badges: [ILLUSTRATIVE],
+        right: "13-week forecast · base case",
         generated: stamp,
       });
-      y = drawCardTitle(doc, y, "Closing bank by week", "Base case · USD");
+      y = drawCardTitle(doc, y, "Closing bank by week", `${COMPANY} · 13-week closing cash and headroom vs minimum · base case · USD`);
       const labels = week.weekStarts.map((start, index) => `Wk ${index + 1} · ${formatIso(start).replace(/ 20\d\d$/, "")}`);
       y = drawBars(doc, 34, y, doc.page.width - 68, 210, { labels, values: closings, minimum });
       y += 8;
@@ -906,11 +921,11 @@ function cashPages(generated) {
         doc,
         `Closing bank stays ${low.amount >= minimum ? "above" : "below"} the ${dollars(minimum)} minimum in the base case. The tightest week is week ${low.week} (w/c ${formatIso(low.start)}), with ${dollars(low.amount)} in the bank. Week 10 includes the Summit Supplies balance of ${dollars(summit?.weekly?.[9] || 0)}. Bars are closing bank. The dashed line is the minimum. A bar is red when closing bank is below the minimum.`,
         34,
-        doc.page.height - 62,
+        doc.page.height - 78,
         doc.page.width - 68,
         { size: 7.4, color: INK },
       );
-      drawFooter(doc, `Minimum cash ${dollars(minimum)} · base case · illustrative`);
+      drawFooter(doc, `Minimum cash ${dollars(minimum)} · base case`, page, 6);
     };
   }
 
@@ -918,14 +933,10 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
-        period: "13-week scenarios · base, downside and upside",
-        page,
-        pages: 6,
-        badges: [ILLUSTRATIVE],
+        right: "13-week scenarios · base, downside and upside",
         generated: stamp,
       });
-      y = drawCardTitle(doc, y, "Closing bank by scenario", "USD");
+      y = drawCardTitle(doc, y, "Closing bank by scenario", `${COMPANY} · 13-week scenarios · base, downside and upside · USD`);
       const order = ["base", "downside", "upside"];
       const colors = { base: NAVY, downside: AMBER, upside: GREEN };
       const legend = [
@@ -999,7 +1010,7 @@ function cashPages(generated) {
         })),
         rows: summary,
       });
-      drawFooter(doc, "Downside and upside use the scenario card-sales and restock factors · illustrative");
+      drawFooter(doc, "Downside and upside use the scenario card-sales and restock factors", page, 6);
     };
   }
 
@@ -1007,14 +1018,10 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       let y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
-        period: "FY2027 monthly indirect forecast · January – December 2027 · budget fy2027-v1",
-        page,
-        pages: 6,
-        badges: [REAL, ILLUSTRATIVE],
+        right: "FY2027 monthly forecast · budget fy2027-v1",
         generated: stamp,
       });
-      y = drawCardTitle(doc, y, "FY2027 monthly cash forecast", `Opens with the real 31 Dec 2026 bank balance of ${dollars(month.openingCash)} · USD`);
+      y = drawCardTitle(doc, y, "FY2027 monthly cash forecast", `${COMPANY} · Opens with the 31 Dec 2026 bank balance of ${dollars(month.openingCash)} · USD`);
       const rowMap = Object.fromEntries(month.rows.map((row) => [row.key, row]));
       const closing = rowMap.closing.values;
       const opening = rowMap.opening.values;
@@ -1059,11 +1066,11 @@ function cashPages(generated) {
         doc,
         `Closing bank is below the ${dollars(minimum)} minimum in ${below[0]}–${below[below.length - 1]} 2027. The low point is ${dollars(closing[lowIndex])} in ${MONTHS[lowIndex]}. December closes at ${dollars(closing[closing.length - 1])}. March includes an inventory movement of ${dollars(marchInventory)}, and April includes ${month.assumptions.capex}.`,
         34,
-        doc.page.height - 48,
+        doc.page.height - 72,
         width,
         { size: 7, color: MUTED },
       );
-      drawFooter(doc, "FY2027 monthly indirect cash forecast · budget version fy2027-v1 · illustrative apart from the opening bank");
+      drawFooter(doc, "FY2027 monthly indirect cash forecast · budget version fy2027-v1", page, 6);
     };
   }
 
@@ -1103,11 +1110,7 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       const y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
-        period: "Key risks and tie-out",
-        page,
-        pages: 6,
-        badges: [REAL, ILLUSTRATIVE],
+        right: "Key risks and tie-out",
         generated: stamp,
       });
       const width = doc.page.width - 68;
@@ -1167,7 +1170,7 @@ function cashPages(generated) {
         ],
         rows,
       });
-      drawFooter(doc, "Tie-out against the opening balances and the rollforwards");
+      drawFooter(doc, "Tie-out against the opening balances and the rollforwards", page, 6);
     };
   }
 
@@ -1175,11 +1178,7 @@ function cashPages(generated) {
     return (doc) => {
       addPage(doc, "landscape");
       const y = drawHeader(doc, {
-        title: "CASH FLOW FORECAST",
-        period: "Basis of preparation",
-        page,
-        pages: 6,
-        badges: [REAL, ILLUSTRATIVE],
+        right: "Basis of preparation",
         generated: stamp,
       });
       const width = doc.page.width - 68;
@@ -1234,13 +1233,13 @@ function cashPages(generated) {
       });
       drawWrapped(
         doc,
-        `Real demo data: the opening bank of ${dollars(week.openingCash)} at 31 Dec 2026, July to December 2026 closing cash, and the December receivable and payable ageing by name. Everything else is illustrative.`,
+        `The opening bank of ${dollars(week.openingCash)} at 31 Dec 2026, July to December 2026 closing cash, and the December receivable and payable ageing by name come from the master workbook.`,
         rx,
         doc.page.height - 62,
         rw,
         { size: 7.4, color: MUTED },
       );
-      drawFooter(doc, "Basis of preparation · 13-week forecast (base) and FY2027 monthly forecast (fy2027-v1)");
+      drawFooter(doc, "Basis of preparation · 13-week forecast (base) and FY2027 monthly forecast (fy2027-v1)", page, 6);
     };
   }
 
