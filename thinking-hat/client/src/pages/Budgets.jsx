@@ -41,7 +41,7 @@ function onPlan(actual, budget) {
 }
 
 export default function Budgets() {
-  const [view, setView] = useState("setup");
+  const [view, setView] = useState("actual");
   const [column, setColumn] = useState("month");
   const [versionId, setVersionId] = useState("fy2027-v1");
   const [budget, setBudget] = useState(null);
@@ -139,16 +139,22 @@ export default function Budgets() {
   return (
     <div>
       <PageIntro title="Budgets" lede="FY2027 plan for Purple Hat Demo, with December 2026 against the approved budget.">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => download(
-            view === "setup" ? "/api/me/planning/budgets/2027/xlsx" : "/api/me/planning/budget-vs-actual/2026-12/xlsx",
-            view === "setup" ? "PurpleHatDemo_Budget_FY2027.xlsx" : "PurpleHatDemo_BudgetVsActual_2026-12.xlsx",
-          )}
-        >
-          Download to Excel
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => download("/api/me/planning/budgets/2027/xlsx", "PurpleHatDemo_Budget.xlsx")}
+          >
+            Download Excel
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => download("/api/me/planning/budgets/2027/pdf", "PurpleHatDemo_Budget_report.pdf")}
+          >
+            Download PDF
+          </Button>
+        </div>
       </PageIntro>
       <DataChips
         real="December 2026 actuals and the FY2026 year-to-date result."
@@ -161,8 +167,8 @@ export default function Budgets() {
           value={view}
           onChange={setView}
           options={[
-            { id: "setup", label: "Setup & approval" },
             { id: "actual", label: "Budget vs actual" },
+            { id: "setup", label: "Setup & approval" },
           ]}
         />
       </div>

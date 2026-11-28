@@ -132,6 +132,11 @@ test("cash scenarios and the monthly bridge match the control totals", () => {
   assert.equal(month.tieOut[0].difference, month.tieOut[0].monthlyClosing - 84050);
   const closing = month.rows.find((item) => item.key === "closing").values;
   assert.equal(closing[0], month.openingCash + month.rows.find((item) => item.key === "netCashFlow").values[0]);
+  const byKey = Object.fromEntries(month.rows.map((item) => [item.key, item.values]));
+  const octoberParts = ["netIncome", "changeReceivables", "changeInventory", "changePayables", "capex", "drawings"]
+    .reduce((total, key) => total + byKey[key][9], 0);
+  assert.equal(byKey.changePayables[9], 1270);
+  assert.equal(octoberParts, byKey.netCashFlow[9]);
 });
 
 test("the planning gate matches the demo template and ignores a wealth-tech name", () => {

@@ -41,6 +41,7 @@ const adminLinks = [
   ["/admin/template-builder", "Client Template Builder"],
   ["/admin/invites", "Invite keys"],
   ["/admin/requests", "Build requests"],
+  ["/admin/planning", "Budgets & cash"],
 ];
 
 function Item({ to, end, children }) {

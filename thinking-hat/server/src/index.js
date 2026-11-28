@@ -75,13 +75,18 @@ import { parseManagementWorkbook } from "./parseManagementWorkbook.js";
 import { viewerCanReadAnnual } from "./annualWorkbook.js";
 import { budgetPack, cashMonthPack, cashWeekPack, isPlanningClient, variancePack } from "./planning.js";
 import { approveCommentary, commentaryRecord, saveCommentary } from "./planningStore.js";
+import { renderBudgetReport, renderCashReport } from "./planningPdf.js";
 import {
   PLANNING_FILES,
+  buildBlankBudgetWorkbook,
+  buildBlankCashWorkbook,
   buildBudgetWorkbook,
   buildMonthWorkbook,
   buildVarianceWorkbook,
   buildWeekWorkbook,
 } from "./planningWorkbook.js";
+import { parseBudgetWorkbook, parseCashWorkbook } from "./planningUpload.js";
+import { saveBudgetVersion, saveCashVersion } from "./planningVersions.js";
 import {
   annualFile,
   latestPublished,
@@ -2206,11 +2211,19 @@ function planningGate(req, res) {
   return true;
 }
 
-function sendPlanningXlsx(res, buffer, filename) {
-  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+function sendPlanningFile(res, buffer, filename, contentType) {
+  res.setHeader("Content-Type", contentType);
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
   res.setHeader("Content-Length", buffer.length);
   res.send(buffer);
+}
+
+function sendPlanningXlsx(res, buffer, filename) {
+  sendPlanningFile(res, buffer, filename, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+
+function sendPlanningPdf(res, buffer, filename) {
+  sendPlanningFile(res, buffer, filename, "application/pdf");
 }
 
 app.get("/api/me/planning/status", requireAuth, (req, res) => {
@@ -2298,6 +2311,110 @@ app.get("/api/me/planning/cash/monthly/2027/xlsx", requireAuth, async (req, res)
     sendPlanningXlsx(res, await buildMonthWorkbook(), PLANNING_FILES.month);
   } catch {
     res.status(500).json({ error: "Could not build the workbook." });
+  }
+});
+
+app.get("/api/me/planning/budgets/2027/pdf", requireAuth, async (req, res) => {
+  if (!planningGate(req, res)) return;
+  try {
+    const commentary = commentaryRecord(req.user.id, "2026-12");
+    sendPlanningPdf(res, await renderBudgetReport({ commentary }), PLANNING_FILES.budgetPdf);
+  } catch {
+    res.status(500).json({ error: "Could not build the budget report." });
+  }
+});
+
+app.get("/api/me/planning/cash/pdf", requireAuth, async (req, res) => {
+  if (!planningGate(req, res)) return;
+  try {
+    sendPlanningPdf(res, await renderCashReport(), PLANNING_FILES.cashPdf);
+  } catch {
+    res.status(500).json({ error: "Could not build the cash flow report." });
+  }
+});
+
+app.get("/api/admin/planning/budget/template", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    sendPlanningXlsx(res, await buildBlankBudgetWorkbook(), PLANNING_FILES.budgetTemplate);
+  } catch {
+    res.status(500).json({ error: "Could not build the budget template." });
+  }
+});
+
+app.get("/api/admin/planning/cash/template", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    sendPlanningXlsx(res, await buildBlankCashWorkbook(), PLANNING_FILES.cashTemplate);
+  } catch {
+    res.status(500).json({ error: "Could not build the cash forecast template." });
+  }
+});
+
+async function previewPlanning(parser, req, res) {
+  if (!req.file) {
+    res.status(400).json({ error: "Choose an Excel .xlsx file." });
+    return;
+  }
+  try {
+    const parsed = await parser(req.file.buffer);
+    if (!parsed.ok) {
+      res.status(400).json({ error: parsed.errors[0], errors: parsed.errors });
+      return;
+    }
+    res.json({ ...parsed.preview, errors: [] });
+  } catch {
+    res.status(400).json({ error: "That file could not be read. Upload an .xlsx workbook." });
+  }
+}
+
+app.post("/api/admin/planning/budget/preview", requireAuth, requireAdmin, acceptWorkbook, (req, res) => {
+  previewPlanning(parseBudgetWorkbook, req, res);
+});
+
+app.post("/api/admin/planning/cash/preview", requireAuth, requireAdmin, acceptWorkbook, (req, res) => {
+  previewPlanning(parseCashWorkbook, req, res);
+});
+
+app.post("/api/admin/planning/budget", requireAuth, requireAdmin, acceptWorkbook, async (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: "Choose an Excel .xlsx file." });
+    return;
+  }
+  try {
+    const parsed = await parseBudgetWorkbook(req.file.buffer);
+    if (!parsed.ok) {
+      res.status(400).json({ error: parsed.errors[0], errors: parsed.errors });
+      return;
+    }
+    const saved = saveBudgetVersion(parsed, req.body?.versionName);
+    if (!saved.ok) {
+      res.status(400).json({ error: saved.errors[0], errors: saved.errors });
+      return;
+    }
+    res.json({ versionName: saved.versionName, unchanged: Boolean(saved.unchanged), message: saved.message, totals: parsed.preview.totals });
+  } catch {
+    res.status(400).json({ error: "That file could not be read. Upload an .xlsx workbook." });
+  }
+});
+
+app.post("/api/admin/planning/cash", requireAuth, requireAdmin, acceptWorkbook, async (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: "Choose an Excel .xlsx file." });
+    return;
+  }
+  try {
+    const parsed = await parseCashWorkbook(req.file.buffer);
+    if (!parsed.ok) {
+      res.status(400).json({ error: parsed.errors[0], errors: parsed.errors });
+      return;
+    }
+    const saved = saveCashVersion(parsed, req.body?.versionName);
+    if (!saved.ok) {
+      res.status(400).json({ error: saved.errors[0], errors: saved.errors });
+      return;
+    }
+    res.json({ versionName: saved.versionName, unchanged: Boolean(saved.unchanged), message: saved.message, totals: parsed.preview.totals });
+  } catch {
+    res.status(400).json({ error: "That file could not be read. Upload an .xlsx workbook." });
   }
 });
 

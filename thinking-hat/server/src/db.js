@@ -359,6 +359,15 @@ CREATE TABLE IF NOT EXISTS planning_commentary (
   UNIQUE (user_id, period),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS planning_versions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_key TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('budget', 'cash')),
+  version_name TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (entity_key, kind, version_name)
+);
 `);
 const assignDemoTemplate = db.prepare(
   "UPDATE users SET report_template = 'purple-hat-demo' WHERE id = ? AND report_template = 'wealth-tech'",

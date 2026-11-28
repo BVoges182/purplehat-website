@@ -25,6 +25,49 @@ const OTHER_FIXED = ["software", "warehouse_rent", "insurance", "office"];
 const PROFIT = new Set([...REVENUE, "net_revenue", "gross_profit", "net_income"]);
 
 const cache = new Map();
+const overlays = { budgets: [], cash: null };
+
+export function setPlanningOverlays({ budgets = [], cash = null } = {}) {
+  overlays.budgets = Array.isArray(budgets) ? budgets : [];
+  overlays.cash = cash;
+  cache.clear();
+}
+
+function withOverlays(budget2027, cash13, cashMonthly) {
+  for (const version of overlays.budgets) {
+    if (!version?.id || !version.monthly) continue;
+    if (budget2027.versions.some((item) => item.id === version.id)) continue;
+    budget2027.versions.push(recalculatedVersion(budget2027, version));
+  }
+  if (!overlays.cash?.lines || !overlays.cash?.rows) return { cash13, cashMonthly };
+  const cash = overlays.cash;
+  const scenarios = { ...cash13.scenarios };
+  for (const key of ["base", "downside", "upside"]) {
+    const next = cash.scenarios?.[key];
+    if (!next) continue;
+    scenarios[key] = {
+      ...scenarios[key],
+      label: next.label || scenarios[key]?.label,
+      cardSalesFactor: next.cardSalesFactor,
+      restockFactor: next.restockFactor,
+    };
+  }
+  return {
+    cash13: {
+      ...cash13,
+      openingCash: cash.openingCash,
+      minimumCash: cash.minimumCash,
+      lines: cash.lines,
+      scenarios,
+    },
+    cashMonthly: prepareMonthly({
+      ...cashMonthly,
+      openingCash: cash.openingCash,
+      minimumCash: cash.minimumCash,
+      rows: { ...cashMonthly.rows, ...cash.rows },
+    }),
+  };
+}
 
 function fail(message) {
   const error = new Error(message);
@@ -222,8 +265,9 @@ function prepareBudget(doc) {
 
 function prepareMonthly(doc) {
   const count = doc.periods.length;
-  // Roll the published net movement. October's parts are $1 away from that
-  // movement; the published net is what ties to the 38,092 and 68,841 closings.
+  // Closings roll from the published net cash flow. October payables are stored
+  // so the bridge components add up to that net, which keeps the 38,092 low and
+  // the 68,841 December closing.
   const net = (doc.rows.netCashFlow || []).slice(0, count).map(num);
   const opening = [];
   const closing = [];
@@ -255,17 +299,20 @@ function validateCashWeeks(doc, name) {
   }
 }
 
-export function loadPlanning(entityKey) {
+export function loadPlanning(entityKey, options = {}) {
   const key = String(entityKey || "");
   if (!ENTITY_FILES[key]) fail("Unknown planning entity.");
-  if (cache.has(key)) return cache.get(key);
+  if (!options.seed && cache.has(key)) return cache.get(key);
   const dir = path.join(seedRoot, key);
   const names = ENTITY_FILES[key];
   const budget2026 = prepareBudget(readJson(dir, names[0]));
   const budget2027 = prepareBudget(readJson(dir, names[1]));
-  const cash13 = readJson(dir, names[2]);
-  const cashMonthly = prepareMonthly(readJson(dir, names[3]));
+  const cashRead = readJson(dir, names[2]);
+  const monthRead = prepareMonthly(readJson(dir, names[3]));
   const commentary = readJson(dir, names[4]);
+  const overlaid = options.seed ? { cash13: cashRead, cashMonthly: monthRead } : withOverlays(budget2027, cashRead, monthRead);
+  const cash13 = overlaid.cash13;
+  const cashMonthly = overlaid.cashMonthly;
   requireKeys(budget2026, names[0], ["entity", "currency", "fiscalYear", "lines", "versions", "actuals", "ragThresholds"]);
   requireKeys(budget2027, names[1], ["entity", "currency", "fiscalYear", "periods", "lines", "drivers", "versions"]);
   requireKeys(cash13, names[2], ["entity", "weekStarts", "openingCash", "minimumCash", "lines", "scenarios", "arAgingOpening", "apAgingOpening"]);
@@ -273,7 +320,7 @@ export function loadPlanning(entityKey) {
   requireKeys(commentary, names[4], ["period", "paragraphs", "lineReasons"]);
   validateCashWeeks(cash13, names[2]);
   const loaded = { entityKey: key, budget2026, budget2027, cash13, cashMonthly, commentary };
-  cache.set(key, loaded);
+  if (!options.seed) cache.set(key, loaded);
   return loaded;
 }
 

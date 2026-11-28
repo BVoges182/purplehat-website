@@ -18,6 +18,7 @@ import AdminPeople from "./pages/AdminPeople";
 import AdminUser from "./pages/AdminUser";
 import AdminInvites from "./pages/AdminInvites";
 import AdminRequests from "./pages/AdminRequests";
+import AdminPlanning from "./pages/AdminPlanning";
 import AdminReports from "./pages/AdminReports";
 import AdminAnnualPreview from "./pages/AdminAnnualPreview";
 import AdminTemplates from "./pages/AdminTemplates";
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="admin/template-builder/:clientId/templates/:templateId" element={<TemplateBuilderOpen />} />
             <Route path="admin/invites" element={<AdminInvites />} />
             <Route path="admin/requests" element={<AdminRequests />} />
+            <Route path="admin/planning" element={<AdminPlanning />} />
             <Route path="admin/users/:id" element={<AdminUser />} />
             <Route path="admin/users/:id/reports/:month" element={<ReportDocument />} />
           </Route>

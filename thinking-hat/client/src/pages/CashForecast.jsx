@@ -44,11 +44,16 @@ export default function CashForecast() {
   async function download() {
     setError("");
     try {
-      if (view === "week") {
-        await api.downloadPlanning("/api/me/planning/cash/13-week/xlsx", "PurpleHatDemo_CashForecast_13Week_2027-01-04.xlsx");
-      } else {
-        await api.downloadPlanning("/api/me/planning/cash/monthly/2027/xlsx", "PurpleHatDemo_CashForecast_Monthly_FY2027.xlsx");
-      }
+      await api.downloadPlanning("/api/me/planning/cash/13-week/xlsx", "PurpleHatDemo_Cashflow.xlsx");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function downloadPdf() {
+    setError("");
+    try {
+      await api.downloadPlanning("/api/me/planning/cash/pdf", "PurpleHatDemo_Cashflow_report.pdf");
     } catch (err) {
       setError(err.message);
     }
@@ -66,7 +71,10 @@ export default function CashForecast() {
   return (
     <div>
       <PageIntro title="Cash forecast" lede="Thirteen weeks from 4 January 2027, and the FY2027 month-end bridge.">
-        <Button type="button" variant="secondary" onClick={download}>Download to Excel</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" onClick={download}>Download Excel</Button>
+          <Button type="button" variant="secondary" onClick={() => downloadPdf()}>Download PDF</Button>
+        </div>
       </PageIntro>
       <DataChips
         real={view === "week"
