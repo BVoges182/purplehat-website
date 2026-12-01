@@ -1,12 +1,11 @@
-import ExcelJS from "exceljs";
 import db, { nowIso, transaction } from "./db.js";
-import { parseManagementWorkbook } from "./parseManagementWorkbook.js";
+import { parseDrakeCheckFiles } from "./drakeCheckParse.js";
 import {
   emptyFigures,
   figuresFromPacks,
   prefillAvailable,
-  proposeAnswers,
   ratioSummary,
+  reviewMeta,
   scoreAnswers,
   stressBucket,
 } from "../../client/src/drakeCheckMath.js";
@@ -124,6 +123,8 @@ function publicFigures(figures) {
   payload.sources = figures.sources || {};
   payload.notes = figures.notes || [];
   payload.arThirtyToSixty = figures.arThirtyToSixty ?? null;
+  payload.entityName = figures.entityName || "";
+  payload.periodLabel = figures.periodLabel || "";
   return payload;
 }
 
@@ -134,13 +135,19 @@ export function drakeStatus(userId) {
 
 export function drakePrefill(userId) {
   const figures = extractDrakeCheckInputs(userId);
+  const meta = reviewMeta(figures);
   return {
     figures: publicFigures(figures),
     sources: figures.sources || {},
-    proposed: proposeAnswers(figures),
+    proposed: meta.proposed,
+    proposals: meta.proposals,
+    proposedCount: meta.proposedCount,
+    remainingQuestions: meta.remainingQuestions,
     notes: figures.notes || [],
     ratios: ratioSummary(figures),
     prefillAvailable: prefillAvailable(figures),
+    entity: figures.entityName || "",
+    periodLabel: figures.periodLabel || "Dec 2026",
   };
 }
 
@@ -265,198 +272,27 @@ export function setDrakeCheckEnabled(userId, enabled) {
   return db.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
 }
 
-function reviewFromFigures(figures, warnings) {
+function reviewFromFigures(parsed, warnings) {
+  const figures = parsed.figures;
   return {
+    files: (parsed.files || []).map(({ raw, figures: _figures, evaluatorProof, cashAtBeginning, quarterly, ...file }) => file),
     figures: publicFigures(figures),
-    sources: figures.sources || {},
-    proposed: proposeAnswers(figures),
-    notes: figures.notes || [],
+    sources: parsed.sources || figures.sources || {},
+    missing: parsed.missing || [],
+    proposals: parsed.proposals,
+    proposed: parsed.proposed,
+    proposedCount: parsed.proposedCount,
+    remainingQuestions: parsed.remainingQuestions,
+    notes: [],
     ratios: ratioSummary(figures),
     prefillAvailable: prefillAvailable(figures),
     warnings,
+    entity: parsed.entity || figures.entityName || "",
+    periodLabel: parsed.periodLabel || figures.periodLabel || "",
   };
 }
 
-function normalLabel(label) {
-  return String(label || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-function numberFrom(value) {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  const text = String(value || "").replace(/[$,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
-  if (!text || text === "-") return null;
-  const parsed = Number(text);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-function splitCsvLine(line) {
-  const cells = [];
-  let current = "";
-  let quoted = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const char = line[index];
-    if (char === '"') {
-      if (quoted && line[index + 1] === '"') {
-        current += '"';
-        index += 1;
-      } else quoted = !quoted;
-    } else if (char === "," && !quoted) {
-      cells.push(current.trim());
-      current = "";
-    } else current += char;
-  }
-  cells.push(current.trim());
-  return cells;
-}
-
-function entriesToPack(entries) {
-  const balance = { title: "Balance sheet", columns: ["Dec 2026"], rows: [] };
-  const profit = { title: "Profit and loss", columns: ["Dec 2026"], rows: [] };
-  const quarterly = { title: "Profit and loss quarterly", columns: ["Q4", "Q3"], rows: [] };
-  const aging = { title: "Aged Receivable Summary", columns: ["Current", "30 days", "60 days", "90 days", "Total"], rows: [{ kind: "total", label: "Total", values: [null, null, null, null, null] }] };
-  const revenue = { q3: null, q4: null };
-  const profitQ = { q3: null, q4: null };
-  let agingTouched = false;
-  for (const entry of entries) {
-    const label = normalLabel(entry.label);
-    const amount = numberFrom(entry.amount);
-    if (!label || amount == null) continue;
-    const line = { kind: "line", label: entry.label, values: [amount] };
-    if (/^(q4|current) (revenue|profit)$/.test(label) || label === "q4 revenue" || label === "q4 profit") {
-      if (/profit/.test(label)) profitQ.q4 = amount;
-      else revenue.q4 = amount;
-    } else if (/^(q3|prior) (revenue|profit)$/.test(label) || label === "q3 revenue" || label === "q3 profit") {
-      if (/profit/.test(label)) profitQ.q3 = amount;
-      else revenue.q3 = amount;
-    } else if (/90/.test(label) && /day|overdue|past due|bucket/.test(label)) {
-      aging.rows[0].values[3] = amount;
-      agingTouched = true;
-    } else if (/^(total )?accounts receivable$|trade debtors|trade receivables/.test(label)) {
-      balance.rows.push({ kind: "line", label: "Accounts receivable", values: [amount] });
-      aging.rows[0].values[4] = amount;
-      agingTouched = true;
-    } else if (/revenue|net revenue|income|cogs|cost of goods|cost of sales|operating expense|wages|salar|software|rent|insurance|office|marketing/.test(label)) {
-      profit.rows.push(line);
-    } else {
-      balance.rows.push(line);
-    }
-  }
-  if (revenue.q3 != null || revenue.q4 != null) {
-    quarterly.rows.push({ kind: "total", label: "Total net revenue", values: [revenue.q4, revenue.q3] });
-  }
-  if (profitQ.q3 != null || profitQ.q4 != null) {
-    quarterly.rows.push({ kind: "total", label: "Net income (loss)", values: [profitQ.q4, profitQ.q3] });
-  }
-  const sections = [];
-  if (balance.rows.length) sections.push(balance);
-  if (profit.rows.length) sections.push(profit);
-  if (quarterly.rows.length) sections.push(quarterly);
-  if (agingTouched) sections.push(aging);
-  if (!sections.length) return null;
-  return { month: "2026-12", sections, entityName: "", origin: "upload" };
-}
-
-function csvEntries(text) {
-  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
-  if (!lines.length) return [];
-  const header = splitCsvLine(lines[0]).map((cell) => normalLabel(cell));
-  const labelAt = header.findIndex((cell) => /label|account|line|description/.test(cell));
-  const amountAt = header.findIndex((cell) => /amount|value|balance|dec/.test(cell));
-  const start = labelAt >= 0 && amountAt >= 0 ? 1 : 0;
-  const entries = [];
-  for (const line of lines.slice(start)) {
-    const cells = splitCsvLine(line);
-    if (start === 0) {
-      if (cells.length < 2) continue;
-      entries.push({ label: cells[0], amount: cells[1] });
-    } else {
-      entries.push({ label: cells[labelAt], amount: cells[amountAt] });
-    }
-  }
-  return entries;
-}
-
-function pdfPlainText(buffer) {
-  const raw = buffer.toString("latin1");
-  const parts = [];
-  const pattern = /\((?:\\\)|\\.|[^)]){1,180}\)/g;
-  let match = pattern.exec(raw);
-  while (match) {
-    const text = match[0].slice(1, -1).replace(/\\n/g, " ").replace(/\\(.)/g, "$1");
-    if (/[A-Za-z]/.test(text)) parts.push(text);
-    match = pattern.exec(raw);
-  }
-  return parts.join("\n");
-}
-
-function entriesFromText(text) {
-  const entries = [];
-  for (const line of String(text || "").split(/\n+/)) {
-    const match = line.match(/([A-Za-z][A-Za-z0-9 &'().,/-]{2,80}?)\s+\$?\(?(-?\d[\d,]*(?:\.\d+)?)\)?/);
-    if (!match) continue;
-    entries.push({ label: match[1], amount: match[2] });
-  }
-  return entries;
-}
-
-async function simpleWorkbook(buffer) {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(buffer);
-  const entries = [];
-  for (const sheet of workbook.worksheets) {
-    const last = Math.min(sheet.rowCount || 1, 120);
-    for (let rowNumber = 1; rowNumber <= last; rowNumber += 1) {
-      const row = sheet.getRow(rowNumber);
-      const label = String(row.getCell(1).text || "").trim();
-      const amount = numberFrom(row.getCell(2).value?.result ?? row.getCell(2).value);
-      if (label && amount != null) entries.push({ label, amount });
-    }
-  }
-  return entriesToPack(entries);
-}
-
-async function packsFromFile(file) {
-  const name = String(file.originalname || "upload");
-  const ext = name.toLowerCase().slice(name.lastIndexOf("."));
-  if (ext === ".xlsx") {
-    try {
-      const parsed = await parseManagementWorkbook(file.buffer);
-      return [{ month: "2026-12", sections: parsed.sections || [], entityName: parsed.entityName || "", origin: "upload" }];
-    } catch (error) {
-      const simple = await simpleWorkbook(file.buffer);
-      if (simple) return [simple];
-      throw error;
-    }
-  }
-  if (ext === ".csv" || ext === ".txt") {
-    const pack = entriesToPack(csvEntries(file.buffer.toString("utf8")));
-    if (!pack) throw new Error("That CSV did not contain labelled amounts.");
-    return [pack];
-  }
-  if (ext === ".pdf") {
-    const pack = entriesToPack(entriesFromText(pdfPlainText(file.buffer)));
-    if (!pack) {
-      const error = new Error("This PDF could not be read into figures. Enter the numbers on the review card, or upload an Excel or CSV file.");
-      error.pdf = true;
-      throw error;
-    }
-    return [pack];
-  }
-  throw new Error("Use a PDF, Excel workbook, or CSV file.");
-}
-
 export async function reviewDrakeUpload(files) {
-  const warnings = [];
-  const packs = [];
-  for (const file of files || []) {
-    const name = file.originalname || "upload";
-    try {
-      packs.push(...await packsFromFile(file));
-    } catch (error) {
-      warnings.push(`${name}: ${error.message || "Could not read that file."}`);
-    }
-  }
-  if (!files?.length) warnings.push("Choose a PDF, Excel workbook, or CSV file.");
-  const figures = figuresFromPacks(packs);
-  return reviewFromFigures(figures, warnings);
+  const parsed = await parseDrakeCheckFiles(files || []);
+  return reviewFromFigures(parsed, parsed.warnings || []);
 }

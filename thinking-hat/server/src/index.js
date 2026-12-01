@@ -2254,8 +2254,8 @@ app.get("/api/me/planning/status", requireAuth, (req, res) => {
 
 const drakeFileUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024, files: 6 },
-}).array("files", 6);
+  limits: { fileSize: 10 * 1024 * 1024, files: 5 },
+}).array("files", 5);
 
 function acceptDrakeFiles(req, res, next) {
   drakeFileUpload(req, res, (error) => {
@@ -2264,8 +2264,10 @@ function acceptDrakeFiles(req, res, next) {
       return;
     }
     const message = error.code === "LIMIT_FILE_SIZE"
-      ? "Each file must be under 8 MB."
-      : (error.message || "Upload a PDF, Excel workbook, or CSV file.");
+      ? "Each file must be under 10 MB."
+      : error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE"
+        ? "Upload up to 5 files."
+        : (error.message || "Upload a PDF, Excel workbook, or CSV file.");
     res.status(400).json({ error: message });
   });
 }
@@ -2282,7 +2284,7 @@ app.post("/api/me/drake-check/upload", requireAuth, requireDrakeCheck, acceptDra
   try {
     res.json(await reviewDrakeUpload(req.files || []));
   } catch (error) {
-    res.status(400).json({ error: error.message || "Could not read that file." });
+    res.status(error.status || 400).json({ error: error.message || "Could not read that file." });
   }
 });
 

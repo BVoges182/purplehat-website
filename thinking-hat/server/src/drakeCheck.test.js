@@ -131,7 +131,7 @@ test("Demo LLC control totals land in the documented buckets", () => {
   assert.equal(figures.arOver90, 0);
   assert.equal(figures.arThirtyToSixty, 1900);
   assert.equal(figures.cashAtPrior, 67410);
-  assert.equal(figures.industry, "E-Commerce / Online Retail");
+  assert.equal(figures.industry, "");
 
   assert.equal(roundTo(coverageRatio(figures), 1), 13.6);
   assert.equal(bucketCoverage(coverageRatio(figures)), "3 times or more");
@@ -167,11 +167,10 @@ test("Demo LLC control totals land in the documented buckets", () => {
   assert.equal(ratios.arOver90.value, 0);
 
   const proposed = proposeAnswers(figures);
-  assert.equal(proposed.q1.choice, "E-Commerce / Online Retail");
-  assert.equal(proposed.q1.partial, true);
+  assert.equal(proposed.q1, undefined);
+  assert.equal(Object.keys(proposed).length, 10);
   assert.equal(proposed.q2.choice, "3 times or more");
   assert.equal(proposed.q4.choice, "No debt");
-  assert.equal(proposed.q5.partial, true);
   assert.equal(proposed.q6.choice, "Still profitable, but thin");
   assert.equal(proposed.q12.choice, "None, or customers pay upfront");
   assert.equal(proposed.q7, undefined);
@@ -446,6 +445,13 @@ test("the flag, copy, and Drake Check routes stay off the password hash", { time
     assert.equal(prefillBody.figures.cash, 71970);
     assert.equal(prefillBody.figures.arOver90, 0);
     assert.equal(prefillBody.proposed.q12.choice, "None, or customers pay upfront");
+    assert.equal(prefillBody.proposed.q1, undefined);
+    assert.equal(prefillBody.proposedCount, 10);
+    const hiddenUpload = await fetchWithTimeout(`http://127.0.0.1:${port}/api/me/drake-check/upload`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${otherLogin.token}` },
+    });
+    assert.equal(hiddenUpload.status, 404);
     const hidden = await fetchWithTimeout(`http://127.0.0.1:${port}/api/me/drake-check/prefill`, {
       headers: { Authorization: `Bearer ${otherLogin.token}` },
     });

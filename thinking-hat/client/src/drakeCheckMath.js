@@ -14,8 +14,8 @@
  * - A significant loss: any deeper loss.
  */
 
-export const AUTO_QUESTIONS = ["q1", "q2", "q3", "q4", "q5", "q6", "q8", "q9", "q11", "q12", "q13"];
-export const REMAINING_QUESTIONS = ["q7", "q10", "q14", "q15", "q16", "q17", "q18"];
+export const AUTO_QUESTIONS = ["q2", "q3", "q4", "q5", "q6", "q8", "q9", "q11", "q12", "q13"];
+export const REMAINING_QUESTIONS = ["q1", "q7", "q10", "q14", "q15", "q16", "q17", "q18"];
 
 export const QUESTIONS = [
   {
@@ -269,9 +269,14 @@ function add(values) {
   return present.reduce((sum, value) => sum + value, 0);
 }
 
+function sumAll(values) {
+  if (values.some((value) => num(value) == null)) return null;
+  return values.reduce((sum, value) => sum + value, 0);
+}
+
 export function coverageRatio(figures) {
-  const quick = add([figures.cash, figures.accountsReceivable, figures.inventory]);
-  const due = add([
+  const quick = sumAll([figures.cash, figures.accountsReceivable, figures.inventory]);
+  const due = sumAll([
     figures.accountsPayable,
     figures.shortTermLoans,
     figures.creditCards,
@@ -292,7 +297,7 @@ export function bucketCoverage(ratio) {
 }
 
 export function debtRatio(figures) {
-  const debt = add([
+  const debt = sumAll([
     figures.loansPayable,
     figures.creditCards,
     figures.accountsPayable,
@@ -313,7 +318,7 @@ export function bucketDebt(ratio) {
 }
 
 export function fixedCosts(figures) {
-  return add([figures.rent, figures.salariedStaff, figures.software, figures.insurance, figures.office]);
+  return sumAll([figures.rent, figures.salariedStaff, figures.software, figures.insurance, figures.office]);
 }
 
 export function totalMonthlyCosts(figures) {
@@ -491,8 +496,8 @@ export function debtSuggestion(figures) {
   const loans = num(figures.loansPayable);
   const cards = num(figures.creditCards);
   const shortLoans = num(figures.shortTermLoans);
-  if (loans == null || cards == null) return "";
-  if (loans === 0 && cards === 0 && (shortLoans == null || shortLoans === 0)) return "No debt";
+  if (loans == null || cards == null || shortLoans == null) return "";
+  if (loans === 0 && cards === 0 && shortLoans === 0) return "No debt";
   return "";
 }
 
@@ -507,7 +512,10 @@ export function suggestChoice(id, figures) {
   if (id === "q8") return bucketMargin(trailingMargin(figures));
   if (id === "q9") return bucketTrend(marginChange(figures));
   if (id === "q11") return bucketRunway(runwayMonths(figures.cash, totalMonthlyCosts(figures)));
-  if (id === "q12") return bucketAging(agingShare(figures));
+  if (id === "q12") {
+    if (num(figures.arOver90) == null || num(figures.accountsReceivable) == null || figures.accountsReceivable === 0) return "";
+    return bucketAging(agingShare(figures));
+  }
   if (id === "q13") return bucketDrawings(figures);
   return "";
 }
@@ -517,12 +525,156 @@ export function proposeAnswers(figures) {
   for (const id of AUTO_QUESTIONS) {
     const choice = suggestChoice(id, figures);
     if (!choice) continue;
-    proposed[id] = {
-      choice,
-      partial: id === "q1" || id === "q5" || id === "q6",
-    };
+    proposed[id] = { choice };
   }
   return proposed;
+}
+
+export function reviewMeta(figures) {
+  const proposals = proposeAnswers(figures);
+  const remainingQuestions = QUESTIONS.filter((question) => !proposals[question.id]).map((question) => question.number);
+  return {
+    proposals,
+    proposed: proposals,
+    proposedCount: Object.keys(proposals).length,
+    remainingQuestions,
+  };
+}
+
+const MINUS = "\u2212";
+
+export function moneyWhole(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const rounded = Math.round(Number(value));
+  const body = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.abs(rounded));
+  return rounded < 0 ? `${MINUS}$${body}` : `$${body}`;
+}
+
+function moneySigned(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const rounded = Math.round(Number(value));
+  const body = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.abs(rounded));
+  if (rounded > 0) return `+$${body}`;
+  if (rounded < 0) return `${MINUS}$${body}`;
+  return "$0";
+}
+
+function percent1(ratio) {
+  return `${roundTo(ratio * 100, 1).toFixed(1)}%`;
+}
+
+function missingBar(formula) {
+  return { metric: "—", bucket: "", formula, missing: true };
+}
+
+export function calcBar(id, figures) {
+  const blank = (value) => num(value) == null;
+  if (id === "q2") {
+    const quickParts = [figures.cash, figures.accountsReceivable, figures.inventory];
+    const dueParts = [figures.accountsPayable, figures.shortTermLoans, figures.creditCards, figures.otherCurrentLiabilities];
+    if ([...quickParts, ...dueParts].some(blank)) {
+      return missingBar(`${quickParts.some(blank) ? "—" : moneyWhole(sumAll(quickParts))} ÷ ${dueParts.some(blank) ? "—" : moneyWhole(sumAll(dueParts))}`);
+    }
+    const quick = sumAll(quickParts);
+    const due = sumAll(dueParts);
+    if (due === 0 && quick > 0) return { metric: "No short-term debts", bucket: "3 times or more", formula: "", missing: false };
+    if (due === 0) return missingBar(`${moneyWhole(quick)} ÷ —`);
+    const ratio = quick / due;
+    return { metric: `${roundTo(ratio, 1).toFixed(1)}×`, bucket: bucketCoverage(ratio), formula: `${moneyWhole(quick)} ÷ ${moneyWhole(due)}`, missing: false };
+  }
+  if (id === "q3") {
+    const parts = [figures.loansPayable, figures.creditCards, figures.accountsPayable, figures.otherCurrentLiabilities];
+    if ([...parts, figures.totalAssets].some(blank) || figures.totalAssets === 0) {
+      return missingBar(`${parts.some(blank) ? "—" : moneyWhole(sumAll(parts))} ÷ ${blank(figures.totalAssets) || figures.totalAssets === 0 ? "—" : moneyWhole(figures.totalAssets)}`);
+    }
+    const debt = sumAll(parts);
+    const ratio = debt / figures.totalAssets;
+    return { metric: percent1(ratio), bucket: bucketDebt(ratio), formula: `${moneyWhole(debt)} ÷ ${moneyWhole(figures.totalAssets)}`, missing: false };
+  }
+  if (id === "q4") {
+    if ([figures.loansPayable, figures.creditCards, figures.shortTermLoans].some(blank)) {
+      return missingBar(`Loans ${blank(figures.loansPayable) ? "—" : moneyWhole(figures.loansPayable)} + credit cards ${blank(figures.creditCards) ? "—" : moneyWhole(figures.creditCards)}`);
+    }
+    const total = figures.loansPayable + figures.creditCards;
+    return {
+      metric: total === 0 ? "$0 debt" : `${moneyWhole(total)} debt`,
+      bucket: debtSuggestion(figures),
+      formula: `Loans ${moneyWhole(figures.loansPayable)} + credit cards ${moneyWhole(figures.creditCards)}`,
+      missing: false,
+    };
+  }
+  if (id === "q5") {
+    const fixedParts = [figures.rent, figures.salariedStaff, figures.software, figures.insurance, figures.office];
+    const costParts = [figures.cogs, figures.opex];
+    if ([...fixedParts, ...costParts].some(blank)) return missingBar("— ÷ —");
+    const fixed = sumAll(fixedParts);
+    const total = sumAll(costParts);
+    if (total === 0) return missingBar(`${moneyWhole(fixed)} ÷ —`);
+    const ratio = fixed / total;
+    return { metric: percent1(ratio), bucket: bucketFixed(ratio), formula: `${moneyWhole(fixed)} ÷ ${moneyWhole(total)}`, missing: false };
+  }
+  if (id === "q6") {
+    if ([figures.monthlyRevenue, figures.cogs, figures.opex].some(blank)) return missingBar("— − —");
+    const model = stressTest(figures);
+    return {
+      metric: moneySigned(model.modelledProfit),
+      bucket: stressBucket(figures),
+      formula: `${moneyWhole(model.newGrossProfit)} ${MINUS} ${moneyWhole(figures.opex)}`,
+      missing: false,
+    };
+  }
+  if (id === "q7") {
+    if (blank(figures.largestCustomerRevenue) || blank(figures.totalRevenue) || figures.totalRevenue === 0) {
+      return missingBar(`${blank(figures.largestCustomerRevenue) ? "—" : moneyWhole(figures.largestCustomerRevenue)} ÷ ${blank(figures.totalRevenue) || figures.totalRevenue === 0 ? "—" : moneyWhole(figures.totalRevenue)}`);
+    }
+    const ratio = figures.largestCustomerRevenue / figures.totalRevenue;
+    return { metric: percent1(ratio), bucket: bucketCustomer(ratio), formula: `${moneyWhole(figures.largestCustomerRevenue)} ÷ ${moneyWhole(figures.totalRevenue)}`, missing: false };
+  }
+  if (id === "q8") {
+    if (blank(figures.trailingProfit) || blank(figures.trailingRevenue) || figures.trailingRevenue === 0) {
+      return missingBar(`${blank(figures.trailingProfit) ? "—" : moneyWhole(profitBeforeItd(figures))} ÷ ${blank(figures.trailingRevenue) || figures.trailingRevenue === 0 ? "—" : moneyWhole(figures.trailingRevenue)}`);
+    }
+    const profit = profitBeforeItd(figures);
+    const ratio = profit / figures.trailingRevenue;
+    return { metric: percent1(ratio), bucket: bucketMargin(ratio), formula: `${moneyWhole(profit)} ÷ ${moneyWhole(figures.trailingRevenue)}`, missing: false };
+  }
+  if (id === "q9") {
+    const change = marginChange(figures);
+    if (!change) return missingBar("— − —");
+    const sign = change.points > 0 ? "+" : change.points < 0 ? MINUS : "";
+    return {
+      metric: `${sign}${Math.abs(roundTo(change.points, 1)).toFixed(1)} pts`,
+      bucket: bucketTrend(change),
+      formula: `${percent1(change.current)} ${MINUS} ${percent1(change.prior)}`,
+      missing: false,
+    };
+  }
+  if (id === "q11") {
+    const expenses = totalMonthlyCosts(figures);
+    if (blank(figures.cash) || expenses == null) return missingBar(`${blank(figures.cash) ? "—" : moneyWhole(figures.cash)} ÷ —`);
+    if (expenses === 0) return missingBar(`${moneyWhole(figures.cash)} ÷ —`);
+    const months = figures.cash / expenses;
+    return { metric: `${roundTo(months, 1).toFixed(1)} months`, bucket: bucketRunway(months), formula: `${moneyWhole(figures.cash)} ÷ ${moneyWhole(expenses)}`, missing: false };
+  }
+  if (id === "q12") {
+    if (blank(figures.arOver90) || blank(figures.accountsReceivable) || figures.accountsReceivable === 0) {
+      return missingBar(`${blank(figures.arOver90) ? "—" : moneyWhole(figures.arOver90)} ÷ ${blank(figures.accountsReceivable) || figures.accountsReceivable === 0 ? "—" : moneyWhole(figures.accountsReceivable)}`);
+    }
+    const ratio = figures.arOver90 / figures.accountsReceivable;
+    return { metric: percent1(ratio), bucket: bucketAging(ratio), formula: `${moneyWhole(figures.arOver90)} ÷ ${moneyWhole(figures.accountsReceivable)}`, missing: false };
+  }
+  if (id === "q13") {
+    if (blank(figures.drawings) || blank(figures.profitForDrawings)) return missingBar("— ÷ —");
+    const ratio = drawingsRatio(figures);
+    const metric = ratio == null || !Number.isFinite(ratio) ? "—" : percent1(ratio);
+    return {
+      metric,
+      bucket: bucketDrawings(figures),
+      formula: `${moneyWhole(figures.drawings)} ÷ ${moneyWhole(figures.profitForDrawings)}`,
+      missing: false,
+    };
+  }
+  return { metric: "", bucket: "", formula: "", missing: true };
 }
 
 function money(value, digits = 0) {
@@ -728,8 +880,6 @@ function readStatement(target, packSections, sourcePrefix) {
       const drawn = findAmount(executive.rows || [], [/^(member drawings|members drawings|owner drawings|distributions)$/], ytd);
       put(target, "drawings", drawn == null ? null : Math.abs(drawn), `${sourcePrefix} P&L`);
     }
-    const online = findLine(profitRows, [/^online product sales$/]);
-    if (online) target.industry = target.industry || "E-Commerce / Online Retail";
   }
 
   if (quarterly) {
@@ -793,9 +943,10 @@ export function figuresFromPacks(packs = [], { businessName = "" } = {}) {
   }
   for (const pack of ordered) {
     if (pack.month === "2026-07") readJuneCash(figures, pack);
-    const entity = `${pack.entityName || ""} ${businessName}`;
-    if (/online retail|e-?commerce/i.test(entity)) figures.industry = figures.industry || "E-Commerce / Online Retail";
   }
+  const named = december.find((pack) => pack.entityName);
+  figures.entityName = named?.entityName || businessName || "";
+  if (figures.cash != null || figures.monthlyRevenue != null) figures.periodLabel = "Dec 2026";
   if (figures.creditCards == null && figures.accountsPayable != null) {
     const explained = (figures.loansPayable || 0) + (figures.accountsPayable || 0) + (figures.otherCurrentLiabilities || 0) + (figures.shortTermLoans || 0);
     const balancePack = december.map((pack) => section(pack.sections, /^balance sheet$/)).find(Boolean);
