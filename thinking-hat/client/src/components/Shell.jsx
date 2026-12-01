@@ -13,25 +13,34 @@ const clientLinks = [
   ["/business", "Business"],
 ];
 
+const demoLinks = [
+  ["/dashboard", "Dashboard"],
+  ["/reports", "Management Reports"],
+  ["/statements", "Financial Statements"],
+  ["/budgets", "Budgets"],
+  ["/cash-forecast", "Cash Forecast"],
+  ["/billing", "Billing"],
+  ["/request", "Request Build"],
+  ["/business", "Business"],
+];
+
 function demoClient(user) {
   if (user?.reportTemplate === "purple-hat-demo") return true;
   if (user?.reportTemplate === "wealth-tech") return false;
   return /purple\s*hat\s*demo/i.test(String(user?.businessName || ""));
 }
 
+function withDrakeCheck(links, user) {
+  if (!user || user.role === "admin" || !user.drakeCheckEnabled) return links;
+  const billingAt = links.findIndex(([to]) => to === "/billing");
+  const item = ["/drake-check", "Drake Check Lite"];
+  if (billingAt < 0) return [...links, item];
+  return [...links.slice(0, billingAt), item, ...links.slice(billingAt)];
+}
+
 function linksFor(user) {
   if (user.role === "admin") return adminLinks;
-  if (!demoClient(user)) return clientLinks;
-  return [
-    ["/dashboard", "Dashboard"],
-    ["/reports", "Management Reports"],
-    ["/statements", "Financial Statements"],
-    ["/budgets", "Budgets"],
-    ["/cash-forecast", "Cash Forecast"],
-    ["/billing", "Billing"],
-    ["/request", "Request Build"],
-    ["/business", "Business"],
-  ];
+  return withDrakeCheck(demoClient(user) ? demoLinks : clientLinks, user);
 }
 
 const adminLinks = [

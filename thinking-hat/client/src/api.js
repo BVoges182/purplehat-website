@@ -120,6 +120,15 @@ export const api = {
   user: (id) => request(`/api/admin/users/${id}`),
   updateUser: (id, body) => request(`/api/admin/users/${id}`, { method: "PATCH", body }),
   assignUserTemplate: (id, templateId) => request(`/api/admin/users/${id}/template`, { method: "PATCH", body: { templateId } }),
+  enableDrakeCheck: (id, enabled) => request(`/api/admin/users/${id}/drake-check`, { method: "PATCH", body: { enabled } }),
+  drakeCheckStatus: () => request("/api/me/drake-check/status"),
+  drakeCheckPrefill: () => request("/api/me/drake-check/prefill"),
+  drakeCheckUpload: (files) => {
+    const body = new FormData();
+    for (const file of files) body.append("files", file);
+    return request("/api/me/drake-check/upload", { method: "POST", body });
+  },
+  drakeCheckScore: (body) => request("/api/me/drake-check/score", { method: "POST", body }),
   deleteUser: (id) => request(`/api/admin/users/${id}`, { method: "DELETE" }),
   uploadUserPhoto: (id, file) => request(`/api/admin/users/${id}/photo`, { method: "POST", body: photoBody(file) }),
   saveFinances: (id, body) => request(`/api/admin/users/${id}/finances`, { method: "PUT", body }),

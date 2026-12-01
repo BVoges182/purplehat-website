@@ -51,6 +51,7 @@ export default function AdminUser() {
   const [issued, setIssued] = useState(null);
   const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState(false);
+  const [drakeOn, setDrakeOn] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -65,6 +66,7 @@ export default function AdminUser() {
           phone: data.user.phone,
         });
         setAccess({ role: data.user.role, status: data.user.status });
+        setDrakeOn(Boolean(data.user.drakeCheckEnabled));
         setFigures(figuresFrom(data.finances));
       })
       .catch((err) => { if (!stop) setError(err.message); });
@@ -130,6 +132,21 @@ export default function AdminUser() {
       setRecord((current) => ({ ...current, user: data.user }));
       setPassword("");
       note("Details saved.");
+    } catch (err) {
+      setError(err.message);
+      setMessage("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveDrakeCheck() {
+    setBusy(true);
+    try {
+      const data = await api.enableDrakeCheck(id, drakeOn);
+      setDrakeOn(Boolean(data.user.drakeCheckEnabled));
+      setRecord((current) => ({ ...current, user: { ...current.user, ...data.user } }));
+      note(data.user.drakeCheckEnabled ? "Drake Check Lite tab enabled." : "Drake Check Lite tab hidden.");
     } catch (err) {
       setError(err.message);
       setMessage("");
@@ -388,6 +405,23 @@ export default function AdminUser() {
                 </select>
               </Field>
             </div>
+            {record.user.role === "client" ? (
+              <div className="mt-5 border-t border-hairline pt-4">
+                <label className="flex items-start gap-3 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    className="mt-1 h-4 w-4"
+                    checked={drakeOn}
+                    onChange={(event) => setDrakeOn(event.target.checked)}
+                  />
+                  <span>
+                    <span className="font-semibold">Enable Drake Check Lite tab</span>
+                    <span className="mt-1 block text-mute">The tab will appear in that user’s nav, just before Billing.</span>
+                  </span>
+                </label>
+                <Button className="mt-3" type="button" disabled={busy} onClick={saveDrakeCheck}>Save tab</Button>
+              </div>
+            ) : null}
             <div className="mt-4 flex flex-wrap gap-2">
               {!locked && access.status !== "active" ? <Button type="button" disabled={busy} onClick={() => saveAccess({ ...access, status: "active" })}>Approve</Button> : null}
               {!locked && access.status === "active" ? <Button variant="quiet" type="button" disabled={busy} onClick={() => saveAccess({ ...access, status: "suspended" })}>Suspend access</Button> : null}
