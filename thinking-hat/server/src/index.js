@@ -99,6 +99,15 @@ import {
 } from "./annualStore.js";
 import { annualPdfFilename, readAnnualPrintToken, renderAnnualPdf } from "./annualPrint.js";
 import { insightLoader } from "./insights.js";
+import {
+  drakePrefill,
+  drakeStatus,
+  linkDrakeCheckPack,
+  requireDrakeCheck,
+  reviewDrakeUpload,
+  scoreDrakeCheck,
+  setDrakeCheckEnabled,
+} from "./drakeCheck.js";
 import { sendSmtpMail } from "./mail.js";
 import {
   PASSWORD_UPDATED,
@@ -1108,6 +1117,19 @@ app.get("/api/admin/users/:id/reports/:month", requireAuth, requireAdmin, (req, 
     reportTemplate: user.report_template === "purple-hat-demo" ? "purple-hat-demo" : "wealth-tech",
     templateName: publicUser(user).templateName,
   });
+});
+
+app.patch("/api/admin/users/:id/drake-check", requireAuth, requireAdmin, (req, res) => {
+  if (typeof req.body?.enabled !== "boolean") {
+    res.status(400).json({ error: "Choose whether Drake Check Lite is on." });
+    return;
+  }
+  const user = setDrakeCheckEnabled(req.params.id, req.body.enabled);
+  if (!user) {
+    res.status(404).json({ error: "That person was not found." });
+    return;
+  }
+  res.json({ user: publicUser(user) });
 });
 
 app.patch("/api/admin/users/:id/template", requireAuth, requireAdmin, (req, res) => {
@@ -2230,6 +2252,44 @@ app.get("/api/me/planning/status", requireAuth, (req, res) => {
   res.json({ available: isPlanningClient(req.user) });
 });
 
+const drakeFileUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024, files: 6 },
+}).array("files", 6);
+
+function acceptDrakeFiles(req, res, next) {
+  drakeFileUpload(req, res, (error) => {
+    if (!error) {
+      next();
+      return;
+    }
+    const message = error.code === "LIMIT_FILE_SIZE"
+      ? "Each file must be under 8 MB."
+      : (error.message || "Upload a PDF, Excel workbook, or CSV file.");
+    res.status(400).json({ error: message });
+  });
+}
+
+app.get("/api/me/drake-check/status", requireAuth, requireDrakeCheck, (req, res) => {
+  res.json(drakeStatus(req.user.id));
+});
+
+app.get("/api/me/drake-check/prefill", requireAuth, requireDrakeCheck, (req, res) => {
+  res.json(drakePrefill(req.user.id));
+});
+
+app.post("/api/me/drake-check/upload", requireAuth, requireDrakeCheck, acceptDrakeFiles, async (req, res) => {
+  try {
+    res.json(await reviewDrakeUpload(req.files || []));
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Could not read that file." });
+  }
+});
+
+app.post("/api/me/drake-check/score", requireAuth, requireDrakeCheck, (req, res) => {
+  res.json(scoreDrakeCheck({ answers: req.body?.answers, figures: req.body?.figures }));
+});
+
 app.get("/api/me/planning/budgets/2027", requireAuth, (req, res) => {
   if (!planningGate(req, res)) return;
   res.json(budgetPack());
@@ -2465,6 +2525,11 @@ void seedAnnualPackage().catch((error) => {
 });
 seedAndyMurrayBot();
 renameJohnMcEnroeBot();
+try {
+  linkDrakeCheckPack();
+} catch (error) {
+  console.error(error && error.message ? error.message : error);
+}
 if (shouldListen()) {
   const port = Number(process.env.PORT || 8787);
   app.listen(port, () => {
