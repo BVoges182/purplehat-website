@@ -1,6 +1,6 @@
 export const mint = "#4ABB85";
 export const ink = "#14211b";
-export const canvas = "#101311";
+export const canvas = "#0B0F14";
 
 export const cardStyle = {
   background: "#ffffff",
@@ -51,7 +51,7 @@ export function moneyText(value) {
 }
 
 export function parseMoney(text) {
-  const cleaned = String(text ?? "").replace(/[$,\s]/g, "").replace(/^\((.*)\)$/, "-$1");
+  const cleaned = String(text ?? "").replace(/[$,\s]/g, "").replace(/\u2212/g, "-").replace(/^\((.*)\)$/, "-$1");
   if (cleaned === "" || cleaned === "-" || cleaned === ".") return null;
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;

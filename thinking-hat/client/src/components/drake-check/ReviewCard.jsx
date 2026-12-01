@@ -1,96 +1,147 @@
-import { questionById } from "../../drakeCheckMath";
-import { cardStyle, mint, moneyText, parseMoney, primaryStyle, quietStyle } from "./theme";
+import CalcBar from "./CalcBar";
+import MoneyField from "./MoneyField";
+import { AUTO_QUESTIONS, calcBar, proposeAnswers, questionById } from "../../drakeCheckMath";
 
 const FIELDS = [
-  ["cash", "Cash", "Dec BS"],
-  ["accountsReceivable", "Accounts receivable", "Dec BS"],
-  ["inventory", "Inventory", "Dec BS"],
-  ["accountsPayable", "Accounts payable", "Dec BS"],
-  ["shortTermLoans", "Loans due in 12 months", "Dec BS"],
-  ["creditCards", "Credit cards", "Dec BS"],
-  ["otherCurrentLiabilities", "Other current liabilities", "Dec BS"],
-  ["loansPayable", "Loans payable", "Dec BS"],
-  ["totalAssets", "Total assets", "Dec BS"],
-  ["monthlyRevenue", "December revenue", "Dec P&L"],
-  ["cogs", "December cost of goods sold", "Dec P&L"],
-  ["opex", "December operating expenses", "Dec P&L"],
-  ["rent", "Rent", "Dec P&L"],
-  ["salariedStaff", "Wages", "Dec P&L"],
-  ["software", "Software", "Dec P&L"],
-  ["insurance", "Insurance", "Dec P&L"],
-  ["office", "Office", "Dec P&L"],
-  ["trailingRevenue", "Jul–Dec revenue", "Jul–Dec P&L"],
-  ["trailingProfit", "Jul–Dec net profit", "Jul–Dec P&L"],
-  ["priorRevenue", "Prior revenue", "Jul–Dec P&L"],
-  ["priorProfit", "Prior profit", "Jul–Dec P&L"],
-  ["currentRevenue", "Current revenue", "Jul–Dec P&L"],
-  ["currentProfit", "Current profit", "Jul–Dec P&L"],
-  ["arOver90", "Receivables over 90 days", "AR Aging"],
-  ["drawings", "Owner drawings", "Dec BS"],
-  ["profitForDrawings", "Net profit for drawings", "Dec BS"],
+  ["cash", "Cash"],
+  ["accountsReceivable", "Accounts receivable"],
+  ["inventory", "Inventory"],
+  ["accountsPayable", "Accounts payable"],
+  ["shortTermLoans", "Loans due in 12 months"],
+  ["creditCards", "Credit cards"],
+  ["otherCurrentLiabilities", "Other current liabilities"],
+  ["loansPayable", "Loans payable"],
+  ["totalAssets", "Total assets"],
+  ["monthlyRevenue", "Monthly revenue"],
+  ["cogs", "Cost of goods sold"],
+  ["opex", "Operating expenses"],
+  ["rent", "Rent"],
+  ["salariedStaff", "Salaried staff"],
+  ["software", "Software"],
+  ["insurance", "Insurance"],
+  ["office", "Office"],
+  ["trailingRevenue", "Trailing revenue"],
+  ["trailingProfit", "Trailing net profit"],
+  ["interest", "Interest"],
+  ["tax", "Tax"],
+  ["depreciation", "Depreciation"],
+  ["priorRevenue", "Prior revenue"],
+  ["priorProfit", "Prior profit"],
+  ["currentRevenue", "Current revenue"],
+  ["currentProfit", "Current profit"],
+  ["arOver90", "Receivables over 90 days"],
+  ["drawings", "Owner drawings"],
+  ["profitForDrawings", "Net profit for drawings"],
 ];
 
-export default function ReviewCard({ figures, proposed, notes, warnings, onFigure, onChoice, onBack, onContinue }) {
-  const rows = Object.entries(proposed || {});
+function sourceBadge(source) {
+  if (!source) return "";
+  if (typeof source === "string") return source;
+  return source.badge || "";
+}
+
+export default function ReviewCard({
+  figures,
+  answers,
+  overrides,
+  warnings,
+  files,
+  entity,
+  periodLabel,
+  onFigure,
+  onChoice,
+  onUseCalculated,
+  onBack,
+  onContinue,
+}) {
+  const proposals = proposeAnswers(figures);
+  const proposedCount = Object.keys(proposals).length;
+  const rows = AUTO_QUESTIONS
+    .map((id) => questionById(id))
+    .filter((question) => question && (proposals[question.id] || overrides.has(question.id)));
+
   return (
-    <article style={cardStyle}>
-      <p style={{ margin: 0, color: mint, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", fontSize: 13 }}>Extraction review</p>
-      <h2 style={{ margin: "8px 0 0", fontSize: 30, lineHeight: 1.1 }}>Check the figures, then continue</h2>
-      <p style={{ color: "#5d6b63" }}>Eleven answers are proposed from these numbers. You can change any figure or any answer before the remaining questions.</p>
-      {warnings?.length ? warnings.map((warning) => <p key={warning} style={{ color: "#8a4b12" }}>{warning}</p>) : null}
-      {notes?.map((note) => <p key={note} style={{ color: "#3d5c4c", fontSize: 14 }}>{note}</p>)}
-      <div style={{ display: "grid", gap: 10, marginTop: 8 }}>
-        {FIELDS.map(([key, label]) => (
-          <label key={key} style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 8, alignItems: "center" }}>
-            <span style={{ fontSize: 14, fontWeight: 700 }}>
-              {label}
-              {figures.sources?.[key] ? <span style={{ display: "block", color: mint, fontSize: 12 }}>{figures.sources[key]}</span> : null}
-            </span>
-            <input
-              key={`${key}-${figures[key] ?? "empty"}`}
-              inputMode="decimal"
-              defaultValue={figures[key] == null ? "" : moneyText(figures[key])}
-              onBlur={(event) => onFigure(key, parseMoney(event.target.value))}
-              style={{ borderRadius: 12, border: "1.5px solid #d7e4dc", padding: "10px 12px" }}
-            />
-          </label>
-        ))}
+    <article className="card review-card">
+      <div className="review-head">
+        <div>
+          <p className="kicker-green">Extraction review</p>
+          <h2>Check the figures, then continue</h2>
+          <p className="sub">{proposedCount} answers are ready from your numbers. Edit any figure or answer before continuing.</p>
+        </div>
+        {entity || periodLabel ? (
+          <p className="review-meta">
+            Worked with {entity ? <b>{entity}</b> : null}
+            {entity && periodLabel ? " · " : null}
+            {periodLabel || ""}
+          </p>
+        ) : null}
       </div>
-      <div style={{ display: "grid", gap: 12, marginTop: 22 }}>
-        {rows.map(([id, item]) => {
-          const question = questionById(id);
-          if (!question) return null;
+      {files?.length ? (
+        <div className="file-chips">
+          {files.map((file, index) => {
+            const unreadable = file.detected === "unreadable_pdf";
+            const count = Array.isArray(file.fieldsFound) ? file.fieldsFound.length : 0;
+            return (
+              <span key={`${file.name}-${index}`}>
+                {unreadable ? `⚠ ${file.name} · no text found` : `✓ ${file.name} · ${count} figures`}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
+      {warnings?.length ? warnings.map((warning) => <p key={warning} className="form-error">{warning}</p>) : null}
+      <div className="fig-grid">
+        {FIELDS.map(([key, label]) => {
+          const badge = sourceBadge(figures.sources?.[key]);
           return (
-            <div key={id}>
-              <p style={{ margin: "0 0 6px", fontWeight: 750 }}>
-                {question.number}. {question.prompt}
-                {item.partial ? <span style={{ color: mint }}> · Partial</span> : null}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {question.options.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => onChoice(id, option)}
-                    style={{
-                      borderRadius: 999,
-                      border: `1.5px solid ${item.choice === option ? mint : "#d7e4dc"}`,
-                      background: item.choice === option ? "#e8f7ef" : "#fff",
-                      padding: "6px 10px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
+            <div className="fig" key={key}>
+              <span className="lbl">
+                {label}
+                {badge ? <i className="badge">{badge}</i> : null}
+              </span>
+              <MoneyField label={label} value={figures[key]} onChange={(value) => onFigure(key, value)} />
             </div>
           );
         })}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 22 }}>
-        <button type="button" style={{ ...quietStyle, color: "#14211b" }} onClick={onBack}>Back</button>
-        <button type="button" style={primaryStyle} onClick={onContinue}>Continue with 7 remaining questions (~2 mins)</button>
+      {rows.map((question) => {
+        const bar = calcBar(question.id, figures);
+        const overridden = overrides.has(question.id);
+        const choice = overridden ? (answers[question.id] || "") : (proposals[question.id]?.choice || "");
+        return (
+          <section className="qblock" key={question.id}>
+            <p className="qtext"><span className="qn">{question.number}.</span>{question.prompt}</p>
+            <CalcBar
+              metric={bar.metric}
+              bucket={bar.bucket}
+              formula={bar.formula}
+              missing={bar.missing}
+              overridden={overridden}
+              choice={choice}
+            />
+            {overridden ? (
+              <button type="button" className="use-calc" onClick={() => onUseCalculated(question.id)}>Use calculated answer</button>
+            ) : null}
+            <div className="pills">
+              {question.options.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={choice === option ? "pill selected" : "pill"}
+                  onClick={() => onChoice(question.id, option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      <div className="review-foot">
+        <button type="button" className="cta-start" onClick={onContinue}>
+          Continue with {18 - proposedCount} remaining questions
+        </button>
+        <button type="button" className="back-quiet" onClick={onBack}>Back</button>
       </div>
     </article>
   );

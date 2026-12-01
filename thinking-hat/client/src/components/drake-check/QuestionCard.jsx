@@ -1,335 +1,330 @@
-import { useState } from "react";
-import {
-  bucketAging,
-  bucketCoverage,
-  bucketCustomer,
-  bucketDebt,
-  bucketDrawings,
-  bucketFixed,
-  bucketMargin,
-  bucketRunway,
-  bucketTrend,
-  coverageRatio,
-  customerShare,
-  debtRatio,
-  drawingsRatio,
-  fixedCosts,
-  fixedShare,
-  marginChange,
-  profitBeforeItd,
-  roundTo,
-  runwayMonths,
-  stressBucket,
-  stressTest,
-  totalMonthlyCosts,
-  trailingMargin,
-} from "../../drakeCheckMath";
-import { buttonStyle, cardStyle, mint, moneyText, parseMoney, primaryStyle, quietStyle } from "./theme";
+import CalcBar from "./CalcBar";
+import MoneyField from "./MoneyField";
+import { calcBar, marginChange, moneyWhole, profitBeforeItd, roundTo, stressTest } from "../../drakeCheckMath";
 
-const BLOCKS = {
-  coverage: {
-    groups: [
-      {
-        title: "What you could collect or sell",
-        fields: [
-          ["cash", "Cash"],
-          ["accountsReceivable", "Accounts receivable"],
-          ["inventory", "Inventory"],
-        ],
-      },
-      {
-        title: "What you owe in the next 12 months",
-        fields: [
-          ["accountsPayable", "Accounts payable"],
-          ["shortTermLoans", "Loans due in 12 months"],
-          ["creditCards", "Credit cards"],
-          ["otherCurrentLiabilities", "Other (e.g. sales tax)"],
-        ],
-      },
-    ],
-  },
-  debt: {
-    groups: [
-      {
-        title: "What the business owes",
-        fields: [
-          ["loansPayable", "Loans payable"],
-          ["creditCards", "Credit cards"],
-          ["accountsPayable", "Accounts payable"],
-          ["otherCurrentLiabilities", "Other"],
-        ],
-      },
-      { title: "What the business owns", fields: [["totalAssets", "Total assets"]] },
-    ],
-  },
-  fixed: {
-    groups: [
-      {
-        title: "Costs that stay put in a slow month",
-        fields: [
-          ["rent", "Rent"],
-          ["salariedStaff", "Salaried staff"],
-          ["software", "Software"],
-          ["insurance", "Insurance"],
-          ["office", "Office / loans"],
-        ],
-      },
-      { title: "All monthly costs", fields: [["cogs", "Cost of goods sold"], ["opex", "Operating expenses"]] },
-    ],
-  },
-  stress: {
-    groups: [
-      {
-        title: "This month",
-        fields: [
-          ["monthlyRevenue", "Monthly revenue"],
-          ["cogs", "Variable costs / COGS"],
-          ["opex", "Fixed monthly costs (OpEx)"],
-        ],
-      },
-    ],
-  },
-  customer: {
-    groups: [
-      {
-        title: "Largest customer",
-        fields: [
-          ["largestCustomerRevenue", "Largest customer revenue"],
-          ["totalRevenue", "Total revenue"],
-        ],
-      },
-    ],
-  },
-  margin: {
-    groups: [
-      {
-        title: "Trailing results",
-        fields: [
-          ["trailingRevenue", "Revenue (Jul–Dec 2026 or last 12 months)"],
-          ["trailingProfit", "Net profit"],
-          ["interest", "Interest add-back"],
-          ["tax", "Tax add-back"],
-          ["depreciation", "Depreciation add-back"],
-        ],
-      },
-    ],
-  },
-  trend: {
-    groups: [
-      { title: "Prior period", fields: [["priorRevenue", "Prior revenue"], ["priorProfit", "Prior profit"]] },
-      { title: "Current period", fields: [["currentRevenue", "Current revenue"], ["currentProfit", "Current profit"]] },
-    ],
-  },
-  runway: {
-    groups: [
-      {
-        title: "Cash cover",
-        fields: [
-          ["cash", "Cash on hand"],
-          ["cogs", "Monthly cost of goods sold"],
-          ["opex", "Monthly operating expenses"],
-        ],
-      },
-    ],
-  },
-  aging: {
-    groups: [
-      {
-        title: "Customers who owe you",
-        fields: [
-          ["arOver90", "Invoices more than 90 days overdue"],
-          ["accountsReceivable", "Total accounts receivable"],
-        ],
-      },
-    ],
-  },
-  drawings: {
-    groups: [
-      {
-        title: "Same period",
-        fields: [
-          ["drawings", "Owner drawings / distributions"],
-          ["profitForDrawings", "Net profit"],
-        ],
-      },
-    ],
-  },
-};
-
-function metricFor(block, figures) {
-  if (block === "coverage") {
-    const ratio = coverageRatio(figures);
-    if (ratio == null) return "";
-    const text = Number.isFinite(ratio) ? `${roundTo(ratio, 1).toFixed(1)}×` : "No short-term bills";
-    return `${text} · ${bucketCoverage(ratio)}`;
-  }
-  if (block === "debt") {
-    const ratio = debtRatio(figures);
-    if (ratio == null) return "";
-    return `${roundTo(ratio * 100, 1).toFixed(1)}% · ${bucketDebt(ratio)}`;
-  }
-  if (block === "fixed") {
-    const fixed = fixedCosts(figures);
-    const total = totalMonthlyCosts(figures);
-    const ratio = fixedShare(figures);
-    if (ratio == null) return "";
-    return `${moneyText(fixed)} of ${moneyText(total)} · ${roundTo(ratio * 100, 1).toFixed(1)}% · ${bucketFixed(ratio)}`;
-  }
-  if (block === "stress") {
-    const model = stressTest(figures);
-    if (!model) return "";
-    return `Margin ${model.grossMargin == null ? "—" : `${roundTo(model.grossMargin * 100, 1).toFixed(1)}%`} · sales ${moneyText(Math.round(model.droppedRevenue))} · profit ${moneyText(Math.round(model.modelledProfit))} · ${stressBucket(figures)}`;
-  }
-  if (block === "customer") {
-    const ratio = customerShare(figures);
-    if (ratio == null) return "";
-    return `${roundTo(ratio * 100, 1).toFixed(1)}% · ${bucketCustomer(ratio)}`;
-  }
-  if (block === "margin") {
-    const ratio = trailingMargin(figures);
-    const profit = profitBeforeItd(figures);
-    if (ratio == null) return "";
-    return `${moneyText(profit)} · ${roundTo(ratio * 100, 1).toFixed(1)}% · ${bucketMargin(ratio)}`;
-  }
-  if (block === "trend") {
-    const change = marginChange(figures);
-    if (!change) return "";
-    const sign = change.points > 0 ? "+" : "";
-    return `${roundTo(change.prior * 100, 1).toFixed(1)}% to ${roundTo(change.current * 100, 1).toFixed(1)}% · ${sign}${roundTo(change.points, 1).toFixed(1)} pts · ${bucketTrend(change)}`;
-  }
-  if (block === "runway") {
-    const months = runwayMonths(figures.cash, totalMonthlyCosts(figures));
-    const opex = runwayMonths(figures.cash, figures.opex);
-    if (months == null) return "";
-    const main = Number.isFinite(months) ? `${roundTo(months, 1).toFixed(1)} months` : "Expenses are zero";
-    const extra = opex != null && Number.isFinite(opex) ? ` · ${roundTo(opex, 1).toFixed(1)} months of operating expenses only` : "";
-    return `${main}${extra} · ${bucketRunway(months)}`;
-  }
-  if (block === "aging") {
-    const overdue = figures.arOver90;
-    const total = figures.accountsReceivable;
-    if (overdue == null || total == null) return "";
-    const ratio = total === 0 ? 0 : overdue / total;
-    return `${moneyText(overdue)} of ${moneyText(total)} · ${roundTo(ratio * 100, 1).toFixed(1)}% · ${bucketAging(ratio)}`;
-  }
-  if (block === "drawings") {
-    const ratio = drawingsRatio(figures);
-    if (ratio == null) return "";
-    const text = Number.isFinite(ratio) ? `${roundTo(ratio * 100, 1).toFixed(1)}%` : "Above a loss";
-    return `${text} · ${bucketDrawings(figures)}`;
-  }
-  return "";
+function sumText(values) {
+  if (values.some((value) => typeof value !== "number" || !Number.isFinite(value))) return "—";
+  return moneyWhole(values.reduce((total, value) => total + value, 0));
 }
 
-function MoneyField({ label, value, source, onChange }) {
-  const [text, setText] = useState(value == null ? "" : String(value));
-  const [focused, setFocused] = useState(false);
-  const shown = focused ? text : (value == null ? "" : moneyText(value));
-  return (
-    <label style={{ display: "block" }}>
-      <span style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, fontWeight: 700 }}>
-        {label}
-        {source ? <span style={{ color: mint, fontWeight: 750 }}>{source}</span> : null}
-      </span>
-      <input
-        inputMode="decimal"
-        value={shown}
-        onFocus={() => {
-          setFocused(true);
-          setText(value == null ? "" : String(value));
-        }}
-        onBlur={() => setFocused(false)}
-        onChange={(event) => {
-          setText(event.target.value);
-          onChange(parseMoney(event.target.value));
-        }}
-        style={{
-          marginTop: 6,
-          width: "100%",
-          borderRadius: 12,
-          border: "1.5px solid #d7e4dc",
-          padding: "12px 14px",
-          fontSize: 16,
-        }}
-      />
-    </label>
-  );
+function percentText(ratio) {
+  if (ratio == null || !Number.isFinite(ratio)) return "—";
+  return `${roundTo(ratio * 100, 1).toFixed(1)}%`;
 }
 
-export default function QuestionCard({ question, figures, answer, mode, note, onMode, onAnswer, onFigure, onBack, onNext, nextLabel }) {
-  const block = BLOCKS[question.block];
-  const metric = question.block ? metricFor(question.block, figures) : "";
+function signedMoney(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const rounded = Math.round(Number(value));
+  if (rounded > 0) return `+${moneyWhole(rounded)}`;
+  return moneyWhole(rounded);
+}
+
+function Readout({ label, value }) {
+  const shown = value == null || !Number.isFinite(Number(value)) ? "—" : moneyWhole(value);
   return (
-    <div>
-      <article style={cardStyle}>
-        <p style={{ margin: 0, color: mint, fontSize: 13, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          {question.section} · {question.number} of 18
-        </p>
-        <h2 style={{ margin: "10px 0 0", fontSize: 28, lineHeight: 1.15 }}>{question.prompt}</h2>
-        {question.helper ? <p style={{ margin: "10px 0 0", color: "#5d6b63" }}>{question.helper}</p> : null}
-        {note ? <p style={{ margin: "10px 0 0", color: "#3d5c4c", fontSize: 14 }}>{note}</p> : null}
-        {question.quantitative ? (
-          <div style={{ display: "flex", gap: 6, marginTop: 18, padding: 4, borderRadius: 999, background: "#eef3f0" }}>
-            {[["estimate", "Quick Estimate"], ["numbers", "Enter My Numbers"]].map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onMode(id)}
-                style={{
-                  flex: 1,
-                  border: "none",
-                  borderRadius: 999,
-                  padding: "10px 8px",
-                  fontWeight: 750,
-                  cursor: "pointer",
-                  background: mode === id ? mint : "transparent",
-                  color: mode === id ? "#072116" : inkColor,
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {question.quantitative && mode === "numbers" && block ? (
-          <div style={{ display: "grid", gap: 16, marginTop: 18 }}>
-            {block.groups.map((group) => (
-              <div key={group.title}>
-                <p style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase" }}>{group.title}</p>
-                <div style={{ display: "grid", gap: 10 }}>
-                  {group.fields.map(([key, label]) => (
-                    <MoneyField
-                      key={`${question.id}-${key}`}
-                      label={label}
-                      value={figures[key]}
-                      source={figures.sources?.[key]}
-                      onChange={(value) => onFigure(key, value)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-            {metric ? (
-              <p style={{ margin: 0, display: "inline-flex", alignSelf: "start", borderRadius: 999, background: "#e8f7ef", color: "#0d5b38", fontWeight: 750, padding: "8px 12px" }}>
-                {metric}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <div style={{ display: "grid", gap: 10, marginTop: 18 }}>
-          {question.options.map((option) => (
-            <button key={option} type="button" style={buttonStyle(answer === option)} onClick={() => onAnswer(option)}>
-              {option}
-            </button>
-          ))}
-        </div>
-      </article>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18 }}>
-        <button type="button" style={quietStyle} onClick={onBack}>Back</button>
-        <button type="button" style={primaryStyle} disabled={!answer} onClick={onNext}>{nextLabel}</button>
-      </div>
+    <div className="row">
+      <label>{label}</label>
+      <div className="field"><b>{shown}</b></div>
     </div>
   );
 }
 
-const inkColor = "#14211b";
+const GROUPS = {
+  coverage: [
+    {
+      title: "What you have",
+      rows: [
+        ["cash", "Cash"],
+        ["accountsReceivable", "Accounts receivable"],
+        ["inventory", "Inventory"],
+      ],
+      totalLabel: "Total",
+      total: (figures) => sumText([figures.cash, figures.accountsReceivable, figures.inventory]),
+    },
+    {
+      title: "What you owe in the next 12 months",
+      rows: [
+        ["accountsPayable", "Accounts payable"],
+        ["shortTermLoans", "Loans due in 12 months"],
+        ["creditCards", "Credit cards"],
+        ["otherCurrentLiabilities", "Other (e.g. sales tax)"],
+      ],
+      totalLabel: "Total",
+      total: (figures) => sumText([
+        figures.accountsPayable,
+        figures.shortTermLoans,
+        figures.creditCards,
+        figures.otherCurrentLiabilities,
+      ]),
+    },
+  ],
+  debt: [
+    {
+      title: "Total debt",
+      rows: [
+        ["loansPayable", "Loans payable"],
+        ["creditCards", "Credit cards"],
+        ["accountsPayable", "Accounts payable"],
+        ["otherCurrentLiabilities", "Other"],
+      ],
+      totalLabel: "Total debt",
+      total: (figures) => sumText([
+        figures.loansPayable,
+        figures.creditCards,
+        figures.accountsPayable,
+        figures.otherCurrentLiabilities,
+      ]),
+    },
+    {
+      title: "Everything the business owns",
+      rows: [["totalAssets", "Total assets"]],
+      totalLabel: "Total assets",
+      total: (figures) => sumText([figures.totalAssets]),
+    },
+  ],
+  fixed: [
+    {
+      title: "Costs that stay the same",
+      rows: [
+        ["rent", "Rent"],
+        ["salariedStaff", "Salaried staff"],
+        ["software", "Software"],
+        ["insurance", "Insurance"],
+        ["office", "Office / loans"],
+      ],
+      totalLabel: "Fixed costs",
+      total: (figures) => sumText([figures.rent, figures.salariedStaff, figures.software, figures.insurance, figures.office]),
+    },
+    {
+      title: "Total monthly costs",
+      rows: [
+        ["cogs", "COGS (variable)"],
+        ["opex", "Operating expenses"],
+      ],
+      totalLabel: "Total costs",
+      total: (figures) => sumText([figures.cogs, figures.opex]),
+    },
+  ],
+  stress: [
+    {
+      title: "This month",
+      rows: [
+        ["monthlyRevenue", "Monthly revenue"],
+        ["cogs", "Variable costs / COGS"],
+        ["opex", "Fixed monthly costs (OpEx)"],
+      ],
+      totalLabel: "Current gross margin",
+      total: (figures) => percentText(stressTest(figures)?.grossMargin),
+    },
+    {
+      title: "If sales dropped 20%",
+      readOnly: true,
+      rows: [
+        { label: "Revenue at −20%", value: (figures) => stressTest(figures)?.droppedRevenue },
+        { label: "New gross profit", value: (figures) => stressTest(figures)?.newGrossProfit },
+        { label: "Minus fixed costs", value: (figures) => figures.opex },
+      ],
+      totalLabel: "Modelled net profit",
+      total: (figures) => signedMoney(stressTest(figures)?.modelledProfit),
+    },
+  ],
+  customer: [
+    {
+      title: "Largest customer",
+      rows: [["largestCustomerRevenue", "Largest customer revenue"]],
+      totalLabel: "Largest customer",
+      total: (figures) => sumText([figures.largestCustomerRevenue]),
+    },
+    {
+      title: "Total revenue",
+      rows: [["totalRevenue", "Total revenue"]],
+      totalLabel: "Total revenue",
+      total: (figures) => sumText([figures.totalRevenue]),
+    },
+  ],
+  margin: [
+    {
+      title: "Revenue",
+      rows: [["trailingRevenue", "Revenue"]],
+      totalLabel: "Revenue",
+      total: (figures) => sumText([figures.trailingRevenue]),
+    },
+    {
+      title: "Profit before interest, tax & depreciation",
+      rows: [
+        ["trailingProfit", "Net profit"],
+        ["interest", "Interest (add back)"],
+        ["tax", "Tax (add back)"],
+        ["depreciation", "Depreciation (add back)"],
+      ],
+      totalLabel: "Profit (before I, T & D)",
+      total: (figures) => {
+        const profit = profitBeforeItd(figures);
+        return profit == null ? "—" : moneyWhole(profit);
+      },
+    },
+  ],
+  trend: [
+    {
+      title: "Prior period",
+      rows: [
+        ["priorRevenue", "Revenue"],
+        ["priorProfit", "Profit"],
+      ],
+      totalLabel: "Prior margin",
+      total: (figures) => percentText(marginChange(figures)?.prior),
+    },
+    {
+      title: "Current period",
+      rows: [
+        ["currentRevenue", "Revenue"],
+        ["currentProfit", "Profit"],
+      ],
+      totalLabel: "Current margin",
+      total: (figures) => percentText(marginChange(figures)?.current),
+    },
+  ],
+  runway: [
+    {
+      title: "Cash on hand",
+      rows: [["cash", "Cash"]],
+      totalLabel: "Cash",
+      total: (figures) => sumText([figures.cash]),
+    },
+    {
+      title: "Monthly expenses",
+      rows: [
+        ["cogs", "COGS"],
+        ["opex", "Operating expenses"],
+      ],
+      totalLabel: "Monthly expenses",
+      total: (figures) => sumText([figures.cogs, figures.opex]),
+    },
+  ],
+  aging: [
+    {
+      title: "Overdue more than 90 days",
+      rows: [["arOver90", "Invoices more than 90 days overdue"]],
+      totalLabel: "AR > 90 days",
+      total: (figures) => sumText([figures.arOver90]),
+    },
+    {
+      title: "Total accounts receivable",
+      rows: [["accountsReceivable", "Total accounts receivable"]],
+      totalLabel: "Total AR",
+      total: (figures) => sumText([figures.accountsReceivable]),
+    },
+  ],
+  drawings: [
+    {
+      title: "What the owner took out",
+      rows: [["drawings", "Owner drawings / distributions"]],
+      totalLabel: "Drawings",
+      total: (figures) => sumText([figures.drawings]),
+    },
+    {
+      title: "Profit for the same period",
+      rows: [["profitForDrawings", "Net profit"]],
+      totalLabel: "Net profit",
+      total: (figures) => sumText([figures.profitForDrawings]),
+    },
+  ],
+};
+
+function OptionButton({ option, answer, onAnswer }) {
+  const selected = answer === option;
+  const className = `opt${selected ? " selected" : ""}${answer && !selected ? " dim" : ""}`;
+  return (
+    <button type="button" className={className} onClick={() => onAnswer(option)}>
+      {option === "Not sure" ? <em>Not sure</em> : option}
+    </button>
+  );
+}
+
+export default function QuestionCard({
+  question,
+  figures,
+  answer,
+  mode,
+  overridden,
+  error,
+  onMode,
+  onAnswer,
+  onFigure,
+  onUseCalculated,
+  onBack,
+  onNext,
+  nextLabel,
+}) {
+  const groups = GROUPS[question.block] || [];
+  const bar = question.quantitative ? calcBar(question.id, figures) : null;
+  const showNumbers = question.quantitative && mode === "numbers";
+
+  return (
+    <article className="card">
+      <div className="progress" aria-hidden="true">
+        <i style={{ width: `${(question.number / 18) * 100}%` }} />
+      </div>
+      <div className="meta">
+        <span className="section">{question.section}</span>
+        <span className="count">{question.number} of 18</span>
+      </div>
+      <h2 className="q">{question.prompt}</h2>
+      {question.helper ? <p className="help">{question.helper}</p> : null}
+      {error ? <p className="form-error">{error}</p> : null}
+      {question.quantitative ? (
+        <div className="toggle" role="tablist" aria-label="Answer style">
+          {[["estimate", "Quick Estimate"], ["numbers", "Enter My Numbers"]].map(([id, label]) => (
+            <button key={id} type="button" className={mode === id ? "on" : ""} onClick={() => onMode(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {showNumbers ? (
+        <div className="groups">
+          {groups.map((group) => (
+            <section className="box" key={group.title}>
+              <h3>{group.title}</h3>
+              {group.rows.map((row) => {
+                if (group.readOnly) {
+                  return <Readout key={row.label} label={row.label} value={row.value(figures)} />;
+                }
+                const [key, label] = row;
+                return (
+                  <div className="row" key={key}>
+                    <label htmlFor={`${question.id}-${key}`}>{label}</label>
+                    <MoneyField id={`${question.id}-${key}`} label={label} value={figures[key]} onChange={(value) => onFigure(key, value)} />
+                  </div>
+                );
+              })}
+              <div className="total"><span>{group.totalLabel}</span><b>{group.total(figures)}</b></div>
+            </section>
+          ))}
+        </div>
+      ) : null}
+      {showNumbers && bar ? (
+        <CalcBar
+          metric={bar.metric}
+          bucket={bar.bucket}
+          formula={bar.formula}
+          missing={bar.missing}
+          overridden={overridden}
+          choice={answer}
+        />
+      ) : null}
+      {overridden && (question.quantitative || question.id === "q4") ? (
+        <button type="button" className="use-calc" onClick={onUseCalculated}>Use calculated answer</button>
+      ) : null}
+      <div className="options">
+        {question.options.map((option) => (
+          <OptionButton key={option} option={option} answer={answer} onAnswer={onAnswer} />
+        ))}
+      </div>
+      <div className="nav">
+        <button type="button" onClick={onBack}>Back</button>
+        <button type="button" className="next" disabled={!answer} onClick={onNext}>{nextLabel}</button>
+      </div>
+    </article>
+  );
+}
