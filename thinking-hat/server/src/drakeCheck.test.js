@@ -447,6 +447,45 @@ test("the flag, copy, and Drake Check routes stay off the password hash", { time
     assert.equal(prefillBody.proposed.q12.choice, "None, or customers pay upfront");
     assert.equal(prefillBody.proposed.q1, undefined);
     assert.equal(prefillBody.proposedCount, 10);
+    const reportPdf = fs.readFileSync(path.join(
+      repoRoot,
+      "thinking-hat",
+      "server",
+      "src",
+      "fixtures",
+      "drake-check",
+      "thinking-hat-management-report-dec-2026.pdf",
+    ));
+    const uploadForm = new FormData();
+    uploadForm.append(
+      "files",
+      new Blob([reportPdf], { type: "application/pdf" }),
+      "thinking-hat-management-report-dec-2026.pdf",
+    );
+    const uploaded = await fetchWithTimeout(`http://127.0.0.1:${port}/api/me/drake-check/upload`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${drakeLogin.token}` },
+      body: uploadForm,
+    }, 60000);
+    assert.equal(uploaded.status, 200);
+    const uploadedBody = await uploaded.json();
+    assert.equal(uploadedBody.files[0].detected, "management_report_pdf");
+    assert.equal(uploadedBody.entity, "PurpleHat Demo, LLC");
+    assert.equal(uploadedBody.periodLabel, "Dec 2026");
+    assert.equal(uploadedBody.proposedCount, 10);
+    assert.equal(uploadedBody.proposals.q1, undefined);
+    assert.deepEqual(Object.keys(uploadedBody.proposals), ["q2", "q3", "q4", "q5", "q6", "q8", "q9", "q11", "q12", "q13"]);
+    assert.deepEqual(uploadedBody.remainingQuestions, [1, 7, 10, 14, 15, 16, 17, 18]);
+    assert.equal(uploadedBody.figures.cash, 71970);
+    assert.equal(uploadedBody.figures.monthlyRevenue, 86700);
+    assert.equal(uploadedBody.figures.arOver90, 0);
+    assert.equal(uploadedBody.figures.trailingRevenue, 712800);
+    assert.equal(uploadedBody.figures.trailingProfit, 19070);
+    assert.equal(uploadedBody.proposals.q2.choice, "3 times or more");
+    assert.equal(uploadedBody.proposals.q4.choice, "No debt");
+    assert.equal(uploadedBody.proposals.q8.choice, "0% to 5%");
+    assert.equal(uploadedBody.proposals.q9.choice, "Up meaningfully");
+    assert.equal(uploadedBody.warnings.length, 0);
     const hiddenUpload = await fetchWithTimeout(`http://127.0.0.1:${port}/api/me/drake-check/upload`, {
       method: "POST",
       headers: { Authorization: `Bearer ${otherLogin.token}` },

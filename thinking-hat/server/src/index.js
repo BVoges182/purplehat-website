@@ -2497,6 +2497,24 @@ app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found." });
 });
 
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+  const status = Number(error.status || error.statusCode || 0);
+  const type = String(error.type || "");
+  if (type === "entity.too.large" || status === 413) {
+    res.status(413).json({ error: "That upload is too large. Each file must be under 10 MB." });
+    return;
+  }
+  if (type === "entity.parse.failed" || type === "entity.verify.failed" || type === "encoding.unsupported") {
+    res.status(status || 400).json({ error: "Could not read that request." });
+    return;
+  }
+  next(error);
+});
+
 function sameFile(left, right) {
   const a = path.resolve(left);
   const b = path.resolve(right);

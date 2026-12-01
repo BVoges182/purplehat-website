@@ -10,6 +10,14 @@ export class ApiError extends Error {
 
 let onUnauthorized = () => {};
 
+function plainError(status) {
+  if (status === 413) return "That upload is too large. Each file must be under 10 MB.";
+  if (status === 400) return "Could not read that file.";
+  if (status >= 500) return "The server could not read that file. Try again.";
+  if (status) return `The request failed (${status}).`;
+  return "Something went wrong.";
+}
+
 export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
@@ -35,7 +43,7 @@ async function request(path, { method = "GET", body, cache } = {}) {
   if (response.status === 401 && !path.startsWith("/api/auth/")) {
     onUnauthorized();
   }
-  if (!response.ok) throw new ApiError(data.error || "Something went wrong.", response.status, data);
+  if (!response.ok) throw new ApiError(data.error || plainError(response.status), response.status, data);
   return data;
 }
 
