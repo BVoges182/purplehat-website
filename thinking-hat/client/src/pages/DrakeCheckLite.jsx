@@ -3,6 +3,7 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import QuestionCard from "../components/drake-check/QuestionCard";
 import ReviewCard from "../components/drake-check/ReviewCard";
+import { figuresForSlide } from "../components/drake-check/slideFigures";
 import "../components/drake-check/drake-check.css";
 import {
   AUTO_QUESTIONS,
@@ -218,14 +219,28 @@ export default function DrakeCheckLite() {
     setPhase("quiz");
   }
 
+  function slideFigures(id) {
+    const item = questionById(id);
+    if (phase !== "quiz" || !item?.quantitative) return figures;
+    return figuresForSlide(figures, item.block);
+  }
+
   function onFigure(key, value) {
     const next = { ...figures, [key]: value };
     setFigures(next);
-    setAnswers((existing) => applyLiveAnswers(existing, next, overrides));
+    setAnswers((existing) => {
+      const updated = applyLiveAnswers(existing, next, overrides);
+      if (phase === "quiz" && question?.quantitative && !overrides.has(question.id)) {
+        const choice = suggestChoice(question.id, figuresForSlide(next, question.block));
+        if (choice) updated[question.id] = choice;
+        else delete updated[question.id];
+      }
+      return updated;
+    });
   }
 
   function choose(id, choice) {
-    const suggested = suggestChoice(id, figures);
+    const suggested = suggestChoice(id, slideFigures(id));
     setAnswers((current) => ({ ...current, [id]: choice }));
     setOverrides((current) => {
       const next = new Set(current);
@@ -236,7 +251,7 @@ export default function DrakeCheckLite() {
   }
 
   function useCalculated(id) {
-    const choice = suggestChoice(id, figures);
+    const choice = suggestChoice(id, slideFigures(id));
     setOverrides((current) => {
       const next = new Set(current);
       next.delete(id);

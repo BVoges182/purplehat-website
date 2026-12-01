@@ -23,7 +23,7 @@ export default function MoneyField({ value, onChange, label, id }) {
       <input
         id={id}
         inputMode="decimal"
-        placeholder="Enter"
+        placeholder="0"
         aria-label={label}
         autoComplete="off"
         value={text}

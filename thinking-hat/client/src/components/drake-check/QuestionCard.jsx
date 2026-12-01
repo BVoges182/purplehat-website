@@ -1,5 +1,6 @@
 import CalcBar from "./CalcBar";
 import MoneyField from "./MoneyField";
+import { figuresForSlide } from "./slideFigures";
 import { calcBar, marginChange, moneyWhole, profitBeforeItd, roundTo, stressTest } from "../../drakeCheckMath";
 
 function sumText(values) {
@@ -257,7 +258,8 @@ export default function QuestionCard({
   nextLabel,
 }) {
   const groups = GROUPS[question.block] || [];
-  const bar = question.quantitative ? calcBar(question.id, figures) : null;
+  const filled = question.quantitative ? figuresForSlide(figures, question.block) : figures;
+  const bar = question.quantitative ? calcBar(question.id, filled) : null;
   const showNumbers = question.quantitative && mode === "numbers";
 
   return (
@@ -288,7 +290,7 @@ export default function QuestionCard({
               <h3>{group.title}</h3>
               {group.rows.map((row) => {
                 if (group.readOnly) {
-                  return <Readout key={row.label} label={row.label} value={row.value(figures)} />;
+                  return <Readout key={row.label} label={row.label} value={row.value(filled)} />;
                 }
                 const [key, label] = row;
                 return (
@@ -298,7 +300,7 @@ export default function QuestionCard({
                   </div>
                 );
               })}
-              <div className="total"><span>{group.totalLabel}</span><b>{group.total(figures)}</b></div>
+              <div className="total"><span>{group.totalLabel}</span><b>{group.total(filled)}</b></div>
             </section>
           ))}
         </div>
