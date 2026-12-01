@@ -9,6 +9,8 @@ import Dashboard from "./pages/Dashboard";
 import ManagementReports from "./pages/ManagementReports";
 import ReportDocument from "./pages/ReportDocument";
 import FinancialStatements from "./pages/FinancialStatements";
+import Budgets from "./pages/Budgets";
+import CashForecast from "./pages/CashForecast";
 import Billing from "./pages/Billing";
 import RequestBuild from "./pages/RequestBuild";
 import Business from "./pages/Business";
@@ -16,6 +18,7 @@ import AdminPeople from "./pages/AdminPeople";
 import AdminUser from "./pages/AdminUser";
 import AdminInvites from "./pages/AdminInvites";
 import AdminRequests from "./pages/AdminRequests";
+import AdminPlanning from "./pages/AdminPlanning";
 import AdminReports from "./pages/AdminReports";
 import AdminAnnualPreview from "./pages/AdminAnnualPreview";
 import AdminTemplates from "./pages/AdminTemplates";
@@ -62,6 +65,8 @@ export default function App() {
           <Route path="reports" element={<ManagementReports />} />
           <Route path="reports/:month" element={<ReportDocument />} />
           <Route path="statements" element={<FinancialStatements />} />
+          <Route path="budgets" element={<Budgets />} />
+          <Route path="cash-forecast" element={<CashForecast />} />
           <Route path="billing" element={<Billing />} />
           <Route path="request" element={<RequestBuild />} />
           <Route path="business" element={<Business />} />
@@ -74,6 +79,7 @@ export default function App() {
             <Route path="admin/template-builder/:clientId/templates/:templateId" element={<TemplateBuilderOpen />} />
             <Route path="admin/invites" element={<AdminInvites />} />
             <Route path="admin/requests" element={<AdminRequests />} />
+            <Route path="admin/planning" element={<AdminPlanning />} />
             <Route path="admin/users/:id" element={<AdminUser />} />
             <Route path="admin/users/:id/reports/:month" element={<ReportDocument />} />
           </Route>

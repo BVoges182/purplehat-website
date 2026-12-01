@@ -182,6 +182,37 @@ export const api = {
     `/api/admin/template-builder/clients/${clientId}/templates/${templateId}`,
     { method: "DELETE" },
   ),
+  planningStatus: () => request("/api/me/planning/status"),
+  planningBudgets: () => request("/api/me/planning/budgets/2027"),
+  planningVariance: () => request("/api/me/planning/budget-vs-actual/2026-12"),
+  planningCashWeek: (scenario) => request(`/api/me/planning/cash/13-week?scenario=${encodeURIComponent(scenario)}`),
+  planningCashMonth: () => request("/api/me/planning/cash/monthly/2027"),
+  planningCommentary: () => request("/api/me/planning/commentary/2026-12"),
+  savePlanningCommentary: (body) => request("/api/me/planning/commentary/2026-12", { method: "PUT", body }),
+  approvePlanningCommentary: () => request("/api/me/planning/commentary/2026-12/approve", { method: "POST" }),
+  downloadPlanning: (path, filename) => downloadAuthorized(path, filename),
+  previewPlanningBudget: (file) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request("/api/admin/planning/budget/preview", { method: "POST", body });
+  },
+  savePlanningBudget: (file, versionName) => {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("versionName", versionName);
+    return request("/api/admin/planning/budget", { method: "POST", body });
+  },
+  previewPlanningCash: (file) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request("/api/admin/planning/cash/preview", { method: "POST", body });
+  },
+  savePlanningCash: (file, versionName) => {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("versionName", versionName);
+    return request("/api/admin/planning/cash", { method: "POST", body });
+  },
   mailStatus: () => request("/api/admin/mail"),
   invites: () => request("/api/admin/invites"),
   createInvite: (body) => request("/api/admin/invites", { method: "POST", body }),
