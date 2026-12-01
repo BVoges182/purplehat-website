@@ -256,6 +256,9 @@ if (!userColumns.some((column) => column.name === "template_id")) {
 if (!userColumns.some((column) => column.name === "insights_source")) {
   db.exec("ALTER TABLE users ADD COLUMN insights_source TEXT NOT NULL DEFAULT ''");
 }
+if (!userColumns.some((column) => column.name === "drake_check_enabled")) {
+  db.exec("ALTER TABLE users ADD COLUMN drake_check_enabled INTEGER NOT NULL DEFAULT 0");
+}
 const templateColumns = db.prepare("PRAGMA table_info(client_templates)").all();
 if (!templateColumns.some((column) => column.name === "report_template")) {
   db.exec("ALTER TABLE client_templates ADD COLUMN report_template TEXT NOT NULL DEFAULT 'wealth-tech'");
@@ -347,6 +350,15 @@ CREATE TABLE IF NOT EXISTS app_flags (
   value TEXT NOT NULL
 );
 `);
+const drakeFlagName = "drake-check-assigned:dgens@thefinteam.com";
+const drakeFlag = db.prepare("SELECT value FROM app_flags WHERE name = ?").get(drakeFlagName);
+if (!drakeFlag) {
+  const drakeUser = db.prepare("SELECT id FROM users WHERE lower(trim(email)) = 'dgens@thefinteam.com'").get();
+  if (drakeUser) {
+    db.prepare("UPDATE users SET drake_check_enabled = 1 WHERE lower(trim(email)) = 'dgens@thefinteam.com'").run();
+    db.prepare("INSERT OR REPLACE INTO app_flags (name, value) VALUES (?, '1')").run(drakeFlagName);
+  }
+}
 db.exec(`
 CREATE TABLE IF NOT EXISTS planning_commentary (
   user_id INTEGER NOT NULL,
@@ -438,6 +450,7 @@ export function publicUser(row) {
     templateId: row.template_id ? Number(row.template_id) : null,
     templateName: templateNameFor(row),
     photoUrl: row.photo_file ? `/uploads/${row.photo_file}` : null,
+    drakeCheckEnabled: Boolean(row.drake_check_enabled),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
