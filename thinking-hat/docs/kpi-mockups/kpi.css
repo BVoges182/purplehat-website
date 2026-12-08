@@ -89,10 +89,21 @@ h1 { margin: 0; font-size: 32px; font-weight: 700; color: var(--navy); }
 .swatch-profit, .swatch-cushion { background: var(--green); }
 .swatch-short { background: var(--red); }
 
-.year-row { display: grid; grid-template-columns: 148px 1fr; gap: 12px; align-items: center; margin: 8px 0 18px; }
+.year-row { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 12px; align-items: center; margin: 8px 0 18px; }
 .year-name { font-weight: 700; }
 .year-note { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
-.track { position: relative; height: 42px; margin-top: 14px; }
+.track { position: relative; height: 42px; margin-top: 18px; min-width: 0; }
+.seg-callout {
+  position: absolute;
+  top: -16px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.seg-callout.end { transform: translateX(-100%); }
 .bar {
   display: flex;
   height: 42px;
@@ -109,6 +120,7 @@ h1 { margin: 0; font-size: 32px; font-weight: 700; color: var(--navy); }
   font-size: 13px;
   font-weight: 700;
   min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 .seg.goods, .seg.navy { background: var(--navy); }
@@ -261,7 +273,7 @@ body.statement .sheet { border-radius: 0 0 4px 4px; }
 body.statement table.kpis td, body.statement table.kpis th { font-size: 13.5px; }
 
 @media (max-width: 800px) {
-  .year-row, .split, .donut-row, .cards { grid-template-columns: 1fr; }
+  .year-row, .split, .donut-row, .cards { grid-template-columns: minmax(0, 1fr); }
   .top { flex-direction: column; align-items: flex-start; }
   .period { text-align: left; }
   h1 { font-size: 26px; }

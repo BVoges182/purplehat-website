@@ -41,7 +41,8 @@ function cents(share) {
   if (!Number.isFinite(share)) return "";
   const n = share * 100;
   const digits = Math.abs(n) >= 10 || Math.abs(n) < 0.05 ? 0 : 1;
-  return `${n.toFixed(digits)}¢`;
+  const text = n.toFixed(digits).replace(/\.0$/, "");
+  return `${text}¢`;
 }
 
 function sectionBy(pack, key) {
@@ -104,6 +105,60 @@ function threeThings(text) {
   });
 }
 
+function columnValue(section, label, columnTest) {
+  const row = (section?.rows || []).find((item) => String(item.label || "").trim().toLowerCase() === label.toLowerCase());
+  if (!row) return null;
+  const columns = section.columns || [];
+  const index = columns.findIndex((column) => columnTest(String(column || "")));
+  if (index < 0) return null;
+  const value = row.values?.[index];
+  return typeof value === "number" ? value : null;
+}
+
+function statedPriorShares(text) {
+  const body = String(text || "");
+  const payroll = body.match(/payroll[^.\n]{0,180}?(\d+(?:\.\d+)?)\s*%\s*of revenue in both years/i);
+  const rent = body.match(/rent fell from (\d+(?:\.\d+)?)\s*% to (\d+(?:\.\d+)?)\s*%/i);
+  if (!payroll || !rent) return null;
+  const payrollShare = Number(payroll[1]) / 100;
+  const rentShare = Number(rent[1]) / 100;
+  if (!(payrollShare >= 0) || !(rentShare >= 0)) return null;
+  return { payrollShare, rentShare };
+}
+
+function priorCostSplit(pack, section, priorRevenue, priorExpenses) {
+  const priorYear = (column) => /fy\s*2025|prior year/i.test(column);
+  const wages = columnValue(pack.profit, "Wages", priorYear);
+  const rent = columnValue(pack.profit, "Warehouse rent", priorYear);
+  if (wages != null && rent != null && priorExpenses != null) {
+    return { payroll: wages, rent, other: priorExpenses - wages - rent };
+  }
+  const stated = statedPriorShares(section?.commentary);
+  if (!stated || priorRevenue == null || priorExpenses == null) return null;
+  const payroll = stated.payrollShare * priorRevenue;
+  const rentAmount = stated.rentShare * priorRevenue;
+  const other = priorExpenses - payroll - rentAmount;
+  if (payroll < 0 || rentAmount < 0 || other < -1) return null;
+  return { payroll, rent: rentAmount, other: Math.max(0, other) };
+}
+
+function salesDollarParts({ revenue, cogs, payroll, rent, other, profit }) {
+  if (!revenue) return [];
+  const parts = [];
+  if (cogs != null) parts.push({ tone: "goods", label: "goods", amount: cogs / revenue });
+  if (payroll != null) parts.push({ tone: "payroll", label: "Payroll", amount: payroll / revenue });
+  if (rent != null) parts.push({ tone: "rent", label: "Rent", amount: rent / revenue });
+  if (other != null) parts.push({ tone: "other", label: "Other running costs", amount: other / revenue });
+  if (profit != null) {
+    parts.push({
+      tone: profit >= 0 ? "profit" : "short",
+      label: profit >= 0 ? "Profit" : "Shortfall",
+      amount: Math.abs(profit) / revenue,
+    });
+  }
+  return parts;
+}
+
 function paintSegments(parts, markerValue) {
   const positive = parts.filter((part) => part.amount > 0.0005);
   const sum = positive.reduce((total, part) => total + part.amount, 0);
@@ -132,34 +187,23 @@ function profitabilityBrief(pack, section) {
   const priorProfit = num(findRow(section, "Net Income"), "fy2025");
   const priorGross = num(findRow(section, "Gross Profit"), "fy2025");
   const priorExpenses = num(findRow(section, "Total Expenses"), "fy2025");
-  const current = [];
-  if (revenue) {
-    if (cogs != null) current.push({ tone: "goods", label: "goods", amount: cogs / revenue });
-    if (wages != null) current.push({ tone: "payroll", label: "Payroll", amount: wages / revenue });
-    if (rent != null) current.push({ tone: "rent", label: "Rent", amount: rent / revenue });
-    if (opex != null && wages != null && rent != null) {
-      current.push({ tone: "other", label: "Other running costs", amount: (opex - wages - rent) / revenue });
-    }
-    if (profit != null) {
-      current.push({
-        tone: profit >= 0 ? "profit" : "short",
-        label: profit >= 0 ? "Profit" : "Shortfall",
-        amount: Math.abs(profit) / revenue,
-      });
-    }
-  }
-  const prior = [];
-  if (priorRevenue) {
-    if (priorGross != null) prior.push({ tone: "goods", label: "goods", amount: (priorRevenue - priorGross) / priorRevenue });
-    if (priorExpenses != null) prior.push({ tone: "other", label: "operating costs", amount: priorExpenses / priorRevenue });
-    if (priorProfit != null) {
-      prior.push({
-        tone: priorProfit >= 0 ? "profit" : "short",
-        label: priorProfit >= 0 ? "Profit" : "Shortfall",
-        amount: Math.abs(priorProfit) / priorRevenue,
-      });
-    }
-  }
+  const current = salesDollarParts({
+    revenue,
+    cogs,
+    payroll: wages,
+    rent,
+    other: opex != null && wages != null && rent != null ? opex - wages - rent : null,
+    profit,
+  });
+  const priorSplit = priorCostSplit(pack, section, priorRevenue, priorExpenses);
+  const prior = salesDollarParts({
+    revenue: priorRevenue,
+    cogs: priorRevenue != null && priorGross != null ? priorRevenue - priorGross : null,
+    payroll: priorSplit?.payroll ?? null,
+    rent: priorSplit?.rent ?? null,
+    other: priorSplit?.other ?? null,
+    profit: priorProfit,
+  });
   const currentBar = paintSegments(current, 1);
   const priorBar = paintSegments(prior, 1);
   const margin = findRow(section, /gross profit margin/i);
@@ -224,8 +268,8 @@ function cashBrief(pack, section) {
   const days = findRow(section, /days inventory/i);
   const runway = findRow(section, /cash runway/i);
   return {
-    title: "For Every $1 You Owe",
-    lede: `A simple view of what the business holds for each ${pack.currency || "$"}1 it has to pay in the next year.`,
+    title: "Cash Flow & Working Capital - For Every $1 You Owe",
+    lede: `What the business holds for each ${pack.currency || "$"}1 it has to pay in the next year`,
     legend: [
       ["navy", "Cash"],
       ["rent", "Other current assets"],
@@ -327,7 +371,7 @@ function operatingBrief(pack, section) {
   }
   return {
     title: "Operating Leverage — How Far Are Sales From Covering Costs?",
-    lede: "A simple view of monthly sales against the sales needed to cover costs, and how that gap moved.",
+    lede: "Monthly sales against sales needed to cover costs, and how the gap moved",
     legend: [
       ["navy", "Monthly sales"],
       ["cushion", "Cushion"],
@@ -363,10 +407,32 @@ function legendHtml(items) {
 }
 
 function sliceLabel(part) {
-  if (part.width < 8) return "";
   const full = part.display || "";
-  if (part.width >= 16) return full;
-  return full.split(" ")[0];
+  const amount = full.split(" ")[0];
+  if (part.width < 16) return amount;
+  return full;
+}
+
+function amountLabel(part) {
+  return String(part.display || "").split(" ")[0];
+}
+
+function placedBar(segments) {
+  let offset = 0;
+  const placed = segments.map((part) => {
+    const start = offset;
+    offset += part.width;
+    return { ...part, start };
+  });
+  return {
+    fills: placed.map((part) => `<span class="seg ${part.tone}" style="width:${part.width}%;flex:0 0 ${part.width}%">${part.width >= 8 ? esc(sliceLabel(part)) : ""}</span>`).join(""),
+    callouts: placed.filter((part) => part.width < 8).map((part) => {
+      const center = part.start + part.width / 2;
+      const atEnd = center > 90;
+      const left = atEnd ? part.start + part.width : center;
+      return `<span class="seg-callout${atEnd ? " end" : ""}" style="left:${left}%">${esc(amountLabel(part))}</span>`;
+    }).join(""),
+  };
 }
 
 function barsHtml(brief) {
@@ -385,10 +451,12 @@ function barsHtml(brief) {
   }
   const rows = brief.rows.map((row) => {
     const marker = row.marker || brief.marker;
+    const bar = placedBar(row.segments);
     return `<div class="year-row">
       <div><div class="year-name">${esc(row.name)}</div><span class="year-note">${esc(row.note || "")}</span></div>
       <div class="track">
-        <div class="bar">${row.segments.map((part) => `<span class="seg ${part.tone}" style="width:${part.width}%">${esc(sliceLabel(part))}</span>`).join("")}</div>
+        <div class="bar">${bar.fills}</div>
+        ${bar.callouts}
         ${marker ? `<i class="marker" style="left:${marker.at}%"><span class="${marker.at > 72 ? "end" : ""}">${esc(marker.label)}</span></i>` : ""}
       </div>
     </div>`;

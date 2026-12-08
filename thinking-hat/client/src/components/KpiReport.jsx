@@ -18,6 +18,19 @@ function Legend({ items }) {
   );
 }
 
+function amountLabel(part) {
+  return String(part.display || "").split(" ")[0];
+}
+
+function placedSegments(segments) {
+  let offset = 0;
+  return segments.map((part) => {
+    const start = offset;
+    offset += part.width;
+    return { ...part, start };
+  });
+}
+
 function Bars({ brief }) {
   if (brief.kind === "funding") {
     const total = (brief.donut.owner || 0) + (brief.donut.third || 0);
@@ -60,6 +73,7 @@ function Bars({ brief }) {
       <Legend items={brief.legend} />
       {brief.rows.map((row) => {
         const marker = row.marker || brief.marker;
+        const segments = placedSegments(row.segments);
         return (
           <div className="year-row" key={row.name}>
             <div>
@@ -68,12 +82,25 @@ function Bars({ brief }) {
             </div>
             <div className="track">
               <div className="bar">
-                {row.segments.map((part) => (
-                  <span className={`seg ${part.tone}`} key={part.tone} style={{ width: `${part.width}%` }}>
-                    {sliceLabel(part)}
+                {segments.map((part) => (
+                  <span className={`seg ${part.tone}`} key={part.tone} style={{ width: `${part.width}%`, flex: `0 0 ${part.width}%` }}>
+                    {part.width >= 8 ? sliceLabel(part) : ""}
                   </span>
                 ))}
               </div>
+              {segments.filter((part) => part.width < 8).map((part) => {
+                const center = part.start + part.width / 2;
+                const atEnd = center > 90;
+                return (
+                  <span
+                    className={`seg-callout${atEnd ? " end" : ""}`}
+                    key={part.tone}
+                    style={{ left: `${atEnd ? part.start + part.width : center}%` }}
+                  >
+                    {amountLabel(part)}
+                  </span>
+                );
+              })}
               {marker ? (
                 <i className="marker" style={{ left: `${marker.at}%` }}>
                   <span className={marker.at > 72 ? "end" : ""}>{marker.label}</span>
