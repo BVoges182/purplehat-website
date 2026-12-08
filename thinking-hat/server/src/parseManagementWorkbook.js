@@ -667,6 +667,178 @@ function readModernStatement(sheet, title) {
   };
 }
 
+function findKpiSheet(workbook) {
+  const named = findSheet(workbook, ["KPI Summary", "KPI S", "KPIs", "KPI"]);
+  if (named) return named;
+  return workbook.worksheets.find((sheet) => /^kpi\b/i.test(String(sheet.name || "").trim())) || null;
+}
+
+function kpiFormat(cell) {
+  const fmt = String(cell?.numFmt || "");
+  if (fmt.includes("%")) {
+    if (/0\.00%/.test(fmt)) return "percent2";
+    if (/0\.0%/.test(fmt)) return "percent1";
+    return "percent";
+  }
+  if (/"x"/i.test(fmt)) return "multiple";
+  if (fmt.includes("$") || fmt.includes("£") || fmt.includes("R")) return /0\.00/.test(fmt) ? "money2" : "money";
+  if (/0\.00/.test(fmt)) return "number2";
+  if (/0\.0/.test(fmt)) return "number1";
+  return "number";
+}
+
+function kpiColumnKey(label, index) {
+  const text = String(label || "").toLowerCase();
+  if (/trend|movement|change/.test(text)) return "movement";
+  if (/share/.test(text)) return "share";
+  if (/^amount$/.test(text)) return "amount";
+  if (/2026/.test(text) && !/2025/.test(text)) return "fy2026";
+  if (/2025/.test(text)) return "fy2025";
+  return `c${index}`;
+}
+
+function kpiSectionKey(title) {
+  const text = String(title || "").replace(/^\d+\.\s*/, "").trim().toLowerCase();
+  if (text.startsWith("profit")) return "profitability";
+  if (text.includes("cash")) return "cash";
+  if (text.includes("financial")) return "financial-leverage";
+  if (text.includes("operat")) return "operating-leverage";
+  if (text.includes("account")) return "accounting";
+  return text.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
+}
+
+function isKpiSectionHeading(label) {
+  return /^\d+\.\s+\S/.test(label) && label.length < 90;
+}
+
+function isKpiCommentary(row) {
+  const label = cellText(row, 1);
+  if (label.length < 80) return false;
+  const other = textOf(row.getCell(2)).trim();
+  return !other || other === label;
+}
+
+function looksLikeKpiHeader(text) {
+  if (!text || text.length > 48) return false;
+  if (/^(fy\s*)?20\d{2}$/i.test(text)) return true;
+  if (/movement|trend|change|^amount$|share of/i.test(text)) return true;
+  return looksLikePeriodHeader(text);
+}
+
+function kpiHeaderColumns(row) {
+  const label = cellText(row, 1);
+  if (!label || isKpiSectionHeading(label)) return null;
+  const columns = [];
+  for (let col = 2; col <= 6; col += 1) {
+    const cell = row.getCell(col);
+    if (numberOf(cell) !== null) return null;
+    const text = headerLabel(cell);
+    if (!text || text === label) continue;
+    if (!looksLikeKpiHeader(text)) return null;
+    columns.push({ col, label: text, key: kpiColumnKey(text, columns.length) });
+  }
+  if (!columns.length) return null;
+  const seen = new Map();
+  for (const column of columns) {
+    const base = column.key;
+    const count = (seen.get(base) || 0) + 1;
+    seen.set(base, count);
+    if (count > 1) column.key = `${base}-${count}`;
+  }
+  return columns;
+}
+
+function readKpiDataRow(row, columns) {
+  const label = cellText(row, 1) || cellText(row, 2);
+  if (!label || isKpiSectionHeading(label) || isKpiCommentary(row)) return null;
+  const values = {};
+  const formats = {};
+  const cells = {};
+  for (const column of columns) {
+    const cell = row.getCell(column.col);
+    const numeric = numberOf(cell);
+    const text = textOf(cell).trim();
+    const value = numeric !== null ? numeric : (text && text !== label ? text : null);
+    values[column.key] = value;
+    formats[column.key] = value == null ? null : (numeric !== null ? kpiFormat(cell) : "text");
+    cells[column.key] = value == null ? null : cell.address;
+  }
+  const emphasis = cellBold(row.getCell(1))
+    || cellBold(row.getCell(2))
+    || columns.some((column) => cellBold(row.getCell(column.col)));
+  return {
+    label,
+    address: cellText(row, 1) ? row.getCell(1).address : row.getCell(2).address,
+    emphasis,
+    values,
+    formats,
+    cells,
+  };
+}
+
+function readKpiSummary(sheet) {
+  const sections = [];
+  let preface = "";
+  let title = "";
+  let entity = "";
+  let current = null;
+  let table = null;
+  const last = Math.min(sheet.rowCount || 1, 200);
+  function closeTable() {
+    if (table && current && table.rows.length) current.blocks.push(table);
+    table = null;
+  }
+  for (let rowNumber = 1; rowNumber <= last; rowNumber += 1) {
+    const row = sheet.getRow(rowNumber);
+    const label = cellText(row, 1);
+    if (isKpiSectionHeading(label)) {
+      closeTable();
+      current = {
+        key: kpiSectionKey(label),
+        title: label.replace(/^\d+\.\s*/, "").replace(/\s+/g, " ").trim(),
+        address: row.getCell(1).address,
+        blocks: [],
+        commentary: "",
+      };
+      sections.push(current);
+      continue;
+    }
+    if (!current) {
+      if (!label) continue;
+      if (!entity) entity = label;
+      else if (!title && label.length < 40) title = label;
+      else if (label.length > 40 && !preface) preface = label;
+      continue;
+    }
+    if (!label) {
+      closeTable();
+      continue;
+    }
+    if (isKpiCommentary(row)) {
+      closeTable();
+      current.commentary = current.commentary ? `${current.commentary}\n\n${label}` : label;
+      continue;
+    }
+    const header = kpiHeaderColumns(row);
+    if (header) {
+      closeTable();
+      table = {
+        address: row.getCell(1).address,
+        label: /^metric$/i.test(label) ? "" : label,
+        columns: header,
+        rows: [],
+      };
+      continue;
+    }
+    if (!table) continue;
+    const item = readKpiDataRow(row, table.columns);
+    if (item) table.rows.push(item);
+  }
+  closeTable();
+  if (!sections.length) return null;
+  return { sheet: sheet.name, entity, title, preface, sections };
+}
+
 export async function parseManagementWorkbook(buffer) {
   const workbook = new ExcelJS.Workbook();
   try {
@@ -692,6 +864,8 @@ export async function parseManagementWorkbook(buffer) {
   const courtSection = court ? readCourtLease(court) : null;
   const ecommerceSheet = findEcommerce(workbook);
   const ecommerceSection = ecommerceSheet ? readEcommerce(ecommerceSheet) : null;
+  const kpiSheet = findKpiSheet(workbook);
+  const kpis = kpiSheet ? readKpiSummary(kpiSheet) : null;
   if (usesLegacyExecutive(executive)) {
     const executiveSection = readExecutive(executive);
     const sections = [
@@ -705,7 +879,7 @@ export async function parseManagementWorkbook(buffer) {
       ...(ecommerceSection ? [ecommerceSection] : []),
     ].map(({ entityName, ...section }) => section);
     const entityName = executiveSection.entityName || "";
-    return { entityName, sections };
+    return { entityName, sections, kpis };
   }
   const summary = readModernExecutive(executive);
   const contacts = readContactBlocks(executive, summary.symbol);
@@ -724,5 +898,5 @@ export async function parseManagementWorkbook(buffer) {
     ...(ecommerceSection ? [ecommerceSection] : []),
   ].map(({ entityName, ...section }) => section);
   const entityName = summary.entityName || profitSection.entityName || "";
-  return { entityName, sections };
+  return { entityName, sections, kpis };
 }

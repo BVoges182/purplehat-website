@@ -168,14 +168,14 @@ export function listAllManagementReports() {
   }));
 }
 
-export function saveManagementReport({ userId, month, entityName, sections, replace }) {
+export function saveManagementReport({ userId, month, entityName, sections, kpis = null, replace }) {
   const period = reportPeriodFor(month);
   if (!period) return { error: "Choose a report month." };
   const existing = db.prepare(
     "SELECT id, title FROM management_reports WHERE user_id = ? AND month = ?",
   ).get(userId, month);
   if (existing && !replace) return { exists: true, title: existing.title };
-  const json = JSON.stringify({ sections });
+  const json = JSON.stringify({ sections, kpis: kpis || null });
   if (existing) {
     db.prepare(
       "UPDATE management_reports SET title = ?, period_label = ?, entity_name = ?, content_json = ? WHERE id = ?",
@@ -294,9 +294,10 @@ export function readManagementReport(userId, month) {
   const content = JSON.parse(row.content_json);
   const sections = Array.isArray(content.sections) ? content.sections : [];
   const templateSections = savedTemplateOrder(userId);
-  if (!templateSections) return { ...listRow(row), sections, customOrder: false };
+  const kpis = content.kpis || null;
+  if (!templateSections) return { ...listRow(row), sections, kpis, customOrder: false };
   const arranged = arrangeReportSections(sections, templateSections, { customOrder: true });
-  return { ...listRow(row), sections: arranged.sections, customOrder: true };
+  return { ...listRow(row), sections: arranged.sections, kpis, customOrder: true };
 }
 
 function registerFonts(doc) {
