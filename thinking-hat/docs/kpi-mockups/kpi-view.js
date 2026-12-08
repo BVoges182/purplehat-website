@@ -164,8 +164,8 @@ function profitabilityBrief(pack, section) {
   const priorBar = paintSegments(prior, 1);
   const margin = findRow(section, /gross profit margin/i);
   return {
-    title: "Where Every Sales Dollar Goes",
-    lede: `A simple view of what happens to each ${pack.currency || "$"}1 of sales in ${years.current}, set beside ${years.prior}.`,
+    title: "Profitability - Where Every Sales Dollar Goes",
+    lede: `What happens to each ${pack.currency || "$"}1 of sales in ${years.current}`,
     legend: [
       ["goods", "Cost of goods"],
       ["payroll", "Payroll"],
@@ -186,8 +186,7 @@ function profitabilityBrief(pack, section) {
       figure: money(profit),
       sub: priorProfit == null ? "" : `was ${money(priorProfit)} in ${years.prior}`,
       rows: [
-        ["Gross margin", formatValue(num(margin, "fy2026"), margin?.formats?.fy2026)],
-        ["Prior gross margin", formatValue(num(margin, "fy2025"), margin?.formats?.fy2025)],
+        ["Gross margin", `${formatValue(num(margin, "fy2026"), margin?.formats?.fy2026)} (prior year ${formatValue(num(margin, "fy2025"), margin?.formats?.fy2025)})`],
         ["Operating expenses", formatValue(num(findRow(section, "Total OpEx Margin %"), "fy2026"), findRow(section, "Total OpEx Margin %")?.formats?.fy2026) + " of sales"],
         ["Net margin", formatValue(num(findRow(section, "Net Profit Margin %"), "fy2026"), "percent1")],
       ],
@@ -408,7 +407,7 @@ function snapshotHtml(snapshot, things) {
       <p class="sub">${esc(snapshot.sub || "")}</p>
       <dl>${rows}</dl>
     </aside>
-    <div class="things"><h3>Three things the owner should know</h3>${points}</div>
+    <div class="things">${points}</div>
   </div>`;
 }
 
@@ -427,13 +426,13 @@ function miniBars(row) {
 }
 
 function tableHtml(block) {
-  const heads = block.columns.map((column) => `<th>${esc(column.label)}</th>`).join("");
+  const heads = block.columns.map((column) => `<th>${esc(column.key.startsWith("movement") || /trend|movement|change/i.test(column.label) ? "Trend" : column.label)}</th>`).join("");
   const body = block.rows.map((row) => {
     const cells = block.columns.map((column) => `<td${cellTitle(row, column.key)}>${esc(formatValue(row.values[column.key], row.formats[column.key]))}</td>`).join("");
-    return `<tr class="${row.emphasis ? "emphasis" : ""}"><td>${esc(row.label)}</td>${cells}<td>${miniBars(row)}</td></tr>`;
+    return `<tr class="${row.emphasis ? "emphasis" : ""}"><td>${esc(row.label)}</td>${cells}</tr>`;
   }).join("");
   const title = block.label ? `<h3 class="block-title">${esc(block.label)}</h3>` : `<h3 class="block-title">Figures</h3>`;
-  return `${title}<table class="kpis"><thead><tr><th>KPI</th>${heads}<th>Compare</th></tr></thead><tbody>${body}</tbody></table>`;
+  return `${title}<table class="kpis"><thead><tr><th>KPI</th>${heads}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function tilesHtml(section) {
@@ -518,5 +517,5 @@ function renderKpis(root, pack, mode) {
       <p class="period">${esc(pack.period || "")}<br>${esc(pack.generatedFrom || "")}</p>
     </header>
     ${sections}
-    <p class="foot"><span>Figures are read from the uploaded workbook. Hover a number to see its cell.</span><span>Mockup only. Not in the app yet.</span></p>`;
+    <p class="foot"><span>Figures are read from the uploaded workbook. Hover a number to see its cell.</span>${mode === "briefs" ? "<span>This layout is the KPIs tab.</span>" : "<span>Draft only. Not in the app.</span>"}</p>`;
 }

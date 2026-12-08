@@ -1,0 +1,290 @@
+.kpi-report {
+  --navy: #1f3864;
+  --ink: #1a2332;
+  --muted: #5c6b7a;
+  --line: #e3e6ea;
+  --panel: #f7f8fa;
+  --red: #e11d48;
+  --green: #157a3a;
+  --orange: #e4572e;
+  --payroll: #c65d12;
+  --bar-2: #4c6a92;
+  --bar-3: #8aa0b8;
+  --bar-4: #d5dde6;
+  --white: #fff;
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+}
+
+.app-shell .kpi-report,
+.app-shell .kpi-report * {
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: normal;
+}
+
+.app-shell .kpi-report h1,
+.app-shell .kpi-report h2,
+.app-shell .kpi-report h3 {
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 700;
+}
+
+.kpi-report .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  margin-bottom: 22px;
+}
+.kpi-report .eyebrow {
+  margin: 0 0 4px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.app-shell .kpi-report h1 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--navy);
+}
+.kpi-report .period { margin: 0; color: var(--muted); text-align: right; font-size: 14px; }
+.kpi-report .empty { margin: 0; color: var(--ink); }
+
+.kpi-report .section { margin-top: 28px; }
+.kpi-report .band {
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 12px 12px 0 0;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+}
+.app-shell .kpi-report .band h2 { margin: 0; font-size: 26px; color: var(--white); }
+.kpi-report .band span { font-size: 13px; opacity: 0.85; }
+.kpi-report .sheet {
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--white);
+  padding: 18px 22px 22px;
+}
+.kpi-report .lede { margin: 0 0 14px; color: var(--ink); }
+.kpi-report .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.kpi-report .legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.kpi-report .swatch-goods,
+.kpi-report .swatch-navy { background: var(--navy); }
+.kpi-report .swatch-payroll { background: var(--payroll); }
+.kpi-report .swatch-own { background: var(--navy); }
+.kpi-report .swatch-rent,
+.kpi-report .swatch-owe { background: var(--bar-2); }
+.kpi-report .swatch-other { background: var(--bar-3); }
+.kpi-report .swatch-stock { background: var(--bar-4); }
+.kpi-report .swatch-profit,
+.kpi-report .swatch-cushion { background: var(--green); }
+.kpi-report .swatch-short { background: var(--red); }
+
+.kpi-report .year-row {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 18px;
+}
+.kpi-report .year-name { font-weight: 700; }
+.kpi-report .year-note { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.kpi-report .track { position: relative; height: 42px; margin-top: 14px; }
+.kpi-report .bar {
+  display: flex;
+  height: 42px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel);
+  width: 100%;
+}
+.kpi-report .seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+}
+.kpi-report .seg.goods,
+.kpi-report .seg.navy { background: var(--navy); }
+.kpi-report .seg.payroll { background: var(--payroll); }
+.kpi-report .seg.own { background: var(--navy); }
+.kpi-report .seg.rent,
+.kpi-report .seg.owe { background: var(--bar-2); }
+.kpi-report .seg.other { background: var(--bar-3); color: var(--ink); }
+.kpi-report .seg.stock { background: var(--bar-4); color: var(--ink); }
+.kpi-report .seg.profit,
+.kpi-report .seg.cushion { background: var(--green); }
+.kpi-report .seg.short { background: var(--red); }
+.kpi-report .marker {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  border-left: 1px dashed #8b97a6;
+}
+.kpi-report .marker span {
+  position: absolute;
+  top: -16px;
+  left: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kpi-report .marker span.end { left: auto; right: 4px; }
+.kpi-report .caption { margin: 22px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
+
+.kpi-report .split { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 16px; margin-top: 28px; }
+.kpi-report .snapshot {
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+}
+.kpi-report .snapshot .kicker { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+.kpi-report .snapshot .label { margin: 16px 0 0; font-size: 14px; }
+.kpi-report .snapshot .figure { margin: 4px 0 0; font-size: 34px; font-weight: 700; line-height: 1.1; }
+.kpi-report .snapshot .sub { margin: 6px 0 12px; font-size: 13px; opacity: 0.85; }
+.kpi-report .snapshot dl { margin: 0; }
+.kpi-report .snapshot .metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+}
+.kpi-report .snapshot dt,
+.kpi-report .snapshot dd { margin: 0; }
+.kpi-report .snapshot dd { font-weight: 700; text-align: right; white-space: nowrap; }
+.kpi-report .things {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px 8px;
+  background: var(--white);
+}
+.kpi-report .thing { display: grid; grid-template-columns: 22px 1fr; gap: 10px; margin: 0 0 12px; }
+.kpi-report .thing b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 12px;
+}
+.kpi-report .thing strong { display: block; color: var(--ink); }
+.kpi-report .thing p { margin: 2px 0 0; color: #3d4a58; font-size: 14px; }
+
+.app-shell .kpi-report .block-title { margin: 26px 0 8px; font-size: 15px; color: var(--navy); }
+.kpi-report table.kpis { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kpi-report table.kpis th {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.kpi-report table.kpis th:first-child,
+.kpi-report table.kpis td:first-child { text-align: left; }
+.kpi-report table.kpis td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  color: var(--ink);
+}
+.kpi-report table.kpis tr.emphasis td { font-weight: 700; background: #f3f5f8; color: var(--navy); }
+
+.kpi-report .analysis { margin-top: 16px; padding-top: 8px; }
+.app-shell .kpi-report .analysis h3 { margin: 0 0 8px; font-size: 16px; color: var(--navy); }
+.kpi-report .analysis p { margin: 0 0 10px; color: var(--ink); }
+.kpi-report .foot {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.kpi-report .donut-row { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: center; }
+.kpi-report .donut {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 8px auto;
+}
+.kpi-report .donut span {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 22px;
+}
+.kpi-report .donut small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.kpi-report .hbar {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.kpi-report .hbar .fill {
+  height: 28px;
+  border-radius: 6px;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-weight: 700;
+}
+.kpi-report .hbar .fill.own { background: var(--navy); }
+.kpi-report .hbar .fill.owe { background: var(--red); }
+.kpi-report .hbar em { font-style: normal; font-weight: 700; color: var(--navy); font-size: 13px; }
+.kpi-report .group-name { display: block; margin-top: 8px; }
+
+@media (max-width: 800px) {
+  .kpi-report .year-row,
+  .kpi-report .split,
+  .kpi-report .donut-row { grid-template-columns: 1fr; }
+  .kpi-report .top { flex-direction: column; align-items: flex-start; }
+  .kpi-report .period { text-align: left; }
+  .app-shell .kpi-report h1 { font-size: 26px; }
+  .app-shell .kpi-report .band h2 { font-size: 20px; }
+}

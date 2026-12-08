@@ -170,7 +170,7 @@ test("the KPI S sheet is read as five areas when the workbook uses that name", a
   assert.equal(margin.cells.movement, "D10");
   assert.match(parsed.kpis.sections[0].commentary, /profitable and improving/);
   assert.match(parsed.kpis.sections[1].commentary, /audited financial statements/);
-  assert.equal(parsed.sections.some((section) => section.title === "KPI S"), false);
+  assert.equal(parsed.sections.some((section) => section.title === "KPI S" || section.title === "KPI Summary"), false);
 });
 
 test("the December 2026 export shifts only the profit-and-loss totals", async (t) => {
@@ -182,7 +182,7 @@ test("the December 2026 export shifts only the profit-and-loss totals", async (t
   const previous = await parseManagementWorkbook(await readFile(OLD_BOOK));
   const current = await parseManagementWorkbook(await readFile(NEW_BOOK));
   assert.equal(previous.kpis, null);
-  assert.equal(current.kpis.sheet, "KPI S");
+  assert.equal(current.kpis.sheet, "KPI Summary");
   assert.deepEqual(
     current.kpis.sections.map((section) => section.key),
     ["profitability", "cash", "financial-leverage", "operating-leverage", "accounting"],
