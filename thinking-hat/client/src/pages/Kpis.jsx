@@ -22,7 +22,7 @@ export default function Kpis() {
         if (!stop) setPack(report ? packFromReport(report) : null);
       })
       .catch((err) => {
-        if (!stop) setError(err.message || "Could not load the KPIs.");
+        if (!stop) setError(err.message || "Could not load the Key Ratios.");
       })
       .finally(() => {
         if (!stop) setReady(true);

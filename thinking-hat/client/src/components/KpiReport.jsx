@@ -198,8 +198,8 @@ export default function KpiReport({ pack }) {
     <div className="kpi-report">
       <header className="top">
         <div>
-          <p className="eyebrow">Thinking Hat · KPIs</p>
-          <h1>{pack.entity || "KPIs"}</h1>
+          <p className="eyebrow">Thinking Hat · Key Ratios</p>
+          <h1>{pack.entity || "Key Ratios"}</h1>
         </div>
         <p className="period">{pack.period || ""}</p>
       </header>

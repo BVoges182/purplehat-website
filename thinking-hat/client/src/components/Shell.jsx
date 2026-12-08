@@ -19,7 +19,7 @@ const demoLinks = [
   ["/statements", "Financial Statements"],
   ["/budgets", "Budgets"],
   ["/cash-forecast", "Cash Forecast"],
-  ["/kpis", "KPIs"],
+  ["/kpis", "Key Ratios"],
   ["/billing", "Billing"],
   ["/request", "Request Build"],
   ["/business", "Business"],
