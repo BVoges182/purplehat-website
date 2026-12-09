@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { readValuationSheet } from "./parseValuationSheet.js";
 
 function raw(cell) {
   if (!cell) return null;
@@ -866,6 +867,8 @@ export async function parseManagementWorkbook(buffer) {
   const ecommerceSection = ecommerceSheet ? readEcommerce(ecommerceSheet) : null;
   const kpiSheet = findKpiSheet(workbook);
   const kpis = kpiSheet ? readKpiSummary(kpiSheet) : null;
+  const valuationSheet = findSheet(workbook, ["Valuation", "Valuations"]);
+  const valuation = readValuationSheet(valuationSheet);
   if (usesLegacyExecutive(executive)) {
     const executiveSection = readExecutive(executive);
     const sections = [
@@ -879,7 +882,7 @@ export async function parseManagementWorkbook(buffer) {
       ...(ecommerceSection ? [ecommerceSection] : []),
     ].map(({ entityName, ...section }) => section);
     const entityName = executiveSection.entityName || "";
-    return { entityName, sections, kpis };
+    return { entityName, sections, kpis, valuation };
   }
   const summary = readModernExecutive(executive);
   const contacts = readContactBlocks(executive, summary.symbol);
@@ -898,5 +901,5 @@ export async function parseManagementWorkbook(buffer) {
     ...(ecommerceSection ? [ecommerceSection] : []),
   ].map(({ entityName, ...section }) => section);
   const entityName = summary.entityName || profitSection.entityName || "";
-  return { entityName, sections, kpis };
+  return { entityName, sections, kpis, valuation };
 }

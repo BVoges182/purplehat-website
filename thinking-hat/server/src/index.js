@@ -957,6 +957,7 @@ app.post("/api/admin/reports", requireAuth, requireAdmin, acceptWorkbook, async 
     entityName: parsed.entityName,
     sections: parsed.sections,
     kpis: parsed.kpis || null,
+    valuation: parsed.valuation || null,
     replace,
   });
   if (saved.error) {

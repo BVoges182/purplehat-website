@@ -1,0 +1,212 @@
+.valuation-report {
+  --navy: #1f3864;
+  --ink: #1a2332;
+  --muted: #5c6b7a;
+  --line: #e3e6ea;
+  --panel: #f7f8fa;
+  --orange: #e4572e;
+  --white: #fff;
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.45;
+}
+
+.app-shell .valuation-report,
+.app-shell .valuation-report * {
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: normal;
+}
+
+.app-shell .valuation-report h1,
+.app-shell .valuation-report h2,
+.app-shell .valuation-report h3 {
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 700;
+}
+
+.valuation-report .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+.valuation-report .eyebrow {
+  margin: 0 0 4px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.app-shell .valuation-report h1 {
+  margin: 0;
+  font-size: 32px;
+  color: var(--navy);
+}
+.valuation-report .period { margin: 0; color: var(--muted); text-align: right; font-size: 14px; }
+.valuation-report .empty { margin: 0; color: var(--ink); }
+
+.valuation-report .chooser { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+.valuation-report .chooser button {
+  color: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: var(--white);
+  cursor: pointer;
+}
+.valuation-report .chooser button[aria-current="page"] {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.valuation-report .section { margin-top: 22px; }
+.valuation-report .band {
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 12px 12px 0 0;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+}
+.app-shell .valuation-report .band h2 { margin: 0; font-size: 26px; color: var(--white); }
+.valuation-report .band span { font-size: 13px; opacity: 0.85; }
+.valuation-report .sheet {
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--white);
+  padding: 18px 22px 22px;
+}
+.valuation-report .lede { margin: 0 0 14px; color: var(--ink); }
+.valuation-report .table-scroll { max-width: 100%; overflow-x: auto; }
+
+.valuation-report .split { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 16px; margin-top: 8px; }
+.valuation-report .snapshot {
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+}
+.valuation-report .snapshot .kicker { margin: 0; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75; }
+.valuation-report .snapshot .label { margin: 16px 0 0; font-size: 14px; }
+.valuation-report .snapshot .figure { margin: 4px 0 0; font-size: 34px; font-weight: 700; line-height: 1.1; }
+.valuation-report .snapshot .sub { margin: 6px 0 12px; font-size: 13px; opacity: 0.85; }
+.valuation-report .snapshot dl { margin: 0; }
+.valuation-report .snapshot .metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+}
+.valuation-report .snapshot dt,
+.valuation-report .snapshot dd { margin: 0; }
+.valuation-report .snapshot dd { font-weight: 700; text-align: right; }
+.valuation-report .things {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px 8px;
+  background: var(--white);
+}
+.valuation-report .thing { display: grid; grid-template-columns: 22px 1fr; gap: 10px; margin: 0 0 12px; }
+.valuation-report .thing b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--white);
+  font-size: 12px;
+}
+.valuation-report .thing strong { display: block; color: var(--ink); }
+.valuation-report .thing p { margin: 2px 0 0; color: #3d4a58; font-size: 14px; }
+
+.app-shell .valuation-report .block-title { margin: 22px 0 8px; font-size: 15px; color: var(--navy); }
+.valuation-report table.kpis { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 14px; }
+.valuation-report table.kpis th {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.valuation-report table.kpis th:first-child,
+.valuation-report table.kpis td:first-child { text-align: left; }
+.valuation-report table.kpis td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  color: var(--ink);
+  background: var(--white);
+}
+.valuation-report table.kpis tr.emphasis td { font-weight: 700; color: var(--navy); }
+.valuation-report table.kpis td.source { text-align: left; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+.valuation-report .field { margin-top: 8px; }
+.valuation-report .field-scale,
+.valuation-report .field-row {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 168px;
+  gap: 12px;
+  align-items: center;
+}
+.valuation-report .field-scale { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.valuation-report .field-scale span { display: flex; justify-content: space-between; }
+.valuation-report .field-row { margin: 7px 0; }
+.valuation-report .field-name { font-size: 13px; }
+.valuation-report .field-nums { font-size: 12px; text-align: right; color: var(--muted); }
+.valuation-report .track {
+  position: relative;
+  height: 22px;
+  background: var(--panel);
+  border-radius: 6px;
+}
+.valuation-report .track .bar {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  background: var(--navy);
+  border-radius: 4px;
+  min-width: 2px;
+}
+.valuation-report .track .mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  border-left: 2px solid var(--orange);
+}
+.valuation-report .field-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
+
+.valuation-report .analysis { margin-top: 16px; }
+.app-shell .valuation-report .analysis h3 { margin: 0 0 8px; font-size: 16px; color: var(--navy); }
+.valuation-report .analysis p { margin: 0 0 10px; }
+.valuation-report .sources { margin: 0; padding-left: 18px; }
+.valuation-report .sources li { margin: 6px 0; }
+.valuation-report .sources a { color: var(--navy); }
+
+@media (max-width: 800px) {
+  .valuation-report .split,
+  .valuation-report .field-row,
+  .valuation-report .field-scale { grid-template-columns: minmax(0, 1fr); }
+  .valuation-report .field-nums,
+  .valuation-report .period { text-align: left; }
+  .valuation-report .top { flex-direction: column; align-items: flex-start; }
+  .app-shell .valuation-report h1 { font-size: 26px; }
+  .app-shell .valuation-report .band h2 { font-size: 20px; }
+  .valuation-report .snapshot .metric { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .valuation-report .snapshot dd { text-align: left; }
+}

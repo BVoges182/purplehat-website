@@ -12,6 +12,7 @@ import FinancialStatements from "./pages/FinancialStatements";
 import Budgets from "./pages/Budgets";
 import CashForecast from "./pages/CashForecast";
 import Kpis from "./pages/Kpis";
+import Valuation from "./pages/Valuation";
 import DrakeCheckLite from "./pages/DrakeCheckLite";
 import Billing from "./pages/Billing";
 import RequestBuild from "./pages/RequestBuild";
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="budgets" element={<Budgets />} />
           <Route path="cash-forecast" element={<CashForecast />} />
           <Route path="kpis" element={<Kpis />} />
+          <Route path="valuation" element={<Valuation />} />
           <Route path="drake-check" element={<DrakeCheckLite />} />
           <Route path="billing" element={<Billing />} />
           <Route path="request" element={<RequestBuild />} />

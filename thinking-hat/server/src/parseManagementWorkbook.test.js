@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import ExcelJS from "exceljs";
+import { buildValuationView, formatValuation, valuationRow } from "../../client/src/valuationView.js";
 import { parseManagementWorkbook } from "./parseManagementWorkbook.js";
 
 const NEW_BOOK = "C:\\Users\\Ben\\Downloads\\PurpleHat Demo, LLC Dec 31 2026.xlsx";
@@ -239,4 +240,146 @@ test("the December 2026 export shifts only the profit-and-loss totals", async (t
   assert.equal(ownerShare.values.fy2026, null);
   assert.match(current.kpis.sections[0].commentary, /Key Concern/);
   assert.match(current.kpis.sections[4].commentary, /US GAAP/);
+});
+
+async function withValuation(sheetName, lines) {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(await profitSheet("new"));
+  const sheet = workbook.addWorksheet(sheetName);
+  lines.forEach((line, index) => {
+    const row = sheet.getRow(index + 1);
+    line.forEach((value, column) => {
+      if (value == null || value === "") return;
+      const cell = row.getCell(column + 1);
+      cell.value = value;
+      if (column > 0 && typeof value === "number") cell.numFmt = '#,##0; (#,##0);"-"';
+    });
+  });
+  return workbook;
+}
+
+test("a workbook without a valuation sheet still parses the other tabs", async () => {
+  const parsed = await parseManagementWorkbook(await profitSheet("new"));
+  assert.equal(parsed.valuation, null);
+  assert.equal(parsed.kpis.sheet, "KPI S");
+  assert.ok(labels(parsed, "Profit and loss").includes("Net income"));
+  assert.equal(buildValuationView(parsed.valuation), null);
+});
+
+test("an empty Valuation sheet leaves the valuation empty", async () => {
+  const workbook = await withValuation("Valuation", [
+    ["1. Inputs and research ranges", "1. Inputs and research ranges"],
+  ]);
+  const parsed = await parseManagementWorkbook(await workbook.xlsx.writeBuffer());
+  assert.equal(parsed.valuation, null);
+  assert.ok(parsed.sections.length);
+});
+
+test("the Valuations sheet name is accepted and rows match by label", async () => {
+  const workbook = await withValuation("Valuations", [
+    ["10. Summary", "10. Summary"],
+    ["Method", "Low value", "Base", "High value"],
+    ["DCF, free cash flow", 23880, 35080, 62255],
+    ["Suggested operating value", null, 79506],
+  ]);
+  const before = await parseManagementWorkbook(await workbook.xlsx.writeBuffer());
+  assert.equal(before.valuation.sheet, "Valuations");
+  assert.equal(valuationRow(before.valuation, "summary", "Suggested operating value").values.base, 79506);
+  assert.equal(valuationRow(before.valuation, "summary", "Suggested operating value").address, "A4");
+
+  workbook.getWorksheet("Valuations").insertRow(4, []);
+  const shifted = await parseManagementWorkbook(await workbook.xlsx.writeBuffer());
+  const suggested = valuationRow(shifted.valuation, "summary", "Suggested operating value");
+  assert.equal(suggested.address, "A5");
+  assert.equal(suggested.values.base, 79506);
+  assert.equal(valuationRow(shifted.valuation, "summary", "DCF, free cash flow").values.low, 23880);
+  assert.ok(labels(shifted, "Profit and loss").includes("Net income"));
+});
+
+test("the December 2026 Valuation sheet is shown as stored", async (t) => {
+  if (!existsSync(NEW_BOOK)) {
+    t.skip("local Purple Hat Demo workbook is not on this machine");
+    return;
+  }
+  const { readFile } = await import("node:fs/promises");
+  const parsed = await parseManagementWorkbook(await readFile(NEW_BOOK));
+  const valuation = parsed.valuation;
+  assert.equal(valuation.sheet, "Valuation");
+  assert.equal(parsed.sections.some((section) => /valuation/i.test(section.title)), false);
+  assert.equal(row(parsed, "Profit and loss", "Net income").values[3], 19070);
+  assert.equal(parsed.kpis.sheet, "KPI Summary");
+
+  const stored = {
+    suggested: valuationRow(valuation, "summary", "Suggested operating value").values.base,
+    equity: valuationRow(valuation, "summary", "Suggested equity value").values.base,
+    spare: valuationRow(valuation, "summary", "Spare cash").values.base,
+    rangeLow: valuationRow(valuation, "summary", "Full range, low").values.low,
+    rangeHigh: valuationRow(valuation, "summary", "Full range, high").values.high,
+    buffer: valuationRow(valuation, "summary", "Cash buffer").values.low,
+    fcf: valuationRow(valuation, "fcf", "Free cash flow").values.low,
+    growth: valuationRow(valuation, "capex", "Growth capex").values.low,
+    maintenance: valuationRow(valuation, "capex", "Maintenance capex").values.low,
+    sde: valuationRow(valuation, "earnings", "Seller's discretionary earnings").values.low,
+    dcfBase: valuationRow(valuation, "dcf", "DCF value").values.base,
+    dcfHigh: valuationRow(valuation, "dcf", "DCF value").values.high,
+    ownerBase: valuationRow(valuation, "dcf-owner", "DCF value").values.base,
+  };
+  assert.equal(stored.suggested, 79506);
+  assert.equal(stored.equity, 96223);
+  assert.equal(stored.spare, 16717);
+  assert.equal(stored.rangeLow, 23880);
+  assert.equal(stored.rangeHigh, 125350);
+  assert.equal(stored.buffer, 55253);
+  assert.equal(stored.fcf, 5970);
+  assert.equal(stored.growth, 0);
+  assert.equal(stored.maintenance, 6000);
+  assert.equal(stored.sde, 25070);
+  assert.equal(stored.dcfBase, 35080.45454345904);
+  assert.equal(stored.dcfHigh, 62255.263169013866);
+  assert.equal(stored.ownerBase, stored.dcfBase);
+
+  const view = buildValuationView(valuation);
+  assert.equal(JSON.stringify(view).includes("\u2014"), false);
+  for (const entry of view.audit) {
+    const match = valuation.sections
+      .find((section) => section.key === entry.section)
+      .rows.find((item) => item.label === entry.label && item.values[entry.column] === entry.value);
+    assert.ok(match, `${entry.section} ${entry.label} ${entry.column}`);
+    assert.equal(entry.value, match.values[entry.column]);
+  }
+
+  const dcf = valuationRow(valuation, "summary", "DCF, free cash flow");
+  const shown = view.methods.find((method) => method.name === "DCF, free cash flow");
+  assert.equal(shown.base, formatValuation(dcf.values.base, dcf.formats.base, dcf.zeroDash.base));
+  assert.equal(shown.base, "$35,080");
+  assert.equal(shown.high, "$62,255");
+  assert.equal(shown.low, "$23,880");
+  assert.notEqual(shown.base, formatValuation(
+    valuationRow(valuation, "football", "DCF, free cash flow").values.base,
+    "money",
+    false,
+  ));
+  assert.equal(view.suggested.text, "$79,506");
+  assert.deepEqual(view.snapshot, [
+    ["Full range", "$23,880 - $125,350"],
+    ["Spare cash", "$16,717"],
+    ["Equity value", "$96,223"],
+    ["SDE", "$25,070"],
+  ]);
+  assert.equal(view.cash.bridge.find((item) => item.label === "Growth capex").amount, "-");
+  assert.equal(view.cash.flow.find((item) => item.label === "Free cash flow").amount, "$5,970");
+  assert.deepEqual(view.cash.scenarios[0].cells, ["25.0%", "20.0%", "15.0%"]);
+  assert.deepEqual(view.multiples.stated.headers, ["3.00x", "4.00x", "5.00x"]);
+  assert.deepEqual(view.multiples.research.headers, ["2.00x", "3.30x", "4.00x"]);
+  const statedSde = view.multiples.stated.rows.find((item) => item.label === "SDE");
+  assert.deepEqual(statedSde.cells, ["$75,210", "$100,280", "$125,350"]);
+  assert.equal(statedSde.earnings, "$25,070");
+  const researchNi = view.multiples.research.rows.find((item) => item.label === "Net income");
+  assert.deepEqual(researchNi.cells, ["$38,140", "$62,931", "$76,280"]);
+  assert.equal(view.multiples.build.filter((item) => item.label === "Depreciation").length, 2);
+  assert.equal(view.multiples.build.find((item) => item.label === "Interest").amount, "-");
+  assert.equal(view.scaleMax, 125350);
+  assert.equal(view.markerAt, (79506 / 125350) * 100);
+  assert.match(view.multiples.sources.map((item) => item.hrefs.join(" ")).join(" "), /feinternational\.com/);
+  assert.equal(view.plain.length, 10);
 });
