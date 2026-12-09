@@ -14,7 +14,11 @@ function Table({ headers, rows }) {
       <table className="kpis">
         <thead>
           <tr>
-            {headers.map((header) => <th key={header}>{header}</th>)}
+            {headers.map((header, index) => (
+              <th key={`${header}-${index}`} className={header === "Source" ? "source" : ""}>
+                {header}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -23,7 +27,7 @@ function Table({ headers, rows }) {
               {row.cells.map((cell, index) => (
                 <td
                   key={`${row.label}-${rowIndex}-${index}`}
-                  className={index === row.cells.length - 1 ? "source" : ""}
+                  className={headers[index] === "Source" ? "source" : ""}
                 >
                   {cell}
                 </td>

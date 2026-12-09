@@ -154,7 +154,9 @@
   background: var(--white);
 }
 .valuation-report table.kpis tr.emphasis td { font-weight: 700; color: var(--navy); }
-.valuation-report table.kpis td.source { text-align: left; color: var(--muted); font-size: 12px; font-weight: 400; }
+.valuation-report table.kpis th.source,
+.valuation-report table.kpis td.source { text-align: center; }
+.valuation-report table.kpis td.source { color: var(--muted); font-size: 12px; font-weight: 400; }
 
 .valuation-report .field { margin-top: 8px; }
 .valuation-report .field-scale,
