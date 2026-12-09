@@ -8,6 +8,12 @@ const PAGES = [
   ["multiples", "Earnings Multiple"],
 ];
 
+function columnClass(header) {
+  if (header === "Source") return "source";
+  if (/^(Low|Base|High)( value)?$/.test(header)) return "center";
+  return "";
+}
+
 function Table({ headers, rows }) {
   return (
     <div className="table-scroll">
@@ -15,7 +21,7 @@ function Table({ headers, rows }) {
         <thead>
           <tr>
             {headers.map((header, index) => (
-              <th key={`${header}-${index}`} className={header === "Source" ? "source" : ""}>
+              <th key={`${header}-${index}`} className={columnClass(header)}>
                 {header}
               </th>
             ))}
@@ -27,7 +33,7 @@ function Table({ headers, rows }) {
               {row.cells.map((cell, index) => (
                 <td
                   key={`${row.label}-${rowIndex}-${index}`}
-                  className={headers[index] === "Source" ? "source" : ""}
+                  className={columnClass(headers[index])}
                 >
                   {cell}
                 </td>
