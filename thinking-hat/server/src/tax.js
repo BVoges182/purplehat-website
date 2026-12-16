@@ -6,9 +6,18 @@ import db, { localDate, nowIso, uploadsDir } from "./db.js";
 import {
   attachUpload,
   loadTaxForActor,
+  rebuildReminder,
   recordTaxEvent,
+  saveEmailDraft,
   seedTaxDemoOn,
+  sendEmailDraft,
+  setFilingStatus,
+  setFormSignoff,
+  setItemReminder,
+  setItemReview,
+  setItemStatus,
   setItemTicked,
+  taxDocumentFor,
   uploadRecord,
 } from "./taxDemo.js";
 
@@ -26,7 +35,18 @@ export function seedTaxDemo() {
 }
 
 function actorFrom(user) {
-  return { id: Number(user.id), role: user.role };
+  return {
+    id: Number(user.id),
+    role: user.role,
+    name: user.name || user.business_name || "",
+    business_name: user.business_name || "",
+  };
+}
+
+function localStamp() {
+  const date = new Date();
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function sendTax(res, outcome) {
@@ -140,6 +160,16 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     res.json({ role: actor.role, engagement: loadTaxForActor(db, actor), message: "" });
   });
 
+  app.get("/api/tax/documents/:key", requireAuth, (req, res) => {
+    const outcome = taxDocumentFor(db, actorFrom(req.user), String(req.params.key || ""));
+    if (outcome.error) {
+      res.status(outcome.status || 404).json({ error: outcome.error });
+      return;
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ document: outcome.document });
+  });
+
   app.patch("/api/tax/items/:id", requireAuth, requireAdmin, (req, res) => {
     const outcome = setItemTicked(db, {
       actor: actorFrom(req.user),
@@ -167,6 +197,82 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     }
     const outcome = saveFiles(actorFrom(req.user), files, null);
     sendTax(res, { ...outcome, role: req.user.role });
+  });
+
+  app.patch("/api/tax/items/:id/status", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setItemStatus(db, {
+      actor: actorFrom(req.user),
+      itemId: Number(req.params.id),
+      status: req.body?.status,
+      reset: Boolean(req.body?.reset),
+      today: localDate(),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/items/:id/review", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setItemReview(db, {
+      actor: actorFrom(req.user),
+      itemId: Number(req.params.id),
+      slot: req.body?.slot,
+      ticked: Boolean(req.body?.ticked),
+      stamp: localStamp(),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/items/:id/reminder", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setItemReminder(db, {
+      actor: actorFrom(req.user),
+      itemId: Number(req.params.id),
+      include: Boolean(req.body?.include),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/filings/:id/status", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setFilingStatus(db, {
+      actor: actorFrom(req.user),
+      filingId: Number(req.params.id),
+      status: req.body?.status,
+      reset: Boolean(req.body?.reset),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.post("/api/tax/reminder", requireAuth, requireAdmin, (req, res) => {
+    const outcome = rebuildReminder(db, { actor: actorFrom(req.user) });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/emails/:key", requireAuth, requireAdmin, (req, res) => {
+    const outcome = saveEmailDraft(db, {
+      actor: actorFrom(req.user),
+      emailKey: req.params.key,
+      body: req.body?.body,
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.post("/api/tax/emails/:key/send", requireAuth, requireAdmin, (req, res) => {
+    const outcome = sendEmailDraft(db, {
+      actor: actorFrom(req.user),
+      emailKey: req.params.key,
+      body: req.body?.body,
+      today: localDate(),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/forms/:key/signoff", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setFormSignoff(db, {
+      actor: actorFrom(req.user),
+      formKey: req.params.key,
+      slot: req.body?.slot,
+      ticked: Boolean(req.body?.ticked),
+      stamp: localStamp(),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
   });
 
   app.post("/api/tax/items/:id/remind", requireAuth, requireAdmin, (req, res) => {

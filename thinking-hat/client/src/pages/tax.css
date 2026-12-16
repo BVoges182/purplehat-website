@@ -611,3 +611,209 @@
     overflow-x: auto;
   }
 }
+
+.tax-table-wide {
+  min-width: 1120px;
+}
+
+.tax-item-name {
+  margin: 0;
+}
+
+.tax-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--text-mute);
+  font-size: 0.85rem;
+}
+
+.tax-status-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tax-select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  padding: 0 8px;
+}
+
+.tax-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1F3864;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tax-link:disabled {
+  color: var(--text-mute);
+  cursor: default;
+}
+
+.tax-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tax-review-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+
+.tax-figures th:not(:first-child),
+.tax-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tax-total td {
+  font-weight: 700;
+  background: #F4F7FB;
+}
+
+.tax-flag {
+  display: block;
+  margin-top: 4px;
+  color: #9A3412;
+}
+
+.tax-doc-banner {
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  border: 1px solid #0E7C7B;
+  color: #0E7C7B;
+  padding: 2px 8px;
+  font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tax-doc-copy {
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+
+.tax-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  background: rgba(31, 56, 100, 0.45);
+  padding: 24px 16px;
+}
+
+.tax-doc-sheet {
+  max-width: 920px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--hairline);
+  padding: 18px;
+}
+
+.tax-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.tax-mail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tax-mail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tax-mail.is-active {
+  border-color: #0E7C7B;
+}
+
+.tax-mail-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.tax-letter,
+.tax-letter-edit {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.tax-letter {
+  padding: 12px;
+}
+
+.tax-letter-edit {
+  min-height: 320px;
+  padding: 12px;
+}
+
+.tax-field {
+  display: block;
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+@media print {
+  body.tax-printing * {
+    visibility: hidden;
+  }
+
+  body.tax-printing .tax-doc-sheet,
+  body.tax-printing .tax-doc-sheet * {
+    visibility: visible;
+  }
+
+  body.tax-printing .tax-doc-actions {
+    display: none;
+  }
+
+  body.tax-printing .tax-modal {
+    position: static;
+    background: #fff;
+    padding: 0;
+  }
+}

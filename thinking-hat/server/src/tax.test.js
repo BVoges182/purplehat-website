@@ -4,11 +4,18 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
+import { documentByKey, taxDocuments } from "./taxContent.js";
 import {
   attachUpload,
   collectStrings,
   loadTaxForActor,
+  rebuildReminder,
+  saveEmailDraft,
   seedTaxDemoOn,
+  sendEmailDraft,
+  setFormSignoff,
+  setItemReview,
+  setItemStatus,
   setItemTicked,
 } from "./taxDemo.js";
 
@@ -141,6 +148,79 @@ test("a client cannot tick another return, and an upload marks only their item r
     assert.equal(next.tiles.itemsIn.done, 15);
     assert.equal(next.requests.received, 5);
     assert.equal(loadTaxForActor(database, { id: 24, role: "client" }), null);
+    assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
+    const received = next.requests.items.find((item) => item.id === w9.id);
+    assert.equal(received.status, "Received");
+    assert.equal(received.statusManual, false);
+  } finally {
+    database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("status, review order, reminder draft, and documents stay on this demo return", () => {
+  const { database, dir } = openTemp();
+  try {
+    seedDemo(database);
+    const admin = { id: 2, role: "admin", name: "Purple Hat" };
+    const client = { id: 6, role: "client" };
+    const pack = loadTaxForActor(database, admin);
+    const pnl = pack.existing.items.find((item) => item.sheetNo === 1);
+    const w9 = pack.requests.items.find((item) => item.sheetNo === 17);
+    const loan = pack.requests.items.find((item) => item.sheetNo === 13);
+    assert.equal(pnl.status, "Received");
+    assert.equal(pnl.docKey, "pnl");
+    assert.equal(w9.status, "Waiting on client");
+    assert.equal(loan.status, "Collecting");
+    assert.equal(pack.computation.company.rows.some((row) => row.values[0] === "14,791"), true);
+    assert.equal(pack.forms.some((form) => form.key === "1099nec" && form.status === "Waiting on documents"), true);
+    assert.equal(pack.emails.some((message) => message.key === "batch-reminder" && message.status === "Draft"), true);
+    assert.equal(loadTaxForActor(database, client).emails.some((message) => message.status === "Draft"), false);
+    assert.equal(/xero/i.test(collectStrings(taxDocuments()).join("\n")), false);
+    assert.equal(/xero/i.test(collectStrings(pack.emails).join("\n")), false);
+    assert.equal(collectStrings(pack.emails).join("\n").includes("QuickBooks"), true);
+
+    const refused = setItemStatus(database, { actor: client, itemId: loan.id, status: "Received", today: "2027-01-18" });
+    assert.equal(refused.status, 403);
+    const manual = setItemStatus(database, { actor: admin, itemId: loan.id, status: "Not applicable", today: "2027-01-18" });
+    assert.equal(manual.engagement.requests.items.find((item) => item.id === loan.id).status, "Not applicable");
+    assert.equal(manual.engagement.requests.items.find((item) => item.id === loan.id).statusManual, true);
+    const reset = setItemStatus(database, { actor: admin, itemId: loan.id, reset: true, today: "2027-01-18" });
+    assert.equal(reset.engagement.requests.items.find((item) => item.id === loan.id).status, "Collecting");
+
+    const early = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "mone", ticked: true, stamp: "2027-01-18T09:00" });
+    assert.equal(early.status, 400);
+    const ben = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "ben", ticked: true, stamp: "2027-01-18T09:00" });
+    assert.equal(ben.engagement.existing.items.find((item) => item.id === pnl.id).review.done, 1);
+    const drake = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "drake", ticked: true, stamp: "2027-01-18T09:05" });
+    assert.equal(drake.status, 400);
+    const mone = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "mone", ticked: true, stamp: "2027-01-18T09:10" });
+    assert.equal(mone.engagement.existing.items.find((item) => item.id === pnl.id).review.done, 2);
+
+    const formEarly = setFormSignoff(database, { actor: admin, formKey: "1065", slot: "drake", ticked: true, stamp: "2027-01-18T10:00" });
+    assert.equal(formEarly.status, 400);
+    const formBen = setFormSignoff(database, { actor: admin, formKey: "1065", slot: "ben", ticked: true, stamp: "2027-01-18T10:00" });
+    assert.equal(formBen.engagement.forms.find((form) => form.key === "1065").review.done, 1);
+
+    const otherDoc = documentByKey("pnl");
+    assert.equal(otherDoc.title.includes("Profit and loss"), true);
+    const draft = rebuildReminder(database, { actor: admin });
+    assert.match(draft.message, /Nothing has been sent/);
+    assert.equal(draft.engagement.emails.find((message) => message.key === "batch-reminder").body.includes("W-9s for contractors and landlord"), true);
+    assert.equal(loadTaxForActor(database, client).emails.some((message) => message.key === "batch-reminder"), false);
+    const saved = saveEmailDraft(database, { actor: admin, emailKey: "batch-reminder", body: "Hello John and Betty,\n\nKind regards," });
+    assert.match(saved.message, /Nothing has been sent/);
+    const sent = sendEmailDraft(database, {
+      actor: admin,
+      emailKey: "batch-reminder",
+      body: "Hello John and Betty,\n\nKind regards,",
+      today: "2027-01-18",
+    });
+    assert.match(sent.message, /No email was delivered/);
+    const clientPack = loadTaxForActor(database, client);
+    assert.equal(clientPack.emails.filter((message) => message.key === "batch-reminder").length, 1);
+    assert.equal(clientPack.computation, null);
+    assert.equal(clientPack.requests.items.find((item) => item.sheetNo === 13).status, "Waiting on client");
     assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
   } finally {
     database.close();

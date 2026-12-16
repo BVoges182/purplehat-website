@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Alert, Button } from "../components/ui";
+import { ComputationView, DocumentModal, EmailsView, FormsView } from "./taxViews";
 import "./tax.css";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.txt,.heic";
@@ -34,6 +35,7 @@ export default function Tax() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [doc, setDoc] = useState(null);
 
   useEffect(() => {
     let stop = false;
@@ -70,21 +72,46 @@ export default function Tax() {
     }
   }
 
+  function openDoc(key) {
+    setError("");
+    setBusy(true);
+    api.taxDocument(key)
+      .then((data) => setDoc(data.document))
+      .catch((err) => setError(err.message || "Could not open that document."))
+      .finally(() => setBusy(false));
+  }
+
   function viewItem(item) {
+    if (item.docKey) {
+      openDoc(item.docKey);
+      return;
+    }
     const file = item.uploads[item.uploads.length - 1];
     if (!file) {
       const when = item.receivedLabel ? ` on ${item.receivedLabel}` : "";
-      setNotice(`${item.name} was received${when}. No file is stored for this demo item yet.`);
+      setNotice(`${item.name} was received${when}. No dummy document is stored for this item yet.`);
       return;
     }
     setError("");
     api.taxDownload(file.id, file.name).catch((err) => setError(err.message || "Could not open that file."));
   }
 
+  function openReminder() {
+    return run(async () => {
+      const data = await api.taxBuildReminder();
+      setTab("emails");
+      return data;
+    });
+  }
+
   const tabs = admin ? ADMIN_TABS : CLIENT_TABS;
   const portal = (admin && tab === "client") || (!admin && tab === "overview");
   const planner = admin && tab === "planner";
-  const placeholder = !planner && !portal;
+  const computation = admin && tab === "computation";
+  const forms = admin && tab === "forms";
+  const emails = admin && tab === "emails";
+  const messages = !admin && tab === "messages";
+  const placeholder = !planner && !portal && !computation && !forms && !emails && !messages;
 
   return (
     <div className="tax-page">
@@ -126,9 +153,14 @@ export default function Tax() {
                 setTab("client");
                 setNotice("");
               }}
-              onEmail={() => run(() => api.taxUpdateEmail())}
+              onEmail={openReminder}
               onTick={(item, ticked) => run(() => api.taxTick(item.id, ticked))}
-              onRemind={(item) => run(() => api.taxRemind(item.id))}
+              onStatus={(item, status) => run(() => api.taxStatus(item.id, { status }))}
+              onResetStatus={(item) => run(() => api.taxStatus(item.id, { reset: true }))}
+              onReview={(item, slot, ticked) => run(() => api.taxReview(item.id, slot, ticked))}
+              onRemindInclude={(item, include) => run(() => api.taxReminderInclude(item.id, include))}
+              onFilingStatus={(filing, status) => run(() => api.taxFilingStatus(filing.id, { status }))}
+              onFilingReset={(filing) => run(() => api.taxFilingStatus(filing.id, { reset: true }))}
               onView={viewItem}
             />
           ) : null}
@@ -140,9 +172,25 @@ export default function Tax() {
               onUploadFiles={(files) => run(() => api.taxUploadFiles(files))}
             />
           ) : null}
+          {!loading && engagement && computation ? <ComputationView engagement={engagement} /> : null}
+          {!loading && engagement && forms ? (
+            <FormsView engagement={engagement} busy={busy} onOpenDoc={openDoc} onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked))} />
+          ) : null}
+          {!loading && engagement && (emails || messages) ? (
+            <EmailsView
+              engagement={engagement}
+              busy={busy}
+              readOnly={messages}
+              onOpenDoc={openDoc}
+              onRebuild={openReminder}
+              onSave={(key, body) => run(() => api.taxSaveEmail(key, body))}
+              onSend={(key, body) => run(() => api.taxSendEmail(key, body))}
+            />
+          ) : null}
           {!loading && placeholder ? <Coming title={tabs.find(([id]) => id === tab)?.[1] || "Tax"} /> : null}
         </div>
       </div>
+      {doc ? <DocumentModal document={doc} onClose={() => setDoc(null)} /> : null}
     </div>
   );
 }
@@ -180,7 +228,7 @@ function Tile({ label, value, detail, meter }) {
   );
 }
 
-function Planner({ engagement, busy, onPreview, onEmail, onTick, onRemind, onView }) {
+function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onFilingStatus, onFilingReset, onView }) {
   const { tiles } = engagement;
   const meter = tiles.itemsIn.total ? Math.round((tiles.itemsIn.done / tiles.itemsIn.total) * 100) : 0;
   return (
@@ -190,7 +238,7 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onRemind, onVie
         <h1>{engagement.entityName} - tax year {engagement.taxYear}</h1>
         <div className="tax-actions">
           <Button type="button" variant="secondary" disabled={busy} onClick={onPreview}>Preview client view</Button>
-          <Button type="button" disabled={busy} onClick={onEmail}>Send update email</Button>
+          <Button type="button" disabled={busy} onClick={onEmail}>Remind client</Button>
         </div>
       </div>
       <p className="tax-sub">
@@ -226,7 +274,17 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onRemind, onVie
                   <td>{row.clientInfoDue}</td>
                   <td>{row.fileBy}</td>
                   <td className="tax-due">{row.dueDate}</td>
-                  <td><span className={`tax-status tax-status-${row.tone}`}>{row.status}</span></td>
+                  <td>
+                    <StatusPick
+                      value={row.status}
+                      options={engagement.filingStatuses}
+                      manual={row.statusManual}
+                      busy={busy}
+                      label={`Status for ${row.filing}`}
+                      onChange={(status) => onFilingStatus(row, status)}
+                      onReset={() => onFilingReset(row)}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -239,22 +297,31 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onRemind, onVie
           <div className="tax-legend">
             <span className="tax-tag">Existing = pulled from QuickBooks</span>
             <span className="tax-tag tax-tag-request">Request = ask the client</span>
+            <Button type="button" disabled={busy} onClick={onEmail}>Remind client</Button>
           </div>
         </div>
         <ChecklistTable
           title={`Already in our system - ${engagement.existing.ticked} of ${engagement.existing.total} ticked`}
           items={engagement.existing.items}
+          statuses={engagement.itemStatuses}
           busy={busy}
           onTick={onTick}
-          onRemind={onRemind}
+          onStatus={onStatus}
+          onResetStatus={onResetStatus}
+          onReview={onReview}
+          onRemindInclude={onRemindInclude}
           onView={onView}
         />
         <ChecklistTable
           title={`Request from the client - ${engagement.requests.received} of ${engagement.requests.total} received`}
           items={engagement.requests.items}
+          statuses={engagement.itemStatuses}
           busy={busy}
           onTick={onTick}
-          onRemind={onRemind}
+          onStatus={onStatus}
+          onResetStatus={onResetStatus}
+          onReview={onReview}
+          onRemindInclude={onRemindInclude}
           onView={onView}
         />
         {engagement.looseUploads.length ? (
@@ -270,26 +337,57 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onRemind, onVie
   );
 }
 
-function ChecklistTable({ title, items, busy, onTick, onRemind, onView }) {
+function ChecklistTable({ title, items, statuses, busy, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onView }) {
   return (
     <div className="tax-scroll">
-      <table className="tax-table">
+      <table className="tax-table tax-table-wide">
         <thead>
           <tr>
             <th>Item</th>
             <th>Needed for</th>
             <th>Source</th>
             <th>Due / from</th>
+            <th>Status</th>
             <th>Received</th>
+            <th>Reviewed by</th>
             <th />
           </tr>
         </thead>
         <tbody>
           <tr className="tax-group">
-            <td colSpan={6}>{title}</td>
+            <td colSpan={8}>{title}</td>
           </tr>
           {items.map((item) => (
             <tr key={item.id}>
+              <td>
+                <p className="tax-item-name">{item.name}</p>
+                {!item.ticked && item.sourceKind === "request" ? (
+                  <label className="tax-mini">
+                    <input
+                      type="checkbox"
+                      checked={item.remindInclude}
+                      disabled={busy}
+                      aria-label={`Add to reminder: ${item.name}`}
+                      onChange={(event) => onRemindInclude(item, event.target.checked)}
+                    />
+                    <span>Add to reminder</span>
+                  </label>
+                ) : null}
+              </td>
+              <td>{item.neededFor}</td>
+              <td><span className={item.sourceKind === "request" ? "tax-tag tax-tag-request" : "tax-tag"}>{item.sourceKind === "request" ? "Request" : "Existing"}</span></td>
+              <td>{item.overdue ? <span className="tax-status tax-overdue">{item.fromLabel}</span> : item.fromLabel}</td>
+              <td>
+                <StatusPick
+                  value={item.status}
+                  options={statuses}
+                  manual={item.statusManual}
+                  busy={busy}
+                  label={`Status for ${item.name}`}
+                  onChange={(status) => onStatus(item, status)}
+                  onReset={() => onResetStatus(item)}
+                />
+              </td>
               <td>
                 <label className="tax-check">
                   <input
@@ -299,24 +397,51 @@ function ChecklistTable({ title, items, busy, onTick, onRemind, onView }) {
                     aria-label={`Received: ${item.name}`}
                     onChange={(event) => onTick(item, event.target.checked)}
                   />
-                  <span>{item.name}</span>
+                  <span>{item.receivedLabel || "Not yet"}</span>
                 </label>
               </td>
-              <td>{item.neededFor}</td>
-              <td><span className={item.sourceKind === "request" ? "tax-tag tax-tag-request" : "tax-tag"}>{item.sourceKind === "request" ? "Request" : "Existing"}</span></td>
-              <td>{item.overdue ? <span className="tax-status tax-overdue">{item.fromLabel}</span> : item.fromLabel}</td>
-              <td>{item.receivedLabel || "-"}</td>
+              <td>
+                <div className="tax-review">
+                  {item.review.slots.map((slot) => (
+                    <label key={slot.key} className="tax-review-box" title={slot.title || slot.label}>
+                      <input
+                        type="checkbox"
+                        checked={slot.ticked}
+                        disabled={busy || (!slot.enabled && !slot.ticked)}
+                        aria-label={`${slot.label} reviewed ${item.name}`}
+                        onChange={(event) => onReview(item, slot.key, event.target.checked)}
+                      />
+                      <span>{slot.label}</span>
+                    </label>
+                  ))}
+                  <span className="tax-muted">{item.review.done} of {item.review.total}</span>
+                </div>
+              </td>
               <td>
                 {item.ticked ? (
                   <Button type="button" variant="quiet" className="!min-h-11 !px-3" disabled={busy} onClick={() => onView(item)}>View</Button>
-                ) : (
-                  <Button type="button" variant="quiet" className="!min-h-11 !px-3" disabled={busy} onClick={() => onRemind(item)}>Remind</Button>
-                )}
+                ) : null}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function StatusPick({ value, options, manual, busy, label, onChange, onReset }) {
+  return (
+    <div className="tax-status-pick">
+      <select className="tax-select" aria-label={label} value={value} disabled={busy} onChange={(event) => onChange(event.target.value)}>
+        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
+      {manual ? (
+        <>
+          <span className="tax-tag">Manual</span>
+          <button type="button" className="tax-link" disabled={busy} onClick={onReset}>Reset to automatic</button>
+        </>
+      ) : null}
     </div>
   );
 }

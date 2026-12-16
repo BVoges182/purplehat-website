@@ -252,4 +252,13 @@ export const api = {
   taxRemind: (id) => request(`/api/tax/items/${id}/remind`, { method: "POST" }),
   taxUpdateEmail: () => request("/api/tax/update-email", { method: "POST" }),
   taxDownload: (id, filename) => downloadAuthorized(`/api/tax/uploads/${id}`, filename),
+  taxDocument: (key) => request(`/api/tax/documents/${key}`),
+  taxStatus: (id, body) => request(`/api/tax/items/${id}/status`, { method: "PATCH", body }),
+  taxReview: (id, slot, ticked) => request(`/api/tax/items/${id}/review`, { method: "PATCH", body: { slot, ticked } }),
+  taxReminderInclude: (id, include) => request(`/api/tax/items/${id}/reminder`, { method: "PATCH", body: { include } }),
+  taxFilingStatus: (id, body) => request(`/api/tax/filings/${id}/status`, { method: "PATCH", body }),
+  taxBuildReminder: () => request("/api/tax/reminder", { method: "POST" }),
+  taxSaveEmail: (key, body) => request(`/api/tax/emails/${key}`, { method: "PATCH", body: { body } }),
+  taxSendEmail: (key, body) => request(`/api/tax/emails/${key}/send`, { method: "POST", body: { body } }),
+  taxSignoff: (key, slot, ticked) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked } }),
 };
