@@ -237,4 +237,19 @@ export const api = {
   revokeInvite: (id) => request(`/api/admin/invites/${id}/revoke`, { method: "POST" }),
   adminRequests: () => request("/api/admin/requests"),
   updateRequest: (id, body) => request(`/api/admin/requests/${id}`, { method: "PATCH", body }),
+  tax: () => request("/api/tax"),
+  taxTick: (id, ticked) => request(`/api/tax/items/${id}`, { method: "PATCH", body: { ticked } }),
+  taxUploadItem: (id, file) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request(`/api/tax/items/${id}/upload`, { method: "POST", body });
+  },
+  taxUploadFiles: (files) => {
+    const body = new FormData();
+    for (const file of files) body.append("files", file);
+    return request("/api/tax/uploads", { method: "POST", body });
+  },
+  taxRemind: (id) => request(`/api/tax/items/${id}/remind`, { method: "POST" }),
+  taxUpdateEmail: () => request("/api/tax/update-email", { method: "POST" }),
+  taxDownload: (id, filename) => downloadAuthorized(`/api/tax/uploads/${id}`, filename),
 };
