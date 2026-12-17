@@ -482,3 +482,45 @@ test("a ClickUp task is stored on the checklist row and is not sent", async () =
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a tax access flag opens the admin panel without changing the client role", () => {
+  const { database, dir } = openTemp();
+  try {
+    seedDemo(database);
+    const drake = { id: 27, role: "client", taxAccess: 1, name: "Drake Gens" };
+    const pack = loadTaxForActor(database, drake);
+    assert.equal(pack.entityName, "Purple Hat Demo LLC");
+    assert.equal(pack.clickup.connected, false);
+    const cash = pack.existing.items.find((item) => item.sheetNo === 3);
+    assert.equal(cash.review.done, 2);
+    const signed = setItemReview(database, {
+      actor: drake,
+      itemId: cash.id,
+      slot: "drake",
+      ticked: true,
+      stamp: "2027-01-18T11:00",
+    });
+    const row = signed.engagement.existing.items.find((item) => item.id === cash.id);
+    assert.equal(signed.status, 200);
+    assert.equal(row.review.done, 3);
+    assert.equal(row.status, "Completed");
+    assert.equal(row.review.slots.find((slot) => slot.key === "drake").by, "Drake Gens");
+    const client = { id: 6, role: "client", name: "John Doe" };
+    const refused = setItemReview(database, {
+      actor: client,
+      itemId: cash.id,
+      slot: "drake",
+      ticked: false,
+      stamp: "2027-01-18T11:05",
+    });
+    assert.equal(refused.status, 403);
+    const hidden = loadTaxForActor(database, client);
+    assert.equal(hidden.requests.items.some((item) => Object.hasOwn(item, "clickup")), false);
+    assert.equal(collectStrings(hidden).join("\n").includes("Seabreeze"), false);
+    assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
+    assert.equal(database.prepare("SELECT role FROM users WHERE id = 6").get().role, "client");
+  } finally {
+    database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

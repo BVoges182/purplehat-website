@@ -259,6 +259,17 @@ if (!userColumns.some((column) => column.name === "insights_source")) {
 if (!userColumns.some((column) => column.name === "drake_check_enabled")) {
   db.exec("ALTER TABLE users ADD COLUMN drake_check_enabled INTEGER NOT NULL DEFAULT 0");
 }
+if (!userColumns.some((column) => column.name === "tax_access")) {
+  db.exec("ALTER TABLE users ADD COLUMN tax_access INTEGER NOT NULL DEFAULT 0");
+}
+const drakeTaxUser = db.prepare(
+  "SELECT id FROM users WHERE id = 27 AND lower(trim(email)) = 'dgens@thefinteam.com' AND role = 'client'",
+).get();
+if (drakeTaxUser) {
+  db.prepare(
+    "UPDATE users SET tax_access = 1 WHERE id = 27 AND lower(trim(email)) = 'dgens@thefinteam.com' AND role = 'client'",
+  ).run();
+}
 const templateColumns = db.prepare("PRAGMA table_info(client_templates)").all();
 if (!templateColumns.some((column) => column.name === "report_template")) {
   db.exec("ALTER TABLE client_templates ADD COLUMN report_template TEXT NOT NULL DEFAULT 'wealth-tech'");
@@ -451,6 +462,7 @@ export function publicUser(row) {
     templateName: templateNameFor(row),
     photoUrl: row.photo_file ? `/uploads/${row.photo_file}` : null,
     drakeCheckEnabled: Boolean(row.drake_check_enabled),
+    taxAccess: Number(row.tax_access) === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

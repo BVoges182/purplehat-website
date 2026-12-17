@@ -22,6 +22,7 @@ import {
   setItemReview,
   setItemStatus,
   setItemTicked,
+  isTaxAdmin,
   taxDocumentFor,
   updateClickUpTask,
   uploadRecord,
@@ -48,6 +49,7 @@ function actorFrom(user, req) {
     role: user.role,
     name: user.name || user.business_name || "",
     business_name: user.business_name || "",
+    taxAccess: Number(user.tax_access) === 1 ? 1 : 0,
     engagementId: Number.isInteger(engagementId) && engagementId > 0 ? engagementId : null,
   };
 }
@@ -167,10 +169,10 @@ const CONTENT_TYPES = {
 export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
   app.get("/api/tax", requireAuth, (req, res) => {
     const actor = actorFrom(req.user, req);
-    const engagementId = actor.role === "admin" ? Number(req.query.engagement) || null : null;
+    const engagementId = isTaxAdmin(actor) ? Number(req.query.engagement) || null : null;
     res.setHeader("Cache-Control", "no-store");
     const body = { role: actor.role, engagement: loadTaxForActor(db, actor, engagementId), message: "" };
-    if (actor.role === "admin") body.firm = loadFirm(db);
+    if (isTaxAdmin(actor)) body.firm = loadFirm(db);
     res.json(body);
   });
 
@@ -369,7 +371,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     }
     const actor = actorFrom(req.user, req);
     const engagement = db.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(row.engagement_id);
-    const allowed = actor.role === "admin"
+    const allowed = isTaxAdmin(actor)
       ? Boolean(engagement)
       : engagement && Number(engagement.user_id) === actor.id;
     if (!allowed) {

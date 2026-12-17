@@ -4,6 +4,12 @@ import { useAuth } from "../auth";
 import { sameSitePath } from "../safePath";
 import { Alert, AuthFrame, Button, Field, inputClass } from "../components/ui";
 
+function homeFor(user) {
+  if (user?.role === "admin") return "/admin";
+  if (user?.taxAccess) return "/tax";
+  return "/dashboard";
+}
+
 export default function Login() {
   const { user, ready, login } = useAuth();
   const navigate = useNavigate();
@@ -14,7 +20,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const notice = location.state?.message || "";
 
-  if (ready && user) return <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace />;
+  if (ready && user) return <Navigate to={homeFor(user)} replace />;
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -25,7 +31,7 @@ export default function Login() {
       const from = sameSitePath(location.state?.from?.pathname || "");
       const next = signedIn.role === "admin"
         ? (from.startsWith("/admin") ? from : "/admin")
-        : (from && from !== "/login" && !from.startsWith("/admin") ? from : "/dashboard");
+        : (from && from !== "/login" && !from.startsWith("/admin") ? from : homeFor(signedIn));
       navigate(next, { replace: true });
     } catch (err) {
       setError(err.message);

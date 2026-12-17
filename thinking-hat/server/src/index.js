@@ -282,6 +282,14 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+function requireTaxAdmin(req, res, next) {
+  if (req.user.role === "admin" || Number(req.user.tax_access) === 1) {
+    next();
+    return;
+  }
+  res.status(403).json({ error: "Admin access only." });
+}
+
 function rands(cents) {
   return Math.round(Number(cents)) / 100;
 }
@@ -2296,7 +2304,7 @@ app.post("/api/me/drake-check/score", requireAuth, requireDrakeCheck, (req, res)
   res.json(scoreDrakeCheck({ answers: req.body?.answers, figures: req.body?.figures }));
 });
 
-registerTaxRoutes(app, { requireAuth, requireAdmin });
+registerTaxRoutes(app, { requireAuth, requireAdmin: requireTaxAdmin });
 
 app.get("/api/me/planning/budgets/2027", requireAuth, (req, res) => {
   if (!planningGate(req, res)) return;

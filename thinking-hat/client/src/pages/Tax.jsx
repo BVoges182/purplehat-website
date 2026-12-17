@@ -13,9 +13,9 @@ const CLIENT_KEY = "finteamTaxClient";
 
 const ADMIN_TABS = [
   ["dashboard", "Dashboard"],
-  ["clients", "Clients"],
   ["planner", "Planner and checklist"],
   ["client", "Client view"],
+  ["clients", "Clients"],
   ["computation", "Tax computation"],
   ["dates", "Due dates"],
   ["emails", "Emails"],
@@ -36,7 +36,7 @@ const CLIENT_TABS = [
 
 export default function Tax() {
   const { user } = useAuth();
-  const admin = user.role === "admin";
+  const admin = user.role === "admin" || Boolean(user.taxAccess);
   const [tab, setTab] = useState(admin ? "dashboard" : "overview");
   const [engagement, setEngagement] = useState(null);
   const [firm, setFirm] = useState(null);

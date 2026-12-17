@@ -1000,7 +1000,7 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
   const reminderSent = Boolean(database.prepare(
     "SELECT id FROM tax_emails WHERE engagement_id = ? AND email_key = ? AND status = 'sent'",
   ).get(engagement.id, REMINDER_KEY));
-  const admin = actor?.role === "admin";
+  const admin = isTaxAdmin(actor);
   const items = database.prepare(
     "SELECT * FROM tax_items WHERE engagement_id = ? ORDER BY sheet_no, id",
   ).all(engagement.id).map((row) => {
@@ -1201,11 +1201,15 @@ function presentForms(database, engagementId) {
   });
 }
 
+export function isTaxAdmin(actor) {
+  return Boolean(actor && (actor.role === "admin" || Number(actor.taxAccess) === 1));
+}
+
 export function loadTaxForActor(database, actor, engagementId = null) {
   ensureTaxTables(database);
   if (!actor) return null;
   let engagement;
-  if (actor.role === "admin") {
+  if (isTaxAdmin(actor)) {
     const wanted = Number(engagementId || actor.engagementId) || 0;
     if (wanted) engagement = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(wanted);
     if (!engagement) engagement = demoEngagement(database);
@@ -1233,21 +1237,21 @@ function engagementForItem(database, itemId) {
 
 function canTouch(database, actor, engagement) {
   if (!actor || !engagement) return false;
-  if (actor.role === "admin") return true;
+  if (isTaxAdmin(actor)) return true;
   return Number(engagement.user_id) === Number(actor.id) && Number(actor.id) > 0;
 }
 
 function result(database, actor, status, extra = {}) {
   const engagementId = extra.engagementId || actor?.engagementId || null;
   const payload = { status, engagement: loadTaxForActor(database, actor, engagementId), ...extra };
-  if (actor?.role === "admin") payload.firm = loadFirm(database);
+  if (isTaxAdmin(actor)) payload.firm = loadFirm(database);
   return payload;
 }
 
 export function setItemTicked(database, { actor, itemId, ticked, today }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) {
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) {
     return { status: 403, error: "Admin access only." };
   }
   if (ticked) {
@@ -1277,11 +1281,11 @@ export function attachUpload(database, { actor, itemId, originalName, storedName
     engagement = engagementForItem(database, itemId);
     if (!engagement) return { status: 404, error: "That item is not on this return." };
     if (!canTouch(database, actor, engagement)) return { status: 403, error: "You can only update your own return." };
-    if (actor.role !== "admin" && engagement.source_kind !== "request") {
+    if (!isTaxAdmin(actor) && engagement.source_kind !== "request") {
       return { status: 403, error: "That item is already in our system." };
     }
   } else {
-    engagement = actor.role === "admin"
+    engagement = isTaxAdmin(actor)
       ? (Number(actor.engagementId)
         ? database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(Number(actor.engagementId))
         : database.prepare("SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(findDemoClientId(database), TAX_YEAR))
@@ -1311,7 +1315,7 @@ export function attachUpload(database, { actor, itemId, originalName, storedName
 }
 
 export function recordTaxEvent(database, { actor, kind, itemId, today }) {
-  if (actor?.role !== "admin") return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor)) return { status: 403, error: "Admin access only." };
   const engagementId = (() => {
     const userId = findDemoClientId(database);
     return database.prepare("SELECT id, user_id FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(userId, TAX_YEAR);
@@ -1356,7 +1360,7 @@ function demoEngagement(database) {
 }
 
 function requireAdminEngagement(database, actor) {
-  if (actor?.role !== "admin") return { error: { status: 403, error: "Admin access only." } };
+  if (!isTaxAdmin(actor)) return { error: { status: 403, error: "Admin access only." } };
   const wanted = Number(actor?.engagementId) || 0;
   const engagement = wanted
     ? database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(wanted)
@@ -1370,7 +1374,7 @@ function requireAdminEngagement(database, actor) {
 export function setItemStatus(database, { actor, itemId, status, reset, today }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   if (reset) {
     database.prepare("UPDATE tax_items SET status_manual = 0, status_override = '' WHERE id = ?").run(itemId);
     return result(database, actor, 200, { engagementId: Number(row.id), message: "Status reset to automatic." });
@@ -1391,7 +1395,7 @@ export function setItemStatus(database, { actor, itemId, status, reset, today })
 export function setItemReminder(database, { actor, itemId, include }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   database.prepare("UPDATE tax_items SET remind_include = ? WHERE id = ?").run(include ? 1 : 0, itemId);
   return result(database, actor, 200, { engagementId: Number(row.id) });
 }
@@ -1399,7 +1403,7 @@ export function setItemReminder(database, { actor, itemId, include }) {
 export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   const index = REVIEWERS.findIndex((reviewer) => reviewer.key === slot);
   if (index < 0) return { status: 400, error: "Choose Ben, Moné, or Drake." };
   if (!row.ticked) return { status: 400, error: "Mark the item received before a review tick." };
@@ -1459,7 +1463,7 @@ function storeClickUp(database, itemId, task) {
 export async function saveClickUpTask(database, { actor, itemId, body, stamp, env = process.env, fetchImpl }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   const existing = database.prepare("SELECT clickup_json FROM tax_items WHERE id = ?").get(itemId);
   if (existing?.clickup_json) return { status: 409, error: "This row already has a ClickUp task." };
   const parsed = normaliseClickUpInput(body);
@@ -1476,7 +1480,7 @@ export async function saveClickUpTask(database, { actor, itemId, body, stamp, en
 export async function updateClickUpTask(database, { actor, itemId, body, env = process.env, fetchImpl }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   const existing = presentClickUp(database.prepare("SELECT clickup_json FROM tax_items WHERE id = ?").get(itemId)?.clickup_json);
   if (!existing) return { status: 404, error: "This row has no ClickUp task." };
   const parsed = normaliseClickUpInput(body);
@@ -1497,7 +1501,7 @@ export async function updateClickUpTask(database, { actor, itemId, body, env = p
 export function removeClickUpTask(database, { actor, itemId }) {
   const row = engagementForItem(database, itemId);
   if (!row) return { status: 404, error: "That item is not on this return." };
-  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor) || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   database.prepare("UPDATE tax_items SET clickup_json = '' WHERE id = ?").run(itemId);
   return result(database, actor, 200, { engagementId: Number(row.id), message: "Task removed. Nothing was sent to ClickUp." });
 }
@@ -1623,7 +1627,7 @@ export function setFormSignoff(database, { actor, formKey, slot, ticked, stamp }
 export function taxDocumentFor(database, actor, key) {
   const document = documentByKey(key);
   if (!document || !/^[a-z0-9-]{1,40}$/.test(key)) return { status: 404, error: "That document was not found." };
-  const engagement = actor?.role === "admin"
+  const engagement = isTaxAdmin(actor)
     ? demoEngagement(database)
     : database.prepare("SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(actor?.id, TAX_YEAR);
   if (!engagement || !canTouch(database, actor, engagement)) return { status: 404, error: "That document was not found." };
@@ -1762,7 +1766,7 @@ const FILING_DUE = {
 const FILING_CODE = { 1065: "1065", 1120: "1120", "1120s": "1120-S", 1040: "1040", 990: "990" };
 
 export function saveTaxClient(database, { actor, clientId, body }) {
-  if (actor?.role !== "admin") return { status: 403, error: "Admin access only." };
+  if (!isTaxAdmin(actor)) return { status: 403, error: "Admin access only." };
   const parsed = normaliseClientInput(body || {});
   if (parsed.error) return { status: 400, error: parsed.error };
   ensureTaxTables(database);

@@ -51,6 +51,7 @@ function RequireAdmin() {
 function Home() {
   const { user } = useAuth();
   if (user.role === "admin") return <Navigate to="/admin" replace />;
+  if (user.taxAccess) return <Navigate to="/tax" replace />;
   return <Navigate to="/dashboard" replace />;
 }
 
