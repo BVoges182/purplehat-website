@@ -1,0 +1,29 @@
+{
+  "form": "f1040s2_map.json",
+  "lines": [
+    {
+      "line": "Name",
+      "field": "form1[0].Page1[0].f1_01[0]",
+      "key": "Name",
+      "kind": "text"
+    },
+    {
+      "line": "SSN",
+      "field": "form1[0].Page1[0].f1_02[0]",
+      "key": "SSN",
+      "kind": "text"
+    },
+    {
+      "line": "4 Self-employment tax",
+      "field": "form1[0].Page1[0].f1_15[0]",
+      "key": "4 Self-employment tax",
+      "kind": "amount"
+    },
+    {
+      "line": "21 Total additional taxes",
+      "field": "form1[0].Page2[0].f2_20[0]",
+      "key": "21 Total additional taxes",
+      "kind": "amount"
+    }
+  ]
+}

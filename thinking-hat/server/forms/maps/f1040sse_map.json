@@ -1,0 +1,65 @@
+{
+  "form": "f1040sse_map.json",
+  "lines": [
+    {
+      "line": "Name",
+      "field": "topmostSubform[0].Page1[0].f1_1[0]",
+      "key": "Name",
+      "kind": "text"
+    },
+    {
+      "line": "SSN",
+      "field": "topmostSubform[0].Page1[0].f1_2[0]",
+      "key": "SSN",
+      "kind": "text"
+    },
+    {
+      "line": "2 Net profit from Schedule C",
+      "field": "topmostSubform[0].Page1[0].f1_5[0]",
+      "key": "2 Net profit from Schedule C",
+      "kind": "amount"
+    },
+    {
+      "line": "3 Combined net profit",
+      "field": "topmostSubform[0].Page1[0].f1_6[0]",
+      "key": "3 Combined net profit",
+      "kind": "amount"
+    },
+    {
+      "line": "4a Net earnings at 92.35 percent",
+      "field": "topmostSubform[0].Page1[0].f1_7[0]",
+      "key": "4a Net earnings at 92.35 percent",
+      "kind": "amount"
+    },
+    {
+      "line": "4c Combined 92.35 percent amount",
+      "field": "topmostSubform[0].Page1[0].f1_9[0]",
+      "key": "4c Combined 92.35 percent amount",
+      "kind": "amount"
+    },
+    {
+      "line": "6 Amount subject to self-employment tax",
+      "field": "topmostSubform[0].Page1[0].f1_12[0]",
+      "key": "6 Amount subject to self-employment tax",
+      "kind": "amount"
+    },
+    {
+      "line": "10 Social security tax",
+      "field": "topmostSubform[0].Page1[0].f1_19[0]",
+      "key": "10 Social security tax",
+      "kind": "amount"
+    },
+    {
+      "line": "11 Medicare tax",
+      "field": "topmostSubform[0].Page1[0].f1_20[0]",
+      "key": "11 Medicare tax",
+      "kind": "amount"
+    },
+    {
+      "line": "12 Self-employment tax",
+      "field": "topmostSubform[0].Page1[0].f1_21[0]",
+      "key": "12 Self-employment tax",
+      "kind": "amount"
+    }
+  ]
+}

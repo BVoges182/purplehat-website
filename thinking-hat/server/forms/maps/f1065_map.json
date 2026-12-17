@@ -1,0 +1,383 @@
+{
+  "form": "f1065_map.json",
+  "lines": [
+    {
+      "line": "Name of partnership",
+      "field": "topmostSubform[0].Page1[0].NameReadOrder[0].f1_4[0]",
+      "key": "Name of partnership",
+      "kind": "text"
+    },
+    {
+      "line": "Street",
+      "field": "topmostSubform[0].Page1[0].NameReadOrder[0].f1_5[0]",
+      "key": "Street",
+      "kind": "text"
+    },
+    {
+      "line": "City",
+      "field": "topmostSubform[0].Page1[0].NameReadOrder[0].f1_7[0]",
+      "key": "City",
+      "kind": "text"
+    },
+    {
+      "line": "State",
+      "field": "topmostSubform[0].Page1[0].NameReadOrder[0].f1_8[0]",
+      "key": "State",
+      "kind": "text"
+    },
+    {
+      "line": "ZIP",
+      "field": "topmostSubform[0].Page1[0].NameReadOrder[0].f1_10[0]",
+      "key": "ZIP",
+      "kind": "text"
+    },
+    {
+      "line": "A Principal business activity",
+      "field": "topmostSubform[0].Page1[0].LinesA-C[0].f1_11[0]",
+      "key": "A Principal business activity",
+      "kind": "text"
+    },
+    {
+      "line": "B Principal product or service",
+      "field": "topmostSubform[0].Page1[0].LinesA-C[0].f1_12[0]",
+      "key": "B Principal product or service",
+      "kind": "text"
+    },
+    {
+      "line": "D EIN",
+      "field": "topmostSubform[0].Page1[0].f1_14[0]",
+      "key": "D EIN",
+      "kind": "text"
+    },
+    {
+      "line": "F Total assets",
+      "field": "topmostSubform[0].Page1[0].f1_16[0]",
+      "key": "F Total assets",
+      "kind": "amount"
+    },
+    {
+      "line": "H Accounting method, accrual",
+      "field": "topmostSubform[0].Page1[0].c1_6[1]",
+      "key": "H Accounting method, accrual",
+      "kind": "check"
+    },
+    {
+      "line": "I Number of Schedules K-1",
+      "field": "topmostSubform[0].Page1[0].f1_18[0]",
+      "key": "I Number of Schedules K-1",
+      "kind": "amount"
+    },
+    {
+      "line": "1a Gross receipts",
+      "field": "topmostSubform[0].Page1[0].f1_19[0]",
+      "key": "1a Gross receipts",
+      "kind": "amount"
+    },
+    {
+      "line": "1b Returns and allowances",
+      "field": "topmostSubform[0].Page1[0].f1_20[0]",
+      "key": "1b Returns and allowances",
+      "kind": "amount"
+    },
+    {
+      "line": "1c Balance",
+      "field": "topmostSubform[0].Page1[0].f1_21[0]",
+      "key": "1c Balance",
+      "kind": "amount"
+    },
+    {
+      "line": "2 Cost of goods sold",
+      "field": "topmostSubform[0].Page1[0].f1_22[0]",
+      "key": "2 Cost of goods sold",
+      "kind": "amount"
+    },
+    {
+      "line": "3 Gross profit",
+      "field": "topmostSubform[0].Page1[0].f1_23[0]",
+      "key": "3 Gross profit",
+      "kind": "amount"
+    },
+    {
+      "line": "8 Total income",
+      "field": "topmostSubform[0].Page1[0].f1_28[0]",
+      "key": "8 Total income",
+      "kind": "amount"
+    },
+    {
+      "line": "9 Salaries and wages",
+      "field": "topmostSubform[0].Page1[0].f1_29[0]",
+      "key": "9 Salaries and wages",
+      "kind": "amount"
+    },
+    {
+      "line": "13 Rent",
+      "field": "topmostSubform[0].Page1[0].f1_33[0]",
+      "key": "13 Rent",
+      "kind": "amount"
+    },
+    {
+      "line": "16a Depreciation",
+      "field": "topmostSubform[0].Page1[0].f1_36[0]",
+      "key": "16a Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "16c Depreciation",
+      "field": "topmostSubform[0].Page1[0].f1_38[0]",
+      "key": "16c Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "21 Other deductions",
+      "field": "topmostSubform[0].Page1[0].f1_43[0]",
+      "key": "21 Other deductions",
+      "kind": "amount"
+    },
+    {
+      "line": "22 Total deductions",
+      "field": "topmostSubform[0].Page1[0].f1_44[0]",
+      "key": "22 Total deductions",
+      "kind": "amount"
+    },
+    {
+      "line": "23 Ordinary business income",
+      "field": "topmostSubform[0].Page1[0].f1_45[0]",
+      "key": "23 Ordinary business income",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule B 1c Domestic LLC",
+      "field": "topmostSubform[0].Page2[0].c2_1[2]",
+      "key": "Schedule B 1c Domestic LLC",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 2a Entity owner of 50% or more, No",
+      "field": "topmostSubform[0].Page2[0].c2_2[1]",
+      "key": "Schedule B 2a Entity owner of 50% or more, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 2b Individual owner of 50% or more, Yes",
+      "field": "topmostSubform[0].Page2[0].c2_3[0]",
+      "key": "Schedule B 2b Individual owner of 50% or more, Yes",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 3a Owns a corporation, No",
+      "field": "topmostSubform[0].Page2[0].c2_4[1]",
+      "key": "Schedule B 3a Owns a corporation, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 3b Owns another partnership, No",
+      "field": "topmostSubform[0].Page2[0].c2_5[1]",
+      "key": "Schedule B 3b Owns another partnership, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 4 Receipts under $250,000 and the other three conditions, No",
+      "field": "topmostSubform[0].Page2[0].c2_6[1]",
+      "key": "Schedule B 4 Receipts under $250,000 and the other three conditions, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 5 Publicly traded partnership, No",
+      "field": "topmostSubform[0].Page2[0].c2_7[1]",
+      "key": "Schedule B 5 Publicly traded partnership, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 7 Reportable transaction, No",
+      "field": "topmostSubform[0].Page2[0].c2_9[1]",
+      "key": "Schedule B 7 Reportable transaction, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 14 Foreign partners, No",
+      "field": "topmostSubform[0].Page3[0].c3_9[1]",
+      "key": "Schedule B 14 Foreign partners, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 24 Tax shelter or business interest limit, No",
+      "field": "topmostSubform[0].Page3[0].c3_17[1]",
+      "key": "Schedule B 24 Tax shelter or business interest limit, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule K line 1 Ordinary business income",
+      "field": "topmostSubform[0].Page5[0].f5_1[0]",
+      "key": "Schedule K line 1 Ordinary business income",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule K line 19a Cash distributions",
+      "field": "topmostSubform[0].Page5[0].f5_50[0]",
+      "key": "Schedule K line 19a Cash distributions",
+      "kind": "amount"
+    },
+    {
+      "line": "Analysis of net income line 1",
+      "field": "topmostSubform[0].Page6[0].f6_1[0]",
+      "key": "Analysis of net income line 1",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 1 Cash, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line1[0].f6_15[0]",
+      "key": "Schedule L line 1 Cash, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 1 Cash, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line1[0].f6_17[0]",
+      "key": "Schedule L line 1 Cash, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 2a Accounts receivable, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line2a[0].f6_19[0]",
+      "key": "Schedule L line 2a Accounts receivable, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 2a Accounts receivable, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line2a[0].f6_21[0]",
+      "key": "Schedule L line 2a Accounts receivable, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 3 Inventory, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line3[0].f6_27[0]",
+      "key": "Schedule L line 3 Inventory, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 3 Inventory, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line3[0].f6_29[0]",
+      "key": "Schedule L line 3 Inventory, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 14 Total assets, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line14[0].f6_87[0]",
+      "key": "Schedule L line 14 Total assets, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 14 Total assets, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line14[0].f6_89[0]",
+      "key": "Schedule L line 14 Total assets, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 21 Partners' capital, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line21[0].f6_119[0]",
+      "key": "Schedule L line 21 Partners' capital, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 21 Partners' capital, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line21[0].f6_121[0]",
+      "key": "Schedule L line 21 Partners' capital, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 22 Total liabilities and capital, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line22[0].f6_123[0]",
+      "key": "Schedule L line 22 Total liabilities and capital, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 22 Total liabilities and capital, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line22[0].f6_125[0]",
+      "key": "Schedule L line 22 Total liabilities and capital, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 1 Net income per books",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Left[0].f6_126[0]",
+      "key": "Schedule M-1 line 1 Net income per books",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 4a Depreciation",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Left[0].f6_130[0]",
+      "key": "Schedule M-1 line 4a Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 4 Expenses on books not on the return",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Left[0].f6_132[0]",
+      "key": "Schedule M-1 line 4 Expenses on books not on the return",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 5",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Left[0].f6_133[0]",
+      "key": "Schedule M-1 line 5",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 7a Depreciation",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Right[0].f6_137[0]",
+      "key": "Schedule M-1 line 7a Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 7 Deductions on the return not on the books",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Right[0].f6_139[0]",
+      "key": "Schedule M-1 line 7 Deductions on the return not on the books",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 8",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Right[0].f6_140[0]",
+      "key": "Schedule M-1 line 8",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 9 Income per return",
+      "field": "topmostSubform[0].Page6[0].SchM-1_Right[0].f6_141[0]",
+      "key": "Schedule M-1 line 9 Income per return",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 1 Balance at beginning of year",
+      "field": "topmostSubform[0].Page6[0].SchM-2_Left[0].f6_142[0]",
+      "key": "Schedule M-2 line 1 Balance at beginning of year",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 3 Net income",
+      "field": "topmostSubform[0].Page6[0].SchM-2_Left[0].f6_145[0]",
+      "key": "Schedule M-2 line 3 Net income",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 5",
+      "field": "topmostSubform[0].Page6[0].SchM-2_Left[0].f6_148[0]",
+      "key": "Schedule M-2 line 5",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 6a Cash distributions",
+      "field": "topmostSubform[0].Page6[0].SchM-2Right[0].f6_149[0]",
+      "key": "Schedule M-2 line 6a Cash distributions",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 8",
+      "field": "topmostSubform[0].Page6[0].SchM-2Right[0].f6_154[0]",
+      "key": "Schedule M-2 line 8",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-2 line 9 Balance at end of year",
+      "field": "topmostSubform[0].Page6[0].SchM-2Right[0].f6_155[0]",
+      "key": "Schedule M-2 line 9 Balance at end of year",
+      "kind": "amount"
+    }
+  ]
+}

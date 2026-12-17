@@ -108,6 +108,7 @@ import {
   scoreDrakeCheck,
   setDrakeCheckEnabled,
 } from "./drakeCheck.js";
+import { registerTaxRoutes, seedTaxDemo } from "./tax.js";
 import { sendSmtpMail } from "./mail.js";
 import {
   PASSWORD_UPDATED,
@@ -279,6 +280,14 @@ function requireAdmin(req, res, next) {
     return;
   }
   next();
+}
+
+function requireTaxAdmin(req, res, next) {
+  if (req.user.role === "admin" || Number(req.user.tax_access) === 1) {
+    next();
+    return;
+  }
+  res.status(403).json({ error: "Admin access only." });
 }
 
 function rands(cents) {
@@ -2007,6 +2016,7 @@ function isAppPath(pathname) {
     || name === "/reports"
     || name.startsWith("/reports/")
     || name === "/statements"
+    || name === "/tax"
     || name.startsWith("/print/financial-statements/")
     || name === "/admin"
     || name.startsWith("/admin/");
@@ -2294,6 +2304,8 @@ app.post("/api/me/drake-check/score", requireAuth, requireDrakeCheck, (req, res)
   res.json(scoreDrakeCheck({ answers: req.body?.answers, figures: req.body?.figures }));
 });
 
+registerTaxRoutes(app, { requireAuth, requireAdmin: requireTaxAdmin });
+
 app.get("/api/me/planning/budgets/2027", requireAuth, (req, res) => {
   if (!planningGate(req, res)) return;
   res.json(budgetPack());
@@ -2549,6 +2561,11 @@ seedAndyMurrayBot();
 renameJohnMcEnroeBot();
 try {
   linkDrakeCheckPack();
+} catch (error) {
+  console.error(error && error.message ? error.message : error);
+}
+try {
+  seedTaxDemo();
 } catch (error) {
   console.error(error && error.message ? error.message : error);
 }

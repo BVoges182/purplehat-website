@@ -1,0 +1,53 @@
+{
+  "form": "f1065sb1_map.json",
+  "lines": [
+    {
+      "line": "Name of partnership",
+      "field": "topmostSubform[0].Page1[0].f1_1[0]",
+      "key": "Name of partnership",
+      "kind": "text"
+    },
+    {
+      "line": "EIN",
+      "field": "topmostSubform[0].Page1[0].f1_2[0]",
+      "key": "EIN",
+      "kind": "text"
+    },
+    {
+      "line": "Part II John Doe",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow1[0].f1_38[0]",
+      "key": "Part II John Doe",
+      "kind": "text"
+    },
+    {
+      "line": "Part II John Doe identifying number",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow1[0].f1_39[0]",
+      "key": "Part II John Doe identifying number",
+      "kind": "text"
+    },
+    {
+      "line": "Part II John Doe percentage",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow1[0].f1_41[0]",
+      "key": "Part II John Doe percentage",
+      "kind": "text"
+    },
+    {
+      "line": "Part II Betty Doe",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow2[0].f1_42[0]",
+      "key": "Part II Betty Doe",
+      "kind": "text"
+    },
+    {
+      "line": "Part II Betty Doe identifying number",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow2[0].f1_43[0]",
+      "key": "Part II Betty Doe identifying number",
+      "kind": "text"
+    },
+    {
+      "line": "Part II Betty Doe percentage",
+      "field": "topmostSubform[0].Page1[0].PartIITable[0].TableBodyRow2[0].f1_45[0]",
+      "key": "Part II Betty Doe percentage",
+      "kind": "text"
+    }
+  ]
+}

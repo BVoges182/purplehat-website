@@ -14,6 +14,7 @@ import CashForecast from "./pages/CashForecast";
 import Kpis from "./pages/Kpis";
 import Valuation from "./pages/Valuation";
 import DrakeCheckLite from "./pages/DrakeCheckLite";
+import Tax from "./pages/Tax";
 import Billing from "./pages/Billing";
 import RequestBuild from "./pages/RequestBuild";
 import Business from "./pages/Business";
@@ -50,6 +51,7 @@ function RequireAdmin() {
 function Home() {
   const { user } = useAuth();
   if (user.role === "admin") return <Navigate to="/admin" replace />;
+  if (user.taxAccess) return <Navigate to="/tax" replace />;
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -73,6 +75,7 @@ export default function App() {
           <Route path="kpis" element={<Kpis />} />
           <Route path="valuation" element={<Valuation />} />
           <Route path="drake-check" element={<DrakeCheckLite />} />
+          <Route path="tax" element={<Tax />} />
           <Route path="billing" element={<Billing />} />
           <Route path="request" element={<RequestBuild />} />
           <Route path="business" element={<Business />} />

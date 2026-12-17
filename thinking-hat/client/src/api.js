@@ -53,6 +53,24 @@ function photoBody(file) {
   return body;
 }
 
+export async function fetchAuthorizedBlob(path) {
+  const headers = {};
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let response;
+  try {
+    response = await fetch(path, { headers });
+  } catch {
+    throw new ApiError("Cannot reach Thinking Hat. Start the server and try again.", 0);
+  }
+  if (response.status === 401) onUnauthorized();
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(data.error || "Could not open that PDF.", response.status);
+  }
+  return response.blob();
+}
+
 export async function downloadAuthorized(path, filename) {
   const headers = {};
   const token = localStorage.getItem(TOKEN_KEY);
@@ -237,4 +255,49 @@ export const api = {
   revokeInvite: (id) => request(`/api/admin/invites/${id}/revoke`, { method: "POST" }),
   adminRequests: () => request("/api/admin/requests"),
   updateRequest: (id, body) => request(`/api/admin/requests/${id}`, { method: "PATCH", body }),
+  tax: (engagementId) => request(engagementId ? `/api/tax?engagement=${encodeURIComponent(engagementId)}` : "/api/tax"),
+  taxTick: (id, ticked) => request(`/api/tax/items/${id}`, { method: "PATCH", body: { ticked } }),
+  taxUploadItem: (id, file) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request(`/api/tax/items/${id}/upload`, { method: "POST", body });
+  },
+  taxUploadFiles: (files) => {
+    const body = new FormData();
+    for (const file of files) body.append("files", file);
+    return request("/api/tax/uploads", { method: "POST", body });
+  },
+  taxRemind: (id) => request(`/api/tax/items/${id}/remind`, { method: "POST" }),
+  taxUpdateEmail: () => request("/api/tax/update-email", { method: "POST" }),
+  taxDownload: (id, filename) => downloadAuthorized(`/api/tax/uploads/${id}`, filename),
+  taxDocument: (key) => request(`/api/tax/documents/${key}`),
+  taxStatus: (id, body) => request(`/api/tax/items/${id}/status`, { method: "PATCH", body }),
+  taxReview: (id, slot, ticked) => request(`/api/tax/items/${id}/review`, { method: "PATCH", body: { slot, ticked } }),
+  taxReminderInclude: (id, include) => request(`/api/tax/items/${id}/reminder`, { method: "PATCH", body: { include } }),
+  taxFilingStatus: (id, body) => request(`/api/tax/filings/${id}/status`, { method: "PATCH", body }),
+  taxBuildReminder: (engagementId) => request("/api/tax/reminder", { method: "POST", body: { engagementId } }),
+  taxSaveEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}`, { method: "PATCH", body: { body, engagementId } }),
+  taxSendEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}/send`, { method: "POST", body: { body, engagementId } }),
+  taxSignoff: (key, slot, ticked, engagementId) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked, engagementId } }),
+  taxFormPdf: (key, engagementId) => fetchAuthorizedBlob(`/api/tax/forms/${encodeURIComponent(key)}/pdf?engagement=${encodeURIComponent(engagementId)}`),
+  taxFormDownload: (key, engagementId, filename) => downloadAuthorized(
+    `/api/tax/forms/${encodeURIComponent(key)}/pdf?engagement=${encodeURIComponent(engagementId)}`,
+    filename,
+  ),
+  taxFormRegenerate: (key, engagementId) => request(`/api/tax/forms/${encodeURIComponent(key)}/regenerate`, { method: "POST", body: { engagementId } }),
+  taxFloridaRetry: (key, engagementId) => request(`/api/tax/forms/${encodeURIComponent(key)}/florida`, { method: "POST", body: { engagementId } }),
+  taxStage: (engagementId, body) => request("/api/tax/stage", { method: "PATCH", body: { engagementId, ...body } }),
+  taxSaveClient: (body) => request(body.id ? `/api/tax/clients/${body.id}` : "/api/tax/clients", { method: body.id ? "PATCH" : "POST", body }),
+  taxClickUpCreate: (body) => request("/api/tax/clickup/tasks", { method: "POST", body }),
+  taxClickUpUpdate: (itemId, body) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "PATCH", body }),
+  taxClickUpRemove: (itemId) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "DELETE" }),
+  taxCompareSave: (body) => request("/api/tax/compare/amounts", { method: "POST", body }),
+  taxComparePreview: (body) => request("/api/tax/compare/import/preview", { method: "POST", body }),
+  taxCompareImport: (body) => request("/api/tax/compare/import", { method: "POST", body }),
+  taxCompareNote: (body) => request("/api/tax/compare/notes", { method: "PATCH", body }),
+  taxCompareReview: (body) => request("/api/tax/compare/review", { method: "PATCH", body }),
+  taxCompareExport: (engagementId, kind) => downloadAuthorized(
+    `/api/tax/compare/export.${kind}?engagement=${encodeURIComponent(engagementId)}`,
+    `finteam-tax-comparison.${kind}`,
+  ),
 };

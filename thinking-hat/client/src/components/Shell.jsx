@@ -11,6 +11,7 @@ const clientLinks = [
   ["/billing", "Billing"],
   ["/request", "Request Build"],
   ["/business", "Business"],
+  ["/tax", "Tax"],
 ];
 
 const demoLinks = [
@@ -24,6 +25,7 @@ const demoLinks = [
   ["/billing", "Billing"],
   ["/request", "Request Build"],
   ["/business", "Business"],
+  ["/tax", "Tax"],
 ];
 
 function demoClient(user) {
@@ -53,6 +55,7 @@ const adminLinks = [
   ["/admin/invites", "Invite keys"],
   ["/admin/requests", "Build requests"],
   ["/admin/planning", "Budgets & cash"],
+  ["/tax", "Tax"],
 ];
 
 function Item({ to, end, children }) {
@@ -91,7 +94,8 @@ export default function Shell() {
   const links = linksFor(user);
   const wide = location.pathname.startsWith("/admin/template-builder")
     || location.pathname.startsWith("/budgets")
-    || location.pathname.startsWith("/cash-forecast");
+    || location.pathname.startsWith("/cash-forecast")
+    || location.pathname.startsWith("/tax");
   const frame = wide ? "max-w-[90rem]" : "max-w-6xl";
 
   useEffect(() => {

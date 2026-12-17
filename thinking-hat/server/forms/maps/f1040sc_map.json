@@ -1,0 +1,59 @@
+{
+  "form": "f1040sc_map.json",
+  "lines": [
+    {
+      "line": "Name of proprietor",
+      "field": "topmostSubform[0].Page1[0].f1_1[0]",
+      "key": "Name of proprietor",
+      "kind": "text"
+    },
+    {
+      "line": "SSN",
+      "field": "topmostSubform[0].Page1[0].f1_2[0]",
+      "key": "SSN",
+      "kind": "text"
+    },
+    {
+      "line": "A Principal business",
+      "field": "topmostSubform[0].Page1[0].f1_3[0]",
+      "key": "A Principal business",
+      "kind": "text"
+    },
+    {
+      "line": "C Business name",
+      "field": "topmostSubform[0].Page1[0].f1_5[0]",
+      "key": "C Business name",
+      "kind": "text"
+    },
+    {
+      "line": "D EIN",
+      "field": "topmostSubform[0].Page1[0].BoxD[0].f1_6[0]",
+      "key": "D EIN",
+      "kind": "text"
+    },
+    {
+      "line": "City",
+      "field": "topmostSubform[0].Page1[0].f1_9[0]",
+      "key": "City",
+      "kind": "text"
+    },
+    {
+      "line": "State",
+      "field": "topmostSubform[0].Page1[0].f1_10[0]",
+      "key": "State",
+      "kind": "text"
+    },
+    {
+      "line": "ZIP",
+      "field": "topmostSubform[0].Page1[0].f1_11[0]",
+      "key": "ZIP",
+      "kind": "text"
+    },
+    {
+      "line": "31 Net profit",
+      "field": "topmostSubform[0].Page1[0].f1_51[0]",
+      "key": "31 Net profit",
+      "kind": "amount"
+    }
+  ]
+}

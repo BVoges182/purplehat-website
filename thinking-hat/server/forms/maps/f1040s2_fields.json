@@ -1,0 +1,551 @@
+{
+  "file": "f1040s2",
+  "pages": 2,
+  "count": 68,
+  "fields": [
+    {
+      "name": "form1[0].Page1[0].f1_01[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 36,
+      "y": 685,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_02[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 447,
+      "y": 685,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1_ReadOrder[0].f1_03[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 649,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_04[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 625,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_05[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 589,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_06[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 577,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1e_ReadOrder[0].c1_1[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 86,
+      "y": 542,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1e_ReadOrder[0].c1_1[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 202,
+      "y": 542,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1e_ReadOrder[0].c1_1[2]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 86,
+      "y": 530,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1e_ReadOrder[0].c1_1[3]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 202,
+      "y": 530,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_07[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 529,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1f_ReadOrder[0].c1_2[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 86,
+      "y": 494,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1f_ReadOrder[0].c1_2[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 202,
+      "y": 494,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1f_ReadOrder[0].c1_2[2]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 86,
+      "y": 482,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line1f_ReadOrder[0].c1_2[3]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 202,
+      "y": 482,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_08[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 481,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_09[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 230,
+      "y": 469,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_10[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 469,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_11[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 457,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_12[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 445,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_13[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 433,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].c1_3[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 79,
+      "y": 386,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].c1_4[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 158,
+      "y": 386,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].c1_5[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 238,
+      "y": 386,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_14[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 252,
+      "y": 385,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_15[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 385,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].c1_6[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 467,
+      "y": 363,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_16[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 361,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_17[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 349,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_18[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 337,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_19[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 325,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_20[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 313,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_21[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 301,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_22[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 505,
+      "y": 289,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_23[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 277,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line13_ReadOrder[0].Line13a_ReadOrder[0].f1_24[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 65,
+      "y": 241,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].Line13_ReadOrder[0].f1_25[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 241,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_26[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 229,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_27[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 217,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_28[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 193,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_29[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 181,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_30[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 169,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_31[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 145,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_32[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 121,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_33[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 97,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_34[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 85,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_35[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 73,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page1[0].f1_36[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 411,
+      "y": 61,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_01[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 709,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_02[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 697,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_03[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 673,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].Line13z_ReadOrder[0].f2_04[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 65,
+      "y": 636,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_05[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 637,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_06[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 625,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_07[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 613,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].Line16_ReadOrder[0].f2_08[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 577,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_09[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 565,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_10[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 553,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].Line17_ReadOrder[0].f2_11[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 529,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_12[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 505,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_13[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 481,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_14[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 469,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_15[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 445,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].Line19a_ReadOrder[0].f2_16[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 421,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_17[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 411,
+      "y": 409,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_18[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 397,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_19[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 385,
+      "tooltip": ""
+    },
+    {
+      "name": "form1[0].Page2[0].f2_20[0]",
+      "type": "TextField",
+      "page": 1,
+      "x": 505,
+      "y": 349,
+      "tooltip": ""
+    }
+  ]
+}
