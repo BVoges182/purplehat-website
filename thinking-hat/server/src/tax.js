@@ -27,6 +27,16 @@ import {
   updateClickUpTask,
   uploadRecord,
 } from "./taxDemo.js";
+import {
+  commitCompareImport,
+  comparisonCsv,
+  comparisonFileName,
+  comparisonPdf,
+  previewCompareImport,
+  saveCompareAmounts,
+  saveCompareNote,
+  setCompareReview,
+} from "./taxCompare.js";
 
 // Tax files sit beside the public uploads folder, under DATA_DIR. They are not
 // served by the public /uploads static route.
@@ -71,6 +81,7 @@ function sendTax(res, outcome) {
     message: outcome.message || "",
   };
   if (outcome.firm) body.firm = outcome.firm;
+  if (outcome.preview) body.preview = outcome.preview;
   res.status(outcome.status || 200).json(body);
 }
 
@@ -330,6 +341,104 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
       today: localDate(),
     });
     sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  function sendCompare(res, actor, outcome) {
+    if (outcome.error) {
+      res.status(outcome.status || 400).json({ error: outcome.error });
+      return;
+    }
+    sendTax(res, {
+      status: outcome.status || 200,
+      role: "admin",
+      engagement: loadTaxForActor(db, actor, outcome.engagementId),
+      firm: loadFirm(db),
+      message: outcome.message || "",
+      preview: outcome.preview,
+    });
+  }
+
+  app.post("/api/tax/compare/amounts", requireAuth, requireAdmin, (req, res) => {
+    sendCompare(res, actorFrom(req.user, req), saveCompareAmounts(db, {
+      actor: actorFrom(req.user, req),
+      engagementId: req.body?.engagementId,
+      source: req.body?.source,
+      amounts: req.body?.amounts,
+      stamp: localStamp(),
+    }));
+  });
+
+  app.post("/api/tax/compare/import/preview", requireAuth, requireAdmin, (req, res) => {
+    const outcome = previewCompareImport(db, {
+      actor: actorFrom(req.user, req),
+      engagementId: req.body?.engagementId,
+      source: req.body?.source,
+      csv: req.body?.csv,
+    });
+    if (outcome.error) {
+      res.status(outcome.status || 400).json({ error: outcome.error });
+      return;
+    }
+    res.json({ preview: outcome.preview });
+  });
+
+  app.post("/api/tax/compare/import", requireAuth, requireAdmin, (req, res) => {
+    sendCompare(res, actorFrom(req.user, req), commitCompareImport(db, {
+      actor: actorFrom(req.user, req),
+      engagementId: req.body?.engagementId,
+      source: req.body?.source,
+      csv: req.body?.csv,
+      stamp: localStamp(),
+    }));
+  });
+
+  app.patch("/api/tax/compare/notes", requireAuth, requireAdmin, (req, res) => {
+    sendCompare(res, actorFrom(req.user, req), saveCompareNote(db, {
+      actor: actorFrom(req.user, req),
+      engagementId: req.body?.engagementId,
+      lineCode: req.body?.lineCode,
+      body: req.body?.body,
+      reviewedBy: req.body?.reviewedBy,
+      stamp: localStamp(),
+    }));
+  });
+
+  app.patch("/api/tax/compare/review", requireAuth, requireAdmin, (req, res) => {
+    sendCompare(res, actorFrom(req.user, req), setCompareReview(db, {
+      actor: actorFrom(req.user, req),
+      engagementId: req.body?.engagementId,
+      source: req.body?.source,
+      slot: req.body?.slot,
+      ticked: Boolean(req.body?.ticked),
+      stamp: localStamp(),
+    }));
+  });
+
+  app.get("/api/tax/compare/export.csv", requireAuth, requireAdmin, (req, res) => {
+    const actor = actorFrom(req.user, req);
+    const engagement = loadTaxForActor(db, actor, Number(req.query.engagement) || null);
+    if (!engagement?.comparison) {
+      res.status(404).json({ error: "No comparison is stored for this client." });
+      return;
+    }
+    const name = comparisonFileName(engagement.entityName, engagement.taxYear, "csv");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
+    res.send(`\uFEFF${comparisonCsv(engagement.comparison)}`);
+  });
+
+  app.get("/api/tax/compare/export.pdf", requireAuth, requireAdmin, async (req, res) => {
+    const actor = actorFrom(req.user, req);
+    const engagement = loadTaxForActor(db, actor, Number(req.query.engagement) || null);
+    if (!engagement?.comparison) {
+      res.status(404).json({ error: "No comparison is stored for this client." });
+      return;
+    }
+    const name = comparisonFileName(engagement.entityName, engagement.taxYear, "pdf");
+    const bytes = await comparisonPdf(engagement.comparison, engagement.entityName, engagement.taxYear);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
+    res.send(bytes);
   });
 
   app.patch("/api/tax/forms/:key/signoff", requireAuth, requireAdmin, (req, res) => {

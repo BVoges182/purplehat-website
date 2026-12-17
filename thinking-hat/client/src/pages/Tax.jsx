@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Alert, Button } from "../components/ui";
-import { ComputationView, DocumentModal, EmailsView, FormsView } from "./taxViews";
+import { DocumentModal, EmailsView, FormsView } from "./taxViews";
+import { ComparisonView } from "./taxCompareView";
 import { ClientForm, DashboardView, GlossaryView } from "./taxFirmViews";
 import { ClickUpPanel } from "./taxClickupPanel";
 import { StatusPick, TaxPill } from "./taxPills";
@@ -290,8 +291,29 @@ export default function Tax() {
               onUploadFiles={(files) => run(() => api.taxUploadFiles(files))}
             />
           ) : null}
-          {!loading && engagement && computation && engagement.computation ? <ComputationView engagement={engagement} /> : null}
-          {!loading && engagement && computation && !engagement.computation ? <Plain title="Tax computation" text="No tax computation is stored for this client yet." /> : null}
+          {!loading && engagement && computation && engagement.comparison ? (
+            <ComparisonView
+              engagement={engagement}
+              busy={busy}
+              onSave={(source, amounts) => run(() => api.taxCompareSave({ engagementId: engagement.id, source, amounts }))}
+              onImport={async (source, csv) => {
+                setBusy(true);
+                setError("");
+                try {
+                  apply(await api.taxCompareImport({ engagementId: engagement.id, source, csv }));
+                } catch (err) {
+                  setError(err.message || "Could not import those figures.");
+                  throw err;
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              onNote={(lineCode, body, reviewedBy) => run(() => api.taxCompareNote({ engagementId: engagement.id, lineCode, body, reviewedBy }))}
+              onReview={(source, slot, ticked) => run(() => api.taxCompareReview({ engagementId: engagement.id, source, slot, ticked }))}
+              onExport={(kind) => api.taxCompareExport(engagement.id, kind).catch((err) => setError(err.message || "Could not export the comparison."))}
+            />
+          ) : null}
+          {!loading && engagement && computation && !engagement.comparison ? <Plain title="Tax computation" text="No tax computation is stored for this client yet." /> : null}
           {!loading && engagement && forms && engagement.forms.length ? (
             <FormsView engagement={engagement} busy={busy} onOpenDoc={openDoc} onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked, engagement.id))} />
           ) : null}

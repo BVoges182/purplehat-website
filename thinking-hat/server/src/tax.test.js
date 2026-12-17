@@ -25,6 +25,12 @@ import {
   updateClickUpTask,
 } from "./taxDemo.js";
 import { buildClickUpPayload, postClickUpTask } from "./taxClickup.js";
+import {
+  commitCompareImport,
+  comparisonCsv,
+  previewCompareImport,
+  saveCompareAmounts,
+} from "./taxCompare.js";
 
 function openTemp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-"));
@@ -519,6 +525,111 @@ test("a tax access flag opens the admin panel without changing the client role",
     assert.equal(collectStrings(hidden).join("\n").includes("Seabreeze"), false);
     assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
     assert.equal(database.prepare("SELECT role FROM users WHERE id = 6").get().role, "client");
+  } finally {
+    database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("three computations stay on the selected return and the demo client cannot see them", () => {
+  const { database, dir } = openTemp();
+  try {
+    seedDemo(database);
+    const admin = { id: 2, role: "admin", name: "Purple Hat" };
+    const pack = loadTaxForActor(database, admin);
+    const comparison = pack.comparison;
+    assert.equal(comparison.profile, "1065");
+    assert.equal(comparison.profileNote, "Partnership - no entity-level federal tax; income passes to members via K-1.");
+    assert.equal(comparison.labels.thirdShort, "ChatGPT");
+    assert.equal(comparison.final.grok, 14791);
+    assert.equal(comparison.final.label, "Ordinary business income");
+    const john = comparison.lines.find((line) => line.label.startsWith("K-1 John Doe"));
+    const betty = comparison.lines.find((line) => line.label.startsWith("K-1 Betty Doe"));
+    assert.equal(john.grok, 7396);
+    assert.equal(betty.grok, 7395);
+    assert.equal(comparison.drakeScore.matches, comparison.drakeScore.total);
+    const depreciation = comparison.lines.find((line) => line.code === "depreciation");
+    assert.equal(depreciation.chatgpt - depreciation.grok, 250);
+    assert.equal(depreciation.chatgptStatus, "differs");
+    assert.equal(comparison.differences.some((line) => line.code === "depreciation"), true);
+    assert.equal(comparison.lines.find((line) => line.code === "fl-f1065").drakeStatus, "match");
+    assert.equal(comparisonCsv(comparison).includes("14791"), true);
+    const client = loadTaxForActor(database, { id: 6, role: "client", name: "John Doe" });
+    assert.equal(client.comparison, null);
+    assert.equal(collectStrings(client).join("\n").includes("ChatGPT"), false);
+
+    const firm = loadFirm(database);
+    const sea = loadTaxForActor(database, admin, firm.clients.find((row) => row.clientKey === "seabreeze").id);
+    const lena = loadTaxForActor(database, admin, firm.clients.find((row) => row.clientKey === "lena-hart").id);
+    assert.equal(sea.comparison.profile, "1120s");
+    assert.equal(sea.comparison.lines.some((line) => line.code === "officer-compensation"), true);
+    assert.equal(sea.comparison.lines.some((line) => line.code === "fl-f1120"), true);
+    assert.equal(lena.comparison.profile, "1040");
+    assert.equal(lena.comparison.final.label, "Balance due / refund");
+    assert.equal(lena.comparison.final.grok > 0, true);
+
+    const edited = saveCompareAmounts(database, {
+      actor: admin,
+      engagementId: pack.id,
+      source: "drake",
+      amounts: { depreciation: depreciation.drake + 300 },
+      stamp: "2027-01-18T12:00",
+    });
+    assert.equal(edited.status, 200);
+    const next = edited.engagementId
+      ? loadTaxForActor(database, admin, edited.engagementId).comparison
+      : null;
+    const nextDep = next.lines.find((line) => line.code === "depreciation");
+    assert.equal(nextDep.drakeStatus, "differs");
+    assert.equal(next.final.drake, 14791 - 300);
+    assert.equal(next.history[0].actor, "Purple Hat");
+    saveCompareAmounts(database, {
+      actor: admin,
+      engagementId: pack.id,
+      source: "drake",
+      amounts: { depreciation: depreciation.drake },
+      stamp: "2027-01-18T12:05",
+    });
+    const restored = loadTaxForActor(database, admin).comparison;
+    assert.equal(restored.final.drake, 14791);
+    assert.equal(restored.drakeScore.matches, restored.drakeScore.total);
+
+    const preview = previewCompareImport(database, {
+      actor: admin,
+      engagementId: pack.id,
+      source: "chatgpt",
+      csv: "line_code,amount\ndepreciation,6100\nnot-a-line,10\ntotal-deductions,1\n",
+    });
+    assert.equal(preview.preview.rows.find((row) => row.lineCode === "not-a-line").flag, "unknown");
+    assert.equal(preview.preview.rows.find((row) => row.lineCode === "total-deductions").flag, "calculated");
+    const imported = commitCompareImport(database, {
+      actor: admin,
+      engagementId: pack.id,
+      source: "chatgpt",
+      csv: "line_code,amount\ndepreciation,6100\nnot-a-line,10\n",
+      stamp: "2027-01-18T12:10",
+    });
+    assert.equal(imported.status, 200);
+    const afterImport = loadTaxForActor(database, admin).comparison;
+    assert.equal(afterImport.lines.find((line) => line.code === "depreciation").chatgpt, 6100);
+    assert.equal(afterImport.final.chatgpt, 14791 - 100);
+    saveCompareAmounts(database, {
+      actor: admin,
+      engagementId: pack.id,
+      source: "chatgpt",
+      amounts: { depreciation: 6250 },
+      stamp: "2027-01-18T12:15",
+    });
+    const clientSave = saveCompareAmounts(database, {
+      actor: { id: 6, role: "client", name: "John Doe" },
+      engagementId: pack.id,
+      source: "drake",
+      amounts: { depreciation: 1 },
+      stamp: "2027-01-18T12:20",
+    });
+    assert.equal(clientSave.status, 403);
+    assert.equal(loadTaxForActor(database, admin).comparison.final.grok, 14791);
+    assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
   } finally {
     database.close();
     fs.rmSync(dir, { recursive: true, force: true });

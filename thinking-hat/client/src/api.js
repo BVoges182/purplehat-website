@@ -266,4 +266,13 @@ export const api = {
   taxClickUpCreate: (body) => request("/api/tax/clickup/tasks", { method: "POST", body }),
   taxClickUpUpdate: (itemId, body) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "PATCH", body }),
   taxClickUpRemove: (itemId) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "DELETE" }),
+  taxCompareSave: (body) => request("/api/tax/compare/amounts", { method: "POST", body }),
+  taxComparePreview: (body) => request("/api/tax/compare/import/preview", { method: "POST", body }),
+  taxCompareImport: (body) => request("/api/tax/compare/import", { method: "POST", body }),
+  taxCompareNote: (body) => request("/api/tax/compare/notes", { method: "PATCH", body }),
+  taxCompareReview: (body) => request("/api/tax/compare/review", { method: "PATCH", body }),
+  taxCompareExport: (engagementId, kind) => downloadAuthorized(
+    `/api/tax/compare/export.${kind}?engagement=${encodeURIComponent(engagementId)}`,
+    `finteam-tax-comparison.${kind}`,
+  ),
 };

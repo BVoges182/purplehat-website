@@ -108,31 +108,6 @@ export function DocumentModal({ document: doc, onClose }) {
   );
 }
 
-export function ComputationView({ engagement }) {
-  const computation = engagement.computation;
-  if (!computation) return null;
-  return (
-    <div>
-      <p className="tax-kicker">{computation.banner}</p>
-      <h1>{computation.entity} - tax year {computation.year}</h1>
-      <section className="tax-card">
-        <h2>{computation.company.title}</h2>
-        <FigureTable columns={["", "Amount"]} rows={computation.company.rows} />
-        <h3>K-1 allocation</h3>
-        <FigureTable columns={computation.company.allocation.columns} rows={computation.company.allocation.rows} />
-        <p className="tax-note">{computation.company.allocationNote}</p>
-        <h3>Other business taxes</h3>
-        <FigureTable columns={computation.company.otherTaxes.columns} rows={computation.company.otherTaxes.rows} />
-      </section>
-      <section className="tax-card">
-        <h2>{computation.individuals.title}</h2>
-        <FigureTable columns={computation.individuals.columns} rows={computation.individuals.rows} />
-        <p className="tax-note">{computation.individuals.note}</p>
-      </section>
-    </div>
-  );
-}
-
 function Signoff({ review, busy, onToggle }) {
   return (
     <div className="tax-review">

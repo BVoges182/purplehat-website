@@ -1332,3 +1332,177 @@ button.tax-pill-ui {
     padding: 0;
   }
 }
+
+.tax-page .tax-compare,
+.tax-page .tax-compare h1,
+.tax-page .tax-compare h2,
+.tax-page .tax-compare p,
+.tax-page .tax-compare th,
+.tax-page .tax-compare td,
+.tax-page .tax-compare .tax-figure,
+.tax-page .tax-compare .tax-kicker,
+.tax-page .tax-compare button,
+.tax-page .tax-compare input,
+.tax-page .tax-compare textarea {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.tax-compare-edit-label {
+  font-weight: 700;
+  color: #1F3864;
+}
+
+.tax-compare-toolbar,
+.tax-compare-actions,
+.tax-compare-edits,
+.tax-compare-edit,
+.tax-compare-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.tax-compare-toolbar {
+  justify-content: space-between;
+}
+
+.tax-compare-pitch {
+  margin: 8px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1F3864;
+}
+
+.tax-compare-cards {
+  margin-top: 16px;
+}
+
+.tax-compare-present .tax-figure {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2rem;
+}
+
+.tax-compare-score {
+  font-size: 1rem;
+}
+
+.tax-compare-table {
+  min-width: 920px;
+  width: 100%;
+}
+
+.tax-compare-table th,
+.tax-compare-table td {
+  text-align: right;
+}
+
+.tax-compare-table th:first-child,
+.tax-compare-table td:first-child {
+  text-align: left;
+}
+
+.tax-compare-total {
+  font-weight: 700;
+  background: #F7F9FB;
+}
+
+.tax-compare-line {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1F3864;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tax-compare-input {
+  width: 112px;
+  min-height: 36px;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: #1F3864;
+  padding: 4px 8px;
+  text-align: right;
+  font: inherit;
+}
+
+.tax-compare-file {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: #1F3864;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tax-compare-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tax-compare-preview,
+.tax-compare-diffs,
+.tax-compare-history,
+.tax-compare-flags {
+  margin: 12px 0;
+}
+
+.tax-compare-flags,
+.tax-compare-diffs,
+.tax-compare-history {
+  padding: 0;
+  list-style: none;
+}
+
+.tax-compare-flags li,
+.tax-compare-diffs li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #E6E9EE;
+}
+
+.tax-compare-diffs p,
+.tax-compare-history li {
+  margin: 0;
+}
+
+.tax-compare-sources {
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+.tax-compare-source {
+  flex: 1 1 220px;
+  margin-top: 0;
+}
+
+.tax-compare-label {
+  display: block;
+  margin: 12px 0;
+  font-weight: 700;
+  color: #1F3864;
+}
+
+.tax-compare-label textarea,
+.tax-compare-label input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: #1F3864;
+  padding: 8px;
+  font-weight: 400;
+}

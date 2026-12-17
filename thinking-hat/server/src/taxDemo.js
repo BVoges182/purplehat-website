@@ -18,6 +18,7 @@ import {
   taxComputation,
   taxForms,
 } from "./taxContent.js";
+import { buildComparison, seedComparisons } from "./taxCompare.js";
 import {
   CHECKLIST_CATALOG,
   ENTITY_TYPES,
@@ -502,6 +503,7 @@ export function seedTaxDemoOn(database) {
     seedReviewDepth(database, Number(row.id));
     syncAutomaticStage(database, Number(row.id));
   }
+  seedComparisons(database);
   return id;
 }
 
@@ -1099,6 +1101,7 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
     filingStatuses: FILING_STATUSES,
     emails: admin ? emails : emails.filter((message) => message.statusKey === "sent"),
     computation: admin && purple ? taxComputation() : null,
+    comparison: admin ? buildComparison(database, engagement) : null,
     forms: admin && purple ? presentForms(database, engagement.id) : [],
   };
 }
