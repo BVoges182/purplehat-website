@@ -31,6 +31,13 @@ import {
   returnCodeForFiling,
   templateLines,
 } from "./taxFirm.js";
+import {
+  CLICKUP_PENDING,
+  chipFor,
+  clickupClientConfig,
+  normaliseClickUpInput,
+  postClickUpTask,
+} from "./taxClickup.js";
 
 export const TAX_YEAR = 2026;
 export const AS_OF = "2027-01-18";
@@ -444,6 +451,7 @@ export function ensureTaxTables(database) {
   addColumn(database, "tax_engagements", "chips_json", "TEXT NOT NULL DEFAULT '[]'");
   addColumn(database, "tax_engagements", "stage_manual", "INTEGER NOT NULL DEFAULT 0");
   addColumn(database, "tax_engagements", "active", "INTEGER NOT NULL DEFAULT 1");
+  addColumn(database, "tax_items", "clickup_json", "TEXT NOT NULL DEFAULT ''");
 }
 
 function addColumn(database, table, column, definition) {
@@ -891,6 +899,7 @@ function presentItem(row, uploads, asOf, reminderSent) {
       total: slots.length,
       slots,
     },
+    clickup: presentClickUp(row.clickup_json),
   };
 }
 
@@ -969,11 +978,15 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
   const reminderSent = Boolean(database.prepare(
     "SELECT id FROM tax_emails WHERE engagement_id = ? AND email_key = ? AND status = 'sent'",
   ).get(engagement.id, REMINDER_KEY));
+  const admin = actor?.role === "admin";
   const items = database.prepare(
     "SELECT * FROM tax_items WHERE engagement_id = ? ORDER BY sheet_no, id",
-  ).all(engagement.id).map((row) => presentItem(row, uploadsFor(Number(row.id)), engagement.as_of, reminderSent));
+  ).all(engagement.id).map((row) => {
+    const item = presentItem(row, uploadsFor(Number(row.id)), engagement.as_of, reminderSent);
+    if (!admin) delete item.clickup;
+    return item;
+  });
   const emails = presentEmails(database, engagement.id);
-  const admin = actor?.role === "admin";
   const existing = items.filter((item) => item.sourceKind === "existing");
   const requests = items.filter((item) => item.sourceKind === "request");
   const activities = database.prepare(
@@ -1013,6 +1026,7 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
     contactName: engagement.contact_name || "",
     contactEmail: engagement.contact_email || "",
     accountingSystem: engagement.accounting_system || "QuickBooks",
+    ...(admin ? { clickup: clickupClientConfig() } : {}),
     preparer: engagement.preparer || "",
     returns: readJson(engagement.returns_json, []),
     chips: readJson(engagement.chips_json, []),
@@ -1379,6 +1393,121 @@ export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) 
     );
   }
   return result(database, actor, 200, { engagementId: Number(row.id), message: "Review saved." });
+}
+
+function presentClickUp(json) {
+  if (!json) return null;
+  let stored;
+  try {
+    stored = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  if (!stored || !stored.name) return null;
+  const task = {
+    name: stored.name,
+    description: stored.description || "",
+    assignees: Array.isArray(stored.assignees) ? stored.assignees : [],
+    priority: stored.priority || "normal",
+    dueOn: stored.dueOn || "",
+    dueLabel: formatTaxDate(stored.dueOn),
+    listLabel: stored.listLabel || "",
+    createdBy: stored.createdBy || "",
+    createdAt: stored.createdAt || "",
+    status: stored.status || CLICKUP_PENDING,
+    taskId: stored.taskId || "",
+    url: stored.url || "",
+    remoteStatus: stored.remoteStatus || "",
+  };
+  return { ...task, ...chipFor(task) };
+}
+
+function storeClickUp(database, itemId, task) {
+  database.prepare("UPDATE tax_items SET clickup_json = ? WHERE id = ?").run(JSON.stringify(task), itemId);
+}
+
+export async function saveClickUpTask(database, { actor, itemId, body, stamp, env = process.env, fetchImpl }) {
+  const row = engagementForItem(database, itemId);
+  if (!row) return { status: 404, error: "That item is not on this return." };
+  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  const existing = database.prepare("SELECT clickup_json FROM tax_items WHERE id = ?").get(itemId);
+  if (existing?.clickup_json) return { status: 409, error: "This row already has a ClickUp task." };
+  const parsed = normaliseClickUpInput(body);
+  if (parsed.error) return { status: 400, error: parsed.error };
+  const saved = await writeClickUp(database, itemId, parsed.value, {
+    createdBy: actorName(actor),
+    createdAt: stamp,
+    env,
+    fetchImpl,
+  });
+  return result(database, actor, 200, { engagementId: Number(row.id), message: saved.message });
+}
+
+export async function updateClickUpTask(database, { actor, itemId, body, env = process.env, fetchImpl }) {
+  const row = engagementForItem(database, itemId);
+  if (!row) return { status: 404, error: "That item is not on this return." };
+  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  const existing = presentClickUp(database.prepare("SELECT clickup_json FROM tax_items WHERE id = ?").get(itemId)?.clickup_json);
+  if (!existing) return { status: 404, error: "This row has no ClickUp task." };
+  const parsed = normaliseClickUpInput(body);
+  if (parsed.error) return { status: 400, error: parsed.error };
+  const saved = await writeClickUp(database, itemId, parsed.value, {
+    createdBy: existing.createdBy,
+    createdAt: existing.createdAt,
+    taskId: existing.taskId,
+    url: existing.url,
+    remoteStatus: existing.remoteStatus,
+    env,
+    fetchImpl,
+    alreadySent: Boolean(existing.taskId || existing.url),
+  });
+  return result(database, actor, 200, { engagementId: Number(row.id), message: saved.message });
+}
+
+export function removeClickUpTask(database, { actor, itemId }) {
+  const row = engagementForItem(database, itemId);
+  if (!row) return { status: 404, error: "That item is not on this return." };
+  if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
+  database.prepare("UPDATE tax_items SET clickup_json = '' WHERE id = ?").run(itemId);
+  return result(database, actor, 200, { engagementId: Number(row.id), message: "Task removed. Nothing was sent to ClickUp." });
+}
+
+async function writeClickUp(database, itemId, value, options) {
+  const task = {
+    name: value.name,
+    description: value.description,
+    assignees: value.assignees,
+    priority: value.priority,
+    dueOn: value.dueOn,
+    listLabel: value.listLabel,
+    createdBy: options.createdBy,
+    createdAt: options.createdAt,
+    status: CLICKUP_PENDING,
+    taskId: "",
+    url: "",
+    remoteStatus: "",
+  };
+  let message = "Task saved here. Nothing was sent to ClickUp.";
+  if (!options.alreadySent) {
+    const sent = await postClickUpTask(task, options.env, options.fetchImpl);
+    if (sent.connected && !sent.error && sent.id) {
+      task.taskId = sent.id;
+      task.url = sent.url;
+      task.remoteStatus = sent.remoteStatus || "Open";
+      task.status = task.remoteStatus;
+      message = "Task sent to ClickUp.";
+    } else if (sent.connected && sent.error) {
+      message = "ClickUp did not accept the task. It is saved here only.";
+    }
+  } else {
+    task.taskId = options.taskId || "";
+    task.url = options.url || "";
+    task.remoteStatus = options.remoteStatus || "";
+    task.status = task.remoteStatus || CLICKUP_PENDING;
+    message = task.url ? "Task saved here." : message;
+  }
+  storeClickUp(database, itemId, task);
+  return { message };
 }
 
 export function setFilingStatus(database, { actor, filingId, status, reset }) {

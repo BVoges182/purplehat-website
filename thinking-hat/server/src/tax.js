@@ -10,6 +10,8 @@ import {
   rebuildReminder,
   recordTaxEvent,
   saveEmailDraft,
+  removeClickUpTask,
+  saveClickUpTask,
   saveTaxClient,
   seedTaxDemoOn,
   sendEmailDraft,
@@ -21,6 +23,7 @@ import {
   setItemStatus,
   setItemTicked,
   taxDocumentFor,
+  updateClickUpTask,
   uploadRecord,
 } from "./taxDemo.js";
 
@@ -169,6 +172,35 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     const body = { role: actor.role, engagement: loadTaxForActor(db, actor, engagementId), message: "" };
     if (actor.role === "admin") body.firm = loadFirm(db);
     res.json(body);
+  });
+
+  app.post("/api/tax/clickup/tasks", requireAuth, requireAdmin, (req, res) => {
+    saveClickUpTask(db, {
+      actor: actorFrom(req.user, req),
+      itemId: Number(req.body?.itemId),
+      body: req.body,
+      stamp: localStamp(),
+    }).then((outcome) => sendTax(res, { ...outcome, role: "admin" })).catch(() => {
+      res.status(500).json({ error: "Could not save that task." });
+    });
+  });
+
+  app.patch("/api/tax/clickup/tasks/:itemId", requireAuth, requireAdmin, (req, res) => {
+    updateClickUpTask(db, {
+      actor: actorFrom(req.user, req),
+      itemId: Number(req.params.itemId),
+      body: req.body,
+    }).then((outcome) => sendTax(res, { ...outcome, role: "admin" })).catch(() => {
+      res.status(500).json({ error: "Could not save that task." });
+    });
+  });
+
+  app.delete("/api/tax/clickup/tasks/:itemId", requireAuth, requireAdmin, (req, res) => {
+    const outcome = removeClickUpTask(db, {
+      actor: actorFrom(req.user, req),
+      itemId: Number(req.params.itemId),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
   });
 
   app.post("/api/tax/clients", requireAuth, requireAdmin, (req, res) => {

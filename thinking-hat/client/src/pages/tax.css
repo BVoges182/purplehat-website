@@ -618,7 +618,8 @@
   .tax-form-grid,
   .tax-glossary,
   .tax-glossary-tools,
-  .tax-member {
+  .tax-member,
+  .tax-clickup-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -865,7 +866,103 @@
 }
 
 .tax-table-wide {
-  min-width: 1120px;
+  min-width: 760px;
+}
+
+.tax-table-wide th:first-child,
+.tax-table-wide td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: inset -1px 0 0 var(--hairline);
+}
+
+.tax-row-picked td,
+.tax-row-picked td:first-child {
+  background: #F4F7FB;
+}
+
+.tax-clickup-add,
+.tax-clickup-chip {
+  min-height: 44px;
+  max-width: 12.5rem;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: #1F3864;
+  padding: 6px 10px;
+  font: inherit;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.tax-clickup-chip {
+  font-weight: 700;
+}
+
+.tax-clickup-add:disabled,
+.tax-clickup-chip:disabled {
+  cursor: not-allowed;
+}
+
+.tax-clickup-panel {
+  max-width: 640px;
+  margin: 24px auto;
+  background: #fff;
+  border: 1px solid #1F3864;
+  padding: 18px;
+}
+
+.tax-clickup-panel h2 {
+  margin: 0;
+}
+
+.tax-clickup-panel .tax-input,
+.tax-clickup-panel .tax-select,
+.tax-clickup-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tax-clickup-panel .tax-muted {
+  display: block;
+}
+
+.tax-clickup-text {
+  min-height: 160px;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+.tax-clickup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tax-clickup-assign {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.tax-clickup-assign label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 16px;
+  font-weight: 700;
+}
+
+.tax-clickup-note {
+  margin: 12px 0;
+  border: 1px solid #0E7C7B;
+  padding: 10px 12px;
+  color: var(--text);
+  font-weight: 400;
 }
 
 .tax-item-name {

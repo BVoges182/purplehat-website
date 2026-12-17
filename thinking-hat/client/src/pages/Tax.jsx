@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 import { Alert, Button } from "../components/ui";
 import { ComputationView, DocumentModal, EmailsView, FormsView } from "./taxViews";
 import { ClientForm, DashboardView, GlossaryView } from "./taxFirmViews";
+import { ClickUpPanel } from "./taxClickupPanel";
 import "./tax.css";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.txt,.heic";
@@ -44,15 +45,24 @@ export default function Tax() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [doc, setDoc] = useState(null);
+  const [clickupItem, setClickupItem] = useState(null);
+  const [clickupFocus, setClickupFocus] = useState(0);
 
   useEffect(() => {
     let stop = false;
+    const params = new URLSearchParams(window.location.search);
+    const fromLink = Number(params.get("engagement") || 0);
+    const itemId = Number(params.get("item") || 0);
     const stored = Number(sessionStorage.getItem(CLIENT_KEY) || 0);
-    api.tax(admin && stored ? stored : undefined)
+    api.tax(admin && (fromLink || stored) ? (fromLink || stored) : undefined)
       .then((data) => {
         if (stop) return;
         setEngagement(data.engagement || null);
         setFirm(data.firm || null);
+        if (admin && itemId) {
+          setTab("planner");
+          setClickupFocus(itemId);
+        }
       })
       .catch((err) => {
         if (!stop) setError(err.message || "Could not load the tax return.");
@@ -137,6 +147,45 @@ export default function Tax() {
     }
     setError("");
     api.taxDownload(file.id, file.name).catch((err) => setError(err.message || "Could not open that file."));
+  }
+
+  useEffect(() => {
+    if (!clickupFocus || tab !== "planner") return;
+    document.getElementById(`tax-item-${clickupFocus}`)?.scrollIntoView({ block: "center", inline: "nearest" });
+  }, [clickupFocus, tab, engagement]);
+
+  function openClickUp(item) {
+    setClickupItem(item);
+    setClickupFocus(item.id);
+    setTab("planner");
+  }
+
+  function saveClickUp(form) {
+    const body = {
+      name: form.name,
+      description: form.description,
+      assignees: form.assignees,
+      priority: form.priority,
+      dueOn: form.dueOn,
+      link: form.link,
+      engagementId: engagement?.id,
+    };
+    const action = clickupItem?.clickup
+      ? api.taxClickUpUpdate(clickupItem.id, body)
+      : api.taxClickUpCreate({ ...body, itemId: clickupItem.id });
+    return run(async () => {
+      const data = await action;
+      setClickupItem(null);
+      return data;
+    });
+  }
+
+  function removeClickUp() {
+    return run(async () => {
+      const data = await api.taxClickUpRemove(clickupItem.id);
+      setClickupItem(null);
+      return data;
+    });
   }
 
   function openReminder() {
@@ -228,6 +277,8 @@ export default function Tax() {
               onStage={(stage) => run(() => api.taxStage(engagement.id, { stage }))}
               onStageReset={() => run(() => api.taxStage(engagement.id, { reset: true }))}
               onView={viewItem}
+              onClickUp={openClickUp}
+              clickupFocus={clickupItem?.id || clickupFocus}
             />
           ) : null}
           {!loading && engagement && portal ? (
@@ -259,6 +310,16 @@ export default function Tax() {
         </div>
       </div>
       {doc ? <DocumentModal document={doc} onClose={() => setDoc(null)} /> : null}
+      {clickupItem && engagement?.clickup ? (
+        <ClickUpPanel
+          engagement={engagement}
+          item={clickupItem}
+          busy={busy}
+          onClose={() => setClickupItem(null)}
+          onSave={saveClickUp}
+          onRemove={removeClickUp}
+        />
+      ) : null}
     </div>
   );
 }
@@ -305,7 +366,7 @@ function Tile({ label, value, detail, meter }) {
   );
 }
 
-function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onFilingStatus, onFilingReset, onStage, onStageReset, onView }) {
+function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onFilingStatus, onFilingReset, onStage, onStageReset, onView, onClickUp, clickupFocus }) {
   const { tiles, progress } = engagement;
   const reviews = progress?.reviews || { ben: 0, mone: 0, drake: 0 };
   return (
@@ -406,29 +467,36 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
             <span className="tax-tag tax-tag-request">Request = ask the client</span>
           </div>
         </div>
+        {engagement.clickup && !engagement.clickup.connected ? (
+          <p className="tax-notice">ClickUp connection not set up yet - tasks are saved here only.</p>
+        ) : null}
         <ChecklistTable
           title={`Already in our system - ${engagement.existing.ticked} of ${engagement.existing.total} received`}
           items={engagement.existing.items}
           statuses={engagement.itemStatuses}
           busy={busy}
+          activeId={clickupFocus}
           onTick={onTick}
           onStatus={onStatus}
           onResetStatus={onResetStatus}
           onReview={onReview}
           onRemindInclude={onRemindInclude}
           onView={onView}
+          onClickUp={onClickUp}
         />
         <ChecklistTable
           title={`Request from the client - ${engagement.requests.received} of ${engagement.requests.total} received`}
           items={engagement.requests.items}
           statuses={engagement.itemStatuses}
           busy={busy}
+          activeId={clickupFocus}
           onTick={onTick}
           onStatus={onStatus}
           onResetStatus={onResetStatus}
           onReview={onReview}
           onRemindInclude={onRemindInclude}
           onView={onView}
+          onClickUp={onClickUp}
         />
         {engagement.looseUploads.length ? (
           <div>
@@ -443,7 +511,7 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
   );
 }
 
-function ChecklistTable({ title, items, statuses, busy, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onView }) {
+function ChecklistTable({ title, items, statuses, busy, activeId, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onView, onClickUp }) {
   return (
     <div className="tax-scroll">
       <table className="tax-table tax-table-wide">
@@ -456,15 +524,16 @@ function ChecklistTable({ title, items, statuses, busy, onTick, onStatus, onRese
             <th>Status</th>
             <th>Received</th>
             <th>Reviewed by</th>
-            <th />
+            <th>View</th>
+            <th>ClickUp</th>
           </tr>
         </thead>
         <tbody>
           <tr className="tax-group">
-            <td colSpan={8}>{title}</td>
+            <td colSpan={9}>{title}</td>
           </tr>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} id={`tax-item-${item.id}`} className={activeId === item.id ? "tax-row-picked" : undefined}>
               <td>
                 <p className="tax-item-name">{item.name}</p>
                 {!item.ticked && item.sourceKind === "request" ? (
@@ -527,6 +596,13 @@ function ChecklistTable({ title, items, statuses, busy, onTick, onStatus, onRese
                 {item.ticked ? (
                   <Button type="button" variant="quiet" className="!min-h-11 !px-3" disabled={busy} onClick={() => onView(item)}>View</Button>
                 ) : null}
+              </td>
+              <td>
+                {item.clickup ? (
+                  <button type="button" className="tax-clickup-chip" disabled={busy} onClick={() => onClickUp(item)}>{item.clickup.chip}</button>
+                ) : (
+                  <button type="button" className="tax-clickup-add" disabled={busy} aria-label={`Add ClickUp task for ${item.name}`} onClick={() => onClickUp(item)}>+ ClickUp task</button>
+                )}
               </td>
             </tr>
           ))}

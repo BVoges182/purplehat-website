@@ -263,4 +263,7 @@ export const api = {
   taxSignoff: (key, slot, ticked, engagementId) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked, engagementId } }),
   taxStage: (engagementId, body) => request("/api/tax/stage", { method: "PATCH", body: { engagementId, ...body } }),
   taxSaveClient: (body) => request(body.id ? `/api/tax/clients/${body.id}` : "/api/tax/clients", { method: body.id ? "PATCH" : "POST", body }),
+  taxClickUpCreate: (body) => request("/api/tax/clickup/tasks", { method: "POST", body }),
+  taxClickUpUpdate: (itemId, body) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "PATCH", body }),
+  taxClickUpRemove: (itemId) => request(`/api/tax/clickup/tasks/${itemId}`, { method: "DELETE" }),
 };

@@ -18,9 +18,13 @@ import {
   setEngagementStage,
   setFormSignoff,
   setItemReview,
+  removeClickUpTask,
+  saveClickUpTask,
   setItemStatus,
   setItemTicked,
+  updateClickUpTask,
 } from "./taxDemo.js";
+import { buildClickUpPayload, postClickUpTask } from "./taxClickup.js";
 
 function openTemp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-"));
@@ -285,6 +289,8 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     const clientText = collectStrings(client).join("\n");
     assert.equal(clientText.includes("Seabreeze"), false);
     assert.equal(clientText.includes("Lena Hart"), false);
+    assert.equal(clientText.includes("ClickUp"), false);
+    assert.equal(Object.hasOwn(client, "clickup"), false);
     assert.equal(client.computation, null);
 
     const admin = { id: 2, role: "admin", name: "Purple Hat" };
@@ -342,6 +348,108 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(dropped.firm.clients.some((row) => row.name === "Harbour Test LLC"), true);
     assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
     assert.equal(database.prepare("SELECT COUNT(*) AS n FROM users").get().n, 3);
+  } finally {
+    database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a ClickUp task is stored on the checklist row and is not sent", async () => {
+  const { database, dir } = openTemp();
+  try {
+    seedDemo(database);
+    const admin = { id: 2, role: "admin", name: "Purple Hat" };
+    const pack = loadTaxForActor(database, admin);
+    const item = [...pack.existing.items, ...pack.requests.items].find((row) => row.name.startsWith("W-9s"));
+    assert.equal(item.clickup, null);
+    assert.equal(JSON.stringify(pack.clickup).includes("90000"), false);
+    let calls = 0;
+    const created = await saveClickUpTask(database, {
+      actor: admin,
+      itemId: item.id,
+      stamp: "2027-01-18T09:00",
+      env: {},
+      fetchImpl: () => { calls += 1; throw new Error("ClickUp was called"); },
+      body: {
+        name: "Purple Hat Demo LLC - W-9s - 1099-NEC, 1099-MISC",
+        description: "Checklist item: W-9s for contractor and landlord",
+        assignees: ["drake"],
+        priority: "normal",
+        dueOn: "2027-01-08",
+        link: "http://localhost:5173/tax?engagement=1&item=17",
+      },
+    });
+    assert.equal(calls, 0);
+    assert.equal(created.status, 200);
+    assert.match(created.message, /Nothing was sent to ClickUp/);
+    const saved = loadTaxForActor(database, admin).requests.items.find((row) => row.id === item.id).clickup;
+    assert.equal(saved.chip, "ClickUp · Assigned Drake · Pending");
+    assert.equal(saved.status, "Pending - not sent to ClickUp");
+    assert.equal(saved.createdBy, "Purple Hat");
+    assert.equal(saved.description.includes("http://localhost:5173/tax?engagement=1&item=17"), true);
+    const again = await saveClickUpTask(database, {
+      actor: admin,
+      itemId: item.id,
+      stamp: "2027-01-18T09:10",
+      env: {},
+      body: { name: "Second", assignees: ["ben"], priority: "low", dueOn: "" },
+    });
+    assert.equal(again.status, 409);
+    const edited = await updateClickUpTask(database, {
+      actor: admin,
+      itemId: item.id,
+      env: {},
+      fetchImpl: () => { calls += 1; throw new Error("ClickUp was called"); },
+      body: {
+        name: saved.name,
+        description: saved.description,
+        assignees: ["mone", "ben"],
+        priority: "high",
+        dueOn: "2027-01-08",
+      },
+    });
+    assert.equal(calls, 0);
+    assert.equal(edited.status, 200);
+    const chip = loadTaxForActor(database, admin).requests.items.find((row) => row.id === item.id).clickup.chip;
+    assert.equal(chip, "ClickUp · Assigned Ben, Moné · Pending");
+    const client = loadTaxForActor(database, { id: 6, role: "client" });
+    assert.equal(collectStrings(client).join("\n").includes("ClickUp"), false);
+    assert.equal(client.requests.items.some((row) => Object.hasOwn(row, "clickup")), false);
+    const blocked = await saveClickUpTask(database, {
+      actor: { id: 6, role: "client", name: "John Doe" },
+      itemId: item.id,
+      stamp: "2027-01-18T09:20",
+      env: {},
+      body: { name: "Nope", assignees: ["ben"], priority: "normal", dueOn: "" },
+    });
+    assert.equal(blocked.status, 403);
+    const removed = removeClickUpTask(database, { actor: admin, itemId: item.id });
+    assert.equal(removed.status, 200);
+    assert.equal(loadTaxForActor(database, admin).requests.items.find((row) => row.id === item.id).clickup, null);
+    const task = {
+      name: "Task",
+      description: "Open in FinTeam Tax: http://localhost:5173/tax?item=1",
+      assignees: ["drake"],
+      priority: "normal",
+      dueOn: "2027-02-01",
+    };
+    const payload = buildClickUpPayload(task);
+    assert.deepEqual(payload.assignees, [900003]);
+    assert.equal(payload.priority, 3);
+    assert.equal(payload.due_date, Date.parse("2027-02-01T00:00:00Z"));
+    const sent = await postClickUpTask(task, { CLICKUP_API_TOKEN: "local-test-token", CLICKUP_LIST_ID: "list-1" }, async (url, options) => {
+      calls += 1;
+      assert.equal(url, "https://api.clickup.com/api/v2/list/list-1/task");
+      assert.equal(options.headers.Authorization, "local-test-token");
+      const body = JSON.parse(options.body);
+      assert.deepEqual(body.assignees, [900003]);
+      assert.equal(body.priority, 3);
+      return { ok: true, json: async () => ({ id: "cu-1", url: "https://app.clickup.com/t/cu-1", status: { status: "Open" } }) };
+    });
+    assert.equal(calls, 1);
+    assert.equal(sent.id, "cu-1");
+    assert.equal(sent.remoteStatus, "Open");
+    assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
   } finally {
     database.close();
     fs.rmSync(dir, { recursive: true, force: true });
