@@ -260,6 +260,8 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(purple.reviews.drake, 3);
     assert.equal(purple.overdue, 2);
     assert.equal(purple.stage, 3);
+    assert.equal(purple.nextDue.date, "1 FEB 2027");
+    assert.equal(purple.nextDue.detail, "Payroll filings, 941 Q4 / 940 / W-2");
     assert.equal(sea.progress.received, 15);
     assert.equal(sea.progress.total, 25);
     assert.equal(sea.stage, 4);

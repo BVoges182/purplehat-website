@@ -9,20 +9,17 @@ import "./tax.css";
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.txt,.heic";
 const CLIENT_KEY = "finteamTaxClient";
 
-const FIRM_TABS = [
+const ADMIN_TABS = [
   ["dashboard", "Dashboard"],
   ["clients", "Clients"],
-  ["glossary", "Glossary"],
-];
-
-const WORK_TABS = [
   ["planner", "Planner and checklist"],
   ["client", "Client view"],
   ["computation", "Tax computation"],
-  ["forms", "Forms"],
-  ["emails", "Emails"],
-  ["review", "Review"],
   ["dates", "Due dates"],
+  ["emails", "Emails"],
+  ["forms", "Forms"],
+  ["glossary", "Glossary"],
+  ["review", "Review"],
 ];
 
 const CLIENT_TABS = [
@@ -180,17 +177,9 @@ export default function Tax() {
       <div className="tax-layout">
         <nav className="tax-tabs" aria-label="Tax">
           {admin ? (
-            <>
-              <p className="tax-tabs-label">Firm</p>
-              {FIRM_TABS.map(([id, label]) => (
-                <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); if (id !== "clients") setAdding(false); }}>{label}</button>
-              ))}
-              <p className="tax-tabs-label">Selected client</p>
-              <p className="tax-selected">{engagement?.entityName || "None"}</p>
-              {WORK_TABS.map(([id, label]) => (
-                <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); }}>{label}</button>
-              ))}
-            </>
+            ADMIN_TABS.map(([id, label]) => (
+              <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); setAdding(false); }}>{label}</button>
+            ))
           ) : CLIENT_TABS.map(([id, label]) => (
             <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); }}>{label}</button>
           ))}
@@ -266,7 +255,7 @@ export default function Tax() {
               onSend={(key, body) => run(() => api.taxSendEmail(key, body, engagement.id))}
             />
           ) : null}
-          {!loading && placeholder ? <Coming title={[...FIRM_TABS, ...WORK_TABS, ...CLIENT_TABS].find(([id]) => id === tab)?.[1] || "Tax"} /> : null}
+          {!loading && placeholder ? <Coming title={[...ADMIN_TABS, ...CLIENT_TABS].find(([id]) => id === tab)?.[1] || "Tax"} /> : null}
         </div>
       </div>
       {doc ? <DocumentModal document={doc} onClose={() => setDoc(null)} /> : null}

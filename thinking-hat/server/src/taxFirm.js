@@ -88,6 +88,7 @@ export const CHECKLIST_CATALOG = [
   {
     key: "state",
     label: "State returns",
+    tickLabel: "State returns (FL F-1065 where relevant)",
     dueOn: "2027-02-01",
     items: [
       { name: "Florida sales tax returns - Dummy", dueOn: "2027-02-01" },

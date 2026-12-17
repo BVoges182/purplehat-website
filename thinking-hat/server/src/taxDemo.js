@@ -1534,9 +1534,15 @@ export function loadFirm(database) {
       },
     },
     clients,
-    checklistCatalog: CHECKLIST_CATALOG.map((group) => ({ key: group.key, label: group.label, count: group.items.length })),
+    checklistCatalog: CHECKLIST_CATALOG.map((group) => ({ key: group.key, label: group.tickLabel || group.label, count: group.items.length })),
     entityTypes: ENTITY_TYPES,
   };
+}
+
+function dashboardDueDetail(filing) {
+  const detail = filing.deadline_detail || filing.filing;
+  if (detail === "941 Q4, 940, W-2, 1099-NEC, RT-6") return "Payroll filings, 941 Q4 / 940 / W-2";
+  return detail;
 }
 
 function summarizeClient(database, engagement) {
@@ -1566,7 +1572,7 @@ function summarizeClient(database, engagement) {
       total,
       percent: total ? Math.round((got.length / total) * 100) : 0,
     },
-    nextDue: next ? { date: formatTaxDate(next.due_date), detail: next.deadline_detail || next.filing } : null,
+    nextDue: next ? { date: formatTaxDate(next.due_date), detail: dashboardDueDetail(next) } : null,
     outstanding: open.length,
     overdue: open.filter((row) => row.due_on && row.due_on < engagement.as_of).length,
     reviews: {
