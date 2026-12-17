@@ -14,7 +14,6 @@ const TONES = {
   "Filled - draft": "collect",
   "Not generated": "wait",
   "On hold - FL DOR site down": "idle",
-  "Waiting on client": "wait",
   "Not needed": "na",
   "Needs signature": "review",
   Filed: "received",
