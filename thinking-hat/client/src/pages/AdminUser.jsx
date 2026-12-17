@@ -52,6 +52,7 @@ export default function AdminUser() {
   const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState(false);
   const [drakeOn, setDrakeOn] = useState(false);
+  const [taxOn, setTaxOn] = useState(false);
 
   useEffect(() => {
     let stop = false;
@@ -67,6 +68,7 @@ export default function AdminUser() {
         });
         setAccess({ role: data.user.role, status: data.user.status });
         setDrakeOn(Boolean(data.user.drakeCheckEnabled));
+        setTaxOn(Boolean(data.user.taxAccess));
         setFigures(figuresFrom(data.finances));
       })
       .catch((err) => { if (!stop) setError(err.message); });
@@ -132,6 +134,26 @@ export default function AdminUser() {
       setRecord((current) => ({ ...current, user: data.user }));
       setPassword("");
       note("Details saved.");
+    } catch (err) {
+      setError(err.message);
+      setMessage("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveTaxAccess(next) {
+    const email = record?.user?.email || "this user";
+    const question = next
+      ? `Give ${email} access to FinTeam Tax?`
+      : `Remove FinTeam Tax access for ${email}?`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    try {
+      const data = await api.setTaxAccess(id, next);
+      setTaxOn(Boolean(data.user.taxAccess));
+      setRecord((current) => ({ ...current, user: { ...current.user, ...data.user } }));
+      note(data.user.taxAccess ? "FinTeam Tax access on." : "FinTeam Tax access off.");
     } catch (err) {
       setError(err.message);
       setMessage("");
@@ -404,6 +426,23 @@ export default function AdminUser() {
                   <option value="suspended">Suspended</option>
                 </select>
               </Field>
+            </div>
+            <div className="mt-5 border-t border-hairline pt-4">
+              <label className="flex items-start gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label="Tax access"
+                  className="mt-1 h-4 w-4"
+                  checked={taxOn}
+                  disabled={busy}
+                  onChange={(event) => saveTaxAccess(event.target.checked)}
+                />
+                <span>
+                  <span className="font-semibold">Tax access</span>
+                  <span className="mt-1 block text-mute">FinTeam Tax shows in that user's menu after they sign out and sign in again.</span>
+                </span>
+              </label>
             </div>
             {record.user.role === "client" ? (
               <div className="mt-5 border-t border-hairline pt-4">
