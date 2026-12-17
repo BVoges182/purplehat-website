@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:00:09.579Z",
+  "generatedAt": "2026-12-17T11:58:56.236Z",
   "source": "Per Grok",
   "ordinaryIncome": 14791,
   "forms": {
@@ -132,6 +132,18 @@
           "value": "Yes"
         },
         {
+          "line": "Schedule B 7 Reportable transaction, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 14 Foreign partners, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 24 Tax shelter or business interest limit, No",
+          "value": "Yes"
+        },
+        {
           "line": "Schedule K line 1 Ordinary business income",
           "value": "14791"
         },
@@ -168,12 +180,28 @@
           "value": "54000"
         },
         {
+          "line": "Schedule L line 14 Total assets, beginning column (b)",
+          "value": "220586"
+        },
+        {
+          "line": "Schedule L line 14 Total assets, end column (d)",
+          "value": "204507"
+        },
+        {
           "line": "Schedule L line 21 Partners' capital, beginning column (b)",
           "value": "156735"
         },
         {
           "line": "Schedule L line 21 Partners' capital, end column (d)",
           "value": "149526"
+        },
+        {
+          "line": "Schedule L line 22 Total liabilities and capital, beginning column (b)",
+          "value": "220586"
+        },
+        {
+          "line": "Schedule L line 22 Total liabilities and capital, end column (d)",
+          "value": "204507"
         },
         {
           "line": "Schedule M-1 line 1 Net income per books",
@@ -330,6 +358,10 @@
           "reason": "Signature blocks stay blank. Nothing is filed from this screen."
         },
         {
+          "line": "Partnership representative",
+          "reason": "No partnership representative is named in the profile, so the designation stays blank."
+        },
+        {
           "line": "Analysis line 2 partner type",
           "reason": "Partner active or passive classification is not in the profile."
         },
@@ -338,12 +370,8 @@
           "reason": "Book amounts are in columns (b) and (d). There is no gross-and-allowance split."
         },
         {
-          "line": "Schedule L line 14 Total assets",
-          "reason": "Cash, receivables, and inventory do not add to total assets. The 36,000 gap is not a named account, so the total lines stay blank. Item F still shows 204,507."
-        },
-        {
           "line": "Schedule L liability lines",
-          "reason": "Total liabilities are on the sheet, but the liability accounts are not itemized, so no liability line is filled."
+          "reason": "Total liabilities are 63,851 at the beginning and 54,981 at the end. The accounts are not itemized, so no liability line is filled."
         }
       ],
       "notes": [
@@ -368,21 +396,46 @@
           "reason": "Gross receipts are 720,000, so the under-$250,000 condition is not met. Schedules L, M-1, and M-2 are required."
         },
         {
-          "line": "Schedule B questions 6 through 24",
-          "reason": "Left blank. The dummy profile does not answer them, so they are not marked No."
+          "line": "Schedule B 7",
+          "reason": "The profile is not a tax shelter and has no reportable transaction, so Form 8918 is No."
+        },
+        {
+          "line": "Schedule B 14",
+          "reason": "Both partners are the two individual members. There is no foreign partner."
+        },
+        {
+          "line": "Schedule B 24",
+          "reason": "Gross receipts are 720,000, under $32 million, and there is no business interest expense. The profile is not a tax shelter."
+        },
+        {
+          "line": "Schedule B questions left open",
+          "reason": "Questions 6, 8 through 13, 15 through 23, and 25 through 33 stay blank. The profile does not answer them, so they are not marked No."
         },
         {
           "line": "Schedule K other lines",
           "reason": "Left blank. The Per Grok column has no other partnership items."
         },
         {
+          "line": "Schedule L cross-check",
+          "reason": "Line 14 equals line 22. Line 21 ending capital equals Schedule M-2 and the two K-1 endings. Line 23 equals Schedule K line 1 and the K-1 box 1 total."
+        },
+        {
           "line": "Capital dollar",
           "reason": "Each partner's stored ending capital is $1 away from beginning plus income minus distributions. The partnership totals tie, so the stored sheet endings are used."
         }
       ],
-      "problems": [],
-      "filledCount": 56,
-      "totalCount": 84
+      "problems": [
+        {
+          "line": "Schedule L asset detail",
+          "detail": "Cash, receivables, and inventory are 36,000 below total assets in both years. Line 14 uses the balance-sheet total. No plug account was added."
+        },
+        {
+          "line": "Schedule L liabilities",
+          "detail": "Line 22 equals total assets because liabilities plus capital equal assets on the sheet. The liability lines themselves stay blank."
+        }
+      ],
+      "filledCount": 63,
+      "totalCount": 91
     },
     "k1-john": {
       "file": "f1065sk1_john_doe.pdf",

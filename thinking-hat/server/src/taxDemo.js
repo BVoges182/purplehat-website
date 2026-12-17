@@ -16,7 +16,7 @@ import {
   reminderGroupForSheet,
   seedEmails,
   taxComputation,
-  taxForms,
+  taxFormsFor,
 } from "./taxContent.js";
 import { buildComparison, seedComparisons } from "./taxCompare.js";
 import { pdfViewFor, readFormReports } from "./taxFormFill.js";
@@ -1103,7 +1103,7 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
     emails: admin ? emails : emails.filter((message) => message.statusKey === "sent"),
     computation: admin && purple ? taxComputation() : null,
     comparison: admin ? buildComparison(database, engagement) : null,
-    forms: admin && purple ? presentForms(database, engagement.id) : [],
+    forms: admin ? presentForms(database, engagement.id, engagement.client_key) : [],
   };
 }
 
@@ -1179,12 +1179,18 @@ function presentEmail(row) {
   };
 }
 
-function presentForms(database, engagementId) {
+const PERSONAL_WAITING = new Set([
+  "1040-john", "1040-betty", "sch-1", "sch-2", "sch-e", "sch-se", "8995", "1040es-q4", "1040es-2027",
+]);
+
+function presentForms(database, engagementId, clientKey) {
+  const catalog = taxFormsFor(clientKey);
+  if (!catalog.length) return [];
   const signoffs = database.prepare(
     "SELECT * FROM tax_form_signoffs WHERE engagement_id = ?",
   ).all(engagementId);
-  const reports = readFormReports();
-  return taxForms().map((form) => {
+  const reports = readFormReports(clientKey);
+  return catalog.map((form) => {
     const slots = REVIEWERS.map((reviewer, index) => {
       const saved = signoffs.find((item) => item.form_key === form.key && item.slot === reviewer.key && item.ticked_at);
       const previous = index === 0 || Boolean(signoffs.find((item) => item.form_key === form.key && item.slot === REVIEWERS[index - 1].key && item.ticked_at));
@@ -1198,10 +1204,15 @@ function presentForms(database, engagementId) {
         enabled: previous,
       };
     });
-    const pdf = pdfViewFor(form.key, reports);
+    const pdf = pdfViewFor(form.key, reports, clientKey);
+    const waitingClient = !pdf && PERSONAL_WAITING.has(form.key);
     return {
       ...form,
       ...(pdf || {}),
+      ...(waitingClient ? {
+        status: "Waiting on client",
+        waiting: form.waiting || form.note || "This return is waiting on client documents.",
+      } : {}),
       dueLabel: formatTaxDate(form.dueOn),
       review: { done: slots.filter((slot) => slot.ticked).length, total: slots.length, slots },
     };
@@ -1611,7 +1622,7 @@ export function sendEmailDraft(database, { actor, emailKey, body, today }) {
 export function setFormSignoff(database, { actor, formKey, slot, ticked, stamp }) {
   const gate = requireAdminEngagement(database, actor);
   if (gate.error) return gate.error;
-  if (!taxForms().some((form) => form.key === formKey)) return { status: 404, error: "That form is not on this return." };
+  if (!taxFormsFor(gate.engagement.client_key).some((form) => form.key === formKey)) return { status: 404, error: "That form is not on this return." };
   const index = REVIEWERS.findIndex((reviewer) => reviewer.key === slot);
   if (index < 0) return { status: 400, error: "Choose Ben, Moné, or Drake." };
   const existing = signoffMap(database, gate.engagement.id, formKey);

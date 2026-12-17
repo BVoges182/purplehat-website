@@ -323,6 +323,7 @@ export default function Tax() {
               onOpenPdf={(key) => api.taxFormPdf(key, engagement.id)}
               onDownload={(key, filename) => api.taxFormDownload(key, engagement.id, filename).catch((err) => setError(err.message || "Could not download that PDF."))}
               onRegenerate={(key) => run(() => api.taxFormRegenerate(key, engagement.id))}
+              onFlorida={(key) => run(() => api.taxFloridaRetry(key, engagement.id))}
             />
           ) : null}
           {!loading && engagement && forms && !engagement.forms.length ? <Plain title="Forms" text="No forms are stored for this client yet." /> : null}

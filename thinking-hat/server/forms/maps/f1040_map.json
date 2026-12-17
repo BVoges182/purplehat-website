@@ -1,0 +1,143 @@
+{
+  "form": "f1040_map.json",
+  "lines": [
+    {
+      "line": "First name",
+      "field": "topmostSubform[0].Page1[0].f1_11[0]",
+      "key": "First name",
+      "kind": "text"
+    },
+    {
+      "line": "Last name",
+      "field": "topmostSubform[0].Page1[0].f1_12[0]",
+      "key": "Last name",
+      "kind": "text"
+    },
+    {
+      "line": "SSN",
+      "field": "topmostSubform[0].Page1[0].f1_13[0]",
+      "key": "SSN",
+      "kind": "text"
+    },
+    {
+      "line": "City",
+      "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_22[0]",
+      "key": "City",
+      "kind": "text"
+    },
+    {
+      "line": "State",
+      "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_23[0]",
+      "key": "State",
+      "kind": "text"
+    },
+    {
+      "line": "ZIP",
+      "field": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_24[0]",
+      "key": "ZIP",
+      "kind": "text"
+    },
+    {
+      "line": "8 Additional income from Schedule 1",
+      "field": "topmostSubform[0].Page1[0].f1_72[0]",
+      "key": "8 Additional income from Schedule 1",
+      "kind": "amount"
+    },
+    {
+      "line": "9 Total income",
+      "field": "topmostSubform[0].Page1[0].f1_73[0]",
+      "key": "9 Total income",
+      "kind": "amount"
+    },
+    {
+      "line": "10 Adjustments from Schedule 1",
+      "field": "topmostSubform[0].Page1[0].f1_74[0]",
+      "key": "10 Adjustments from Schedule 1",
+      "kind": "amount"
+    },
+    {
+      "line": "11a Adjusted gross income",
+      "field": "topmostSubform[0].Page1[0].f1_75[0]",
+      "key": "11a Adjusted gross income",
+      "kind": "amount"
+    },
+    {
+      "line": "11b Adjusted gross income",
+      "field": "topmostSubform[0].Page2[0].f2_01[0]",
+      "key": "11b Adjusted gross income",
+      "kind": "amount"
+    },
+    {
+      "line": "13b Qualified business income deduction",
+      "field": "topmostSubform[0].Page2[0].f2_05[0]",
+      "key": "13b Qualified business income deduction",
+      "kind": "amount"
+    },
+    {
+      "line": "14 Add lines 12e through 13b",
+      "field": "topmostSubform[0].Page2[0].f2_06[0]",
+      "key": "14 Add lines 12e through 13b",
+      "kind": "amount"
+    },
+    {
+      "line": "15 Taxable income",
+      "field": "topmostSubform[0].Page2[0].f2_07[0]",
+      "key": "15 Taxable income",
+      "kind": "amount"
+    },
+    {
+      "line": "16 Income tax",
+      "field": "topmostSubform[0].Page2[0].f2_09[0]",
+      "key": "16 Income tax",
+      "kind": "amount"
+    },
+    {
+      "line": "18 Tax after Schedule 2, Part I",
+      "field": "topmostSubform[0].Page2[0].f2_11[0]",
+      "key": "18 Tax after Schedule 2, Part I",
+      "kind": "amount"
+    },
+    {
+      "line": "22 Tax after credits",
+      "field": "topmostSubform[0].Page2[0].f2_15[0]",
+      "key": "22 Tax after credits",
+      "kind": "amount"
+    },
+    {
+      "line": "23 Self-employment tax from Schedule 2",
+      "field": "topmostSubform[0].Page2[0].f2_16[0]",
+      "key": "23 Self-employment tax from Schedule 2",
+      "kind": "amount"
+    },
+    {
+      "line": "24a Total tax",
+      "field": "topmostSubform[0].Page2[0].f2_17[0]",
+      "key": "24a Total tax",
+      "kind": "amount"
+    },
+    {
+      "line": "24c Total tax",
+      "field": "topmostSubform[0].Page2[0].f2_19[0]",
+      "key": "24c Total tax",
+      "kind": "amount"
+    },
+    {
+      "line": "26 Payments",
+      "field": "topmostSubform[0].Page2[0].f2_24[0]",
+      "key": "26 Payments",
+      "kind": "amount"
+    },
+    {
+      "line": "33 Total payments",
+      "field": "topmostSubform[0].Page2[0].f2_34[0]",
+      "key": "33 Total payments",
+      "kind": "amount"
+    },
+    {
+      "line": "37 Amount you owe",
+      "field": "topmostSubform[0].Page2[0].f2_40[0]",
+      "key": "37 Amount you owe",
+      "kind": "amount"
+    }
+  ]
+}

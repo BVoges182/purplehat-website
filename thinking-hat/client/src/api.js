@@ -285,6 +285,7 @@ export const api = {
     filename,
   ),
   taxFormRegenerate: (key, engagementId) => request(`/api/tax/forms/${encodeURIComponent(key)}/regenerate`, { method: "POST", body: { engagementId } }),
+  taxFloridaRetry: (key, engagementId) => request(`/api/tax/forms/${encodeURIComponent(key)}/florida`, { method: "POST", body: { engagementId } }),
   taxStage: (engagementId, body) => request("/api/tax/stage", { method: "PATCH", body: { engagementId, ...body } }),
   taxSaveClient: (body) => request(body.id ? `/api/tax/clients/${body.id}` : "/api/tax/clients", { method: body.id ? "PATCH" : "POST", body }),
   taxClickUpCreate: (body) => request("/api/tax/clickup/tasks", { method: "POST", body }),

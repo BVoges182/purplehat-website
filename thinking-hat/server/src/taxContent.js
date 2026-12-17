@@ -381,6 +381,43 @@ function form(key, name, who, dueOn, state, lines, extra = {}) {
   };
 }
 
+export function taxFormsFor(clientKey) {
+  if (clientKey === "seabreeze") return seaForms();
+  if (clientKey === "lena-hart") return lenaForms();
+  if (clientKey === "purple-hat") return taxForms();
+  return [];
+}
+
+function seaForms() {
+  const who = "Seabreeze Marine Services Inc.";
+  const due = "2027-03-15";
+  const shared = { note: "Filled from the Per Grok column. Schedules B, K, L, M-1, and M-2 are pages of Form 1120-S." };
+  return [
+    form("1120s", "Form 1120-S", who, due, "draft", [], shared),
+    form("k1-carlos", "Schedule K-1 - Carlos Reyes", "Carlos Reyes", due, "draft", []),
+    form("sch-b", "Schedule B", who, due, "draft", []),
+    form("sch-k", "Schedule K", who, due, "draft", []),
+    form("sch-l", "Schedule L", who, due, "draft", []),
+    form("m1", "Schedule M-1", who, due, "draft", []),
+    form("m2", "Schedule M-2", who, due, "draft", []),
+    form("fl-f1120", "Florida F-1120", who, "2027-05-01", "draft", [], {
+      note: "The official Florida blank could not be downloaded, so this form is not generated.",
+    }),
+  ];
+}
+
+function lenaForms() {
+  const who = "Lena Hart";
+  const due = "2027-04-15";
+  return [
+    form("1040", "Form 1040", who, due, "draft", []),
+    form("sch-c", "Schedule C", "Lena Hart Consulting", due, "draft", []),
+    form("sch-se", "Schedule SE", who, due, "draft", []),
+    form("sch-1", "Schedule 1", who, due, "draft", []),
+    form("sch-2", "Schedule 2", who, due, "draft", []),
+  ];
+}
+
 export function taxDocuments() {
   return {
     pnl: doc("pnl", "Profit and loss FY2026", [

@@ -27,7 +27,7 @@ import {
   updateClickUpTask,
   uploadRecord,
 } from "./taxDemo.js";
-import { ensureFormPdfs, formPdfPath } from "./taxFormFill.js";
+import { ensureFormPdfs, formPdfPath, tryFloridaDownload } from "./taxFormFill.js";
 import {
   commitCompareImport,
   comparisonCsv,
@@ -449,11 +449,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
   app.get("/api/tax/forms/:key/pdf", requireAuth, requireAdmin, (req, res) => {
     const actor = actorFrom(req.user, req);
     const engagement = loadTaxForActor(db, actor, Number(req.query.engagement) || null);
-    if (!engagement || engagement.clientKey !== "purple-hat") {
-      res.status(404).json({ error: "No filled PDF is stored for this return." });
-      return;
-    }
-    const file = formPdfPath(req.params.key);
+    const file = engagement ? formPdfPath(req.params.key, engagement.clientKey) : "";
     if (!file) {
       res.status(404).json({ error: "That form has not been generated." });
       return;
@@ -468,15 +464,34 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     const actor = actorFrom(req.user, req);
     const engagementId = Number(req.body?.engagementId) || actor.engagementId;
     const engagement = loadTaxForActor(db, actor, engagementId);
-    const rebuildable = new Set(["1065", "k1-john", "k1-betty", "b1", "fl-f1065"]);
-    if (!engagement || engagement.clientKey !== "purple-hat" || !rebuildable.has(req.params.key)) {
+    if (!engagement || !formPdfPath(req.params.key, engagement.clientKey)) {
       res.status(404).json({ error: "No filled PDF is stored for this return." });
       return;
     }
-    ensureFormPdfs({ force: true }).then(() => {
+    ensureFormPdfs({ force: true, clientKey: engagement.clientKey }).then(() => {
       sendTax(res, { status: 200, role: actor.role, engagement: loadTaxForActor(db, actor, engagement.id), message: "Draft PDFs rebuilt from the latest figures. Nothing has been filed." });
     }).catch(() => {
       res.status(500).json({ error: "Could not rebuild the draft PDF." });
+    });
+  });
+
+  app.post("/api/tax/forms/:key/florida", requireAuth, requireAdmin, (req, res) => {
+    const actor = actorFrom(req.user, req);
+    const engagementId = Number(req.body?.engagementId) || actor.engagementId;
+    const engagement = loadTaxForActor(db, actor, engagementId);
+    if (!engagement || (req.params.key !== "fl-f1065" && req.params.key !== "fl-f1120")) {
+      res.status(404).json({ error: "That Florida form is not on this return." });
+      return;
+    }
+    tryFloridaDownload(req.params.key).then((result) => {
+      sendTax(res, {
+        status: 200,
+        role: actor.role,
+        engagement: loadTaxForActor(db, actor, engagement.id),
+        message: result.reason,
+      });
+    }).catch(() => {
+      res.status(500).json({ error: "The Florida download did not finish." });
     });
   });
 

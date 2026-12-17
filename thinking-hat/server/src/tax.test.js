@@ -32,7 +32,7 @@ import {
   saveCompareAmounts,
 } from "./taxCompare.js";
 import { PDFDocument } from "pdf-lib";
-import { fillPurpleReturn, pdfViewFor } from "./taxFormFill.js";
+import { fillLenaReturn, fillPurpleReturn, fillSeabreezeReturn, pdfViewFor } from "./taxFormFill.js";
 
 function openTemp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-"));
@@ -331,7 +331,9 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     const opened = loadTaxForActor(database, admin, sea.id);
     assert.equal(opened.entityName, "Seabreeze Marine Services Inc.");
     assert.equal(opened.computation, null);
-    assert.equal(opened.forms.length, 0);
+    assert.equal(opened.forms.length, 8);
+    assert.equal(opened.forms.some((form) => form.key === "1120s"), true);
+    assert.equal(opened.forms.some((form) => form.key === "fl-f1120" && form.status === "On hold - FL DOR site down"), true);
     const afterOpen = loadFirm(database);
     assert.equal(afterOpen.tiles.returns.count, 6);
     assert.equal(afterOpen.tiles.returns.detail, "1 x 1065, 1 x 1120-S, 4 x 1040");
@@ -658,9 +660,38 @@ test("filled Form 1065 and K-1s keep the Per Grok income", async () => {
     assert.equal(raw.includes(Buffer.from("/XFA")), false);
     assert.equal(pdfViewFor("1099nec", report.forms), null);
     const waiting = pdfViewFor("fl-f1065", report.forms);
-    assert.equal(waiting.status, "Not generated");
+    assert.equal(waiting.status, "On hold - FL DOR site down");
     assert.match(waiting.pdf.blank[0].reason, /floridarevenue/);
     assert.equal(report.forms["1065"].filledCount > 0, true);
+    const seaDir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-1120s-"));
+    const lenaDir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-1040-"));
+    try {
+      const sea = await fillSeabreezeReturn(seaDir);
+      const lena = await fillLenaReturn(lenaDir);
+      const readAt = async (folder, name, field) => {
+        const pdf = await PDFDocument.load(fs.readFileSync(path.join(folder, name)), { ignoreEncryption: true });
+        return pdf.getForm().getTextField(field).getText();
+      };
+      assert.equal(sea.ordinaryIncome, 117900);
+      assert.equal(await readAt(seaDir, "f1120s_filled.pdf", "topmostSubform[0].Page1[0].f1_40[0]"), "117900");
+      assert.equal(await readAt(seaDir, "f1120ssk_carlos_reyes.pdf", "topmostSubform[0].Page1[0].RightCol[0].Lines1-12[0].f1_21[0]"), "117900");
+      assert.equal(lena.ordinaryIncome, 3097);
+      const readLena = async (name, field) => {
+        const pdf = await PDFDocument.load(fs.readFileSync(path.join(lenaDir, name)), { ignoreEncryption: true });
+        return pdf.getForm().getTextField(field).getText();
+      };
+      assert.equal(await readLena("f1040_lena_hart.pdf", "topmostSubform[0].Page2[0].f2_07[0]"), "62601");
+      assert.equal(await readLena("f1040_lena_hart.pdf", "topmostSubform[0].Page2[0].f2_40[0]"), "3097");
+      assert.equal(await readLena("f1040sc_lena_hart.pdf", "topmostSubform[0].Page1[0].f1_51[0]"), "84200");
+      assert.equal(await readLena("f1040s1_lena_hart.pdf", "topmostSubform[0].Page1[0].f1_07[0]"), "84200");
+      assert.equal(await readLena("f1040s1_lena_hart.pdf", "topmostSubform[0].Page2[0].f2_30[0]"), "5949");
+      assert.equal(await readLena("f1040sse_lena_hart.pdf", "topmostSubform[0].Page1[0].f1_21[0]"), "11897");
+      assert.equal(await readLena("f1040s2_lena_hart.pdf", "form1[0].Page1[0].f1_15[0]"), "11897");
+      assert.equal(await readLena("f1040s2_lena_hart.pdf", "form1[0].Page2[0].f2_20[0]"), "11897");
+    } finally {
+      fs.rmSync(seaDir, { recursive: true, force: true });
+      fs.rmSync(lenaDir, { recursive: true, force: true });
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

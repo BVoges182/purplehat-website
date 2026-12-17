@@ -1,0 +1,203 @@
+{
+  "form": "f1120s_map.json",
+  "lines": [
+    {
+      "line": "Name",
+      "field": "topmostSubform[0].Page1[0].Name_ReadOrder[0].f1_04[0]",
+      "key": "Name",
+      "kind": "text"
+    },
+    {
+      "line": "City",
+      "field": "topmostSubform[0].Page1[0].Name_ReadOrder[0].f1_07[0]",
+      "key": "City",
+      "kind": "text"
+    },
+    {
+      "line": "State",
+      "field": "topmostSubform[0].Page1[0].Name_ReadOrder[0].f1_08[0]",
+      "key": "State",
+      "kind": "text"
+    },
+    {
+      "line": "ZIP",
+      "field": "topmostSubform[0].Page1[0].Name_ReadOrder[0].f1_10[0]",
+      "key": "ZIP",
+      "kind": "text"
+    },
+    {
+      "line": "D EIN",
+      "field": "topmostSubform[0].Page1[0].f1_13[0]",
+      "key": "D EIN",
+      "kind": "text"
+    },
+    {
+      "line": "I Number of shareholders",
+      "field": "topmostSubform[0].Page1[0].f1_16[0]",
+      "key": "I Number of shareholders",
+      "kind": "amount"
+    },
+    {
+      "line": "1a Gross receipts",
+      "field": "topmostSubform[0].Page1[0].f1_17[0]",
+      "key": "1a Gross receipts",
+      "kind": "amount"
+    },
+    {
+      "line": "1b Returns and allowances",
+      "field": "topmostSubform[0].Page1[0].f1_18[0]",
+      "key": "1b Returns and allowances",
+      "kind": "amount"
+    },
+    {
+      "line": "1c Balance",
+      "field": "topmostSubform[0].Page1[0].f1_19[0]",
+      "key": "1c Balance",
+      "kind": "amount"
+    },
+    {
+      "line": "2 Cost of goods sold",
+      "field": "topmostSubform[0].Page1[0].f1_20[0]",
+      "key": "2 Cost of goods sold",
+      "kind": "amount"
+    },
+    {
+      "line": "3 Gross profit",
+      "field": "topmostSubform[0].Page1[0].f1_21[0]",
+      "key": "3 Gross profit",
+      "kind": "amount"
+    },
+    {
+      "line": "6 Total income",
+      "field": "topmostSubform[0].Page1[0].f1_24[0]",
+      "key": "6 Total income",
+      "kind": "amount"
+    },
+    {
+      "line": "7 Compensation of officers",
+      "field": "topmostSubform[0].Page1[0].f1_25[0]",
+      "key": "7 Compensation of officers",
+      "kind": "amount"
+    },
+    {
+      "line": "8 Salaries and wages",
+      "field": "topmostSubform[0].Page1[0].f1_26[0]",
+      "key": "8 Salaries and wages",
+      "kind": "amount"
+    },
+    {
+      "line": "11 Rents",
+      "field": "topmostSubform[0].Page1[0].f1_29[0]",
+      "key": "11 Rents",
+      "kind": "amount"
+    },
+    {
+      "line": "14 Depreciation",
+      "field": "topmostSubform[0].Page1[0].f1_32[0]",
+      "key": "14 Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "16 Advertising",
+      "field": "topmostSubform[0].Page1[0].f1_34[0]",
+      "key": "16 Advertising",
+      "kind": "amount"
+    },
+    {
+      "line": "20 Other deductions",
+      "field": "topmostSubform[0].Page1[0].f1_38[0]",
+      "key": "20 Other deductions",
+      "kind": "amount"
+    },
+    {
+      "line": "21 Total deductions",
+      "field": "topmostSubform[0].Page1[0].f1_39[0]",
+      "key": "21 Total deductions",
+      "kind": "amount"
+    },
+    {
+      "line": "22 Ordinary business income",
+      "field": "topmostSubform[0].Page1[0].f1_40[0]",
+      "key": "22 Ordinary business income",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule B 2a Business activity",
+      "field": "topmostSubform[0].Page2[0].Lines1-2_ReadOrder[0].f2_02[0]",
+      "key": "Schedule B 2a Business activity",
+      "kind": "text"
+    },
+    {
+      "line": "Schedule B 2b Product or service",
+      "field": "topmostSubform[0].Page2[0].Lines1-2_ReadOrder[0].f2_03[0]",
+      "key": "Schedule B 2b Product or service",
+      "kind": "text"
+    },
+    {
+      "line": "Schedule B 3 Disregarded or nominee shareholder, No",
+      "field": "topmostSubform[0].Page2[0].c2_2[1]",
+      "key": "Schedule B 3 Disregarded or nominee shareholder, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 4a Owns a corporation, No",
+      "field": "topmostSubform[0].Page2[0].c2_3[1]",
+      "key": "Schedule B 4a Owns a corporation, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 4b Owns a partnership, No",
+      "field": "topmostSubform[0].Page2[0].c2_4[1]",
+      "key": "Schedule B 4b Owns a partnership, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 11 Receipts and assets under $250,000, No",
+      "field": "topmostSubform[0].Page2[0].c2_11[1]",
+      "key": "Schedule B 11 Receipts and assets under $250,000, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule K line 1 Ordinary business income",
+      "field": "topmostSubform[0].Page3[0].f3_03[0]",
+      "key": "Schedule K line 1 Ordinary business income",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 1 Net income per books",
+      "field": "topmostSubform[0].Page5[0].SchM-1_Left[0].f5_01[0]",
+      "key": "Schedule M-1 line 1 Net income per books",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 3a Depreciation",
+      "field": "topmostSubform[0].Page5[0].SchM-1_Left[0].f5_04[0]",
+      "key": "Schedule M-1 line 3a Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 4",
+      "field": "topmostSubform[0].Page5[0].SchM-1_Left[0].f5_09[0]",
+      "key": "Schedule M-1 line 4",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 6a Depreciation",
+      "field": "topmostSubform[0].Page5[0].f5_13[0]",
+      "key": "Schedule M-1 line 6a Depreciation",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 7",
+      "field": "topmostSubform[0].Page5[0].f5_16[0]",
+      "key": "Schedule M-1 line 7",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule M-1 line 8 Income per return",
+      "field": "topmostSubform[0].Page5[0].f5_17[0]",
+      "key": "Schedule M-1 line 8 Income per return",
+      "kind": "amount"
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "generatedAt": "2026-12-17T11:58:58.525Z",
+  "source": "Per Grok",
+  "ordinaryIncome": 3097,
+  "forms": {
+    "1040": {
+      "file": "f1040_lena_hart.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "First name",
+          "value": "Lena"
+        },
+        {
+          "line": "Last name",
+          "value": "Hart"
+        },
+        {
+          "line": "SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "City",
+          "value": "Tampa"
+        },
+        {
+          "line": "State",
+          "value": "FL"
+        },
+        {
+          "line": "ZIP",
+          "value": "33602"
+        },
+        {
+          "line": "8 Additional income from Schedule 1",
+          "value": "84200"
+        },
+        {
+          "line": "9 Total income",
+          "value": "84200"
+        },
+        {
+          "line": "10 Adjustments from Schedule 1",
+          "value": "5949"
+        },
+        {
+          "line": "11a Adjusted gross income",
+          "value": "78251"
+        },
+        {
+          "line": "11b Adjusted gross income",
+          "value": "78251"
+        },
+        {
+          "line": "13b Qualified business income deduction",
+          "value": "15650"
+        },
+        {
+          "line": "14 Add lines 12e through 13b",
+          "value": "15650"
+        },
+        {
+          "line": "15 Taxable income",
+          "value": "62601"
+        },
+        {
+          "line": "16 Income tax",
+          "value": "9200"
+        },
+        {
+          "line": "18 Tax after Schedule 2, Part I",
+          "value": "9200"
+        },
+        {
+          "line": "22 Tax after credits",
+          "value": "9200"
+        },
+        {
+          "line": "23 Self-employment tax from Schedule 2",
+          "value": "11897"
+        },
+        {
+          "line": "24a Total tax",
+          "value": "21097"
+        },
+        {
+          "line": "24c Total tax",
+          "value": "21097"
+        },
+        {
+          "line": "26 Payments",
+          "value": "18000"
+        },
+        {
+          "line": "33 Total payments",
+          "value": "18000"
+        },
+        {
+          "line": "37 Amount you owe",
+          "value": "3097"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Street",
+          "reason": "The client profile has the city and ZIP only. No street is stored."
+        },
+        {
+          "line": "Filing status",
+          "reason": "Filing status and dependents are still open on the checklist."
+        },
+        {
+          "line": "Spouse",
+          "reason": "No spouse is in the profile."
+        },
+        {
+          "line": "Dependents",
+          "reason": "Dependents are still open on the checklist."
+        },
+        {
+          "line": "Wages",
+          "reason": "No W-2 is in the Per Grok column. A W-2 is still open on the checklist."
+        },
+        {
+          "line": "12e Standard deduction",
+          "reason": "Filing status is still open, and the Per Grok taxable income does not include a standard deduction."
+        },
+        {
+          "line": "17 Schedule 2, Part I",
+          "reason": "Schedule 2 Part I has no additional tax in the Per Grok column."
+        },
+        {
+          "line": "19 through 21 Credits",
+          "reason": "No credits are in the Per Grok column."
+        },
+        {
+          "line": "34 Overpayment",
+          "reason": "Total tax is larger than payments, so there is no overpayment."
+        },
+        {
+          "line": "Signature and preparer",
+          "reason": "Signature blocks stay blank. Nothing is filed from this screen."
+        }
+      ],
+      "notes": [
+        {
+          "line": "26 Payments",
+          "reason": "The Per Grok payments figure is not split between withholding and estimates. The whole amount is on line 26."
+        },
+        {
+          "line": "Cross-check",
+          "reason": "Taxable income, total tax, and the balance due match the Per Grok column. Schedule C net profit flows through Schedule 1, and self-employment tax flows through Schedule 2."
+        }
+      ],
+      "problems": [],
+      "filledCount": 23,
+      "totalCount": 33
+    },
+    "sch-c": {
+      "file": "f1040sc_lena_hart.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name of proprietor",
+          "value": "Lena Hart"
+        },
+        {
+          "line": "SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "A Principal business",
+          "value": "Consulting"
+        },
+        {
+          "line": "C Business name",
+          "value": "Lena Hart Consulting"
+        },
+        {
+          "line": "D EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "City",
+          "value": "Tampa"
+        },
+        {
+          "line": "State",
+          "value": "FL"
+        },
+        {
+          "line": "ZIP",
+          "value": "33602"
+        },
+        {
+          "line": "31 Net profit",
+          "value": "84200"
+        }
+      ],
+      "blank": [
+        {
+          "line": "B Business code",
+          "reason": "No business activity code is in the client profile."
+        },
+        {
+          "line": "E Street",
+          "reason": "The client profile has the city and ZIP only. No street is stored."
+        },
+        {
+          "line": "F Accounting method",
+          "reason": "The profile does not say cash or accrual."
+        },
+        {
+          "line": "Lines 1 through 30",
+          "reason": "The Per Grok column stores Schedule C net profit only. The gross-receipts and expense lines are not in that column."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Cross-check",
+          "reason": "Line 31 equals the Per Grok Schedule C net profit and Schedule 1 line 3."
+        }
+      ],
+      "problems": [],
+      "filledCount": 9,
+      "totalCount": 13
+    },
+    "sch-se": {
+      "file": "f1040sse_lena_hart.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name",
+          "value": "Lena Hart"
+        },
+        {
+          "line": "SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "2 Net profit from Schedule C",
+          "value": "84200"
+        },
+        {
+          "line": "3 Combined net profit",
+          "value": "84200"
+        },
+        {
+          "line": "4a Net earnings at 92.35 percent",
+          "value": "77759"
+        },
+        {
+          "line": "4c Combined 92.35 percent amount",
+          "value": "77759"
+        },
+        {
+          "line": "6 Amount subject to self-employment tax",
+          "value": "77759"
+        },
+        {
+          "line": "10 Social security tax",
+          "value": "9642"
+        },
+        {
+          "line": "11 Medicare tax",
+          "value": "2255"
+        },
+        {
+          "line": "12 Self-employment tax",
+          "value": "11897"
+        }
+      ],
+      "blank": [
+        {
+          "line": "1a and 1b Farm and partnership",
+          "reason": "No farm profit and no partnership K-1 are in this return."
+        },
+        {
+          "line": "Line 7 through line 9 and optional methods",
+          "reason": "The wage-base maximum is printed on the form. There are no W-2 wages and no optional method."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Self-employment tax",
+          "reason": "Lines 10 and 11 are 12.4 percent and 2.9 percent of line 6, rounded to the dollar. They add to the Per Grok self-employment tax. No W-2 wages reduce the wage base."
+        },
+        {
+          "line": "Half of self-employment tax",
+          "reason": "The deductible half is on Schedule 1, not on line 13."
+        }
+      ],
+      "problems": [],
+      "filledCount": 10,
+      "totalCount": 12
+    },
+    "sch-1": {
+      "file": "f1040s1_lena_hart.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name",
+          "value": "Lena Hart"
+        },
+        {
+          "line": "SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "3 Business income",
+          "value": "84200"
+        },
+        {
+          "line": "10 Additional income",
+          "value": "84200"
+        },
+        {
+          "line": "15 Deductible part of self-employment tax",
+          "value": "5949"
+        },
+        {
+          "line": "26 Total adjustments",
+          "value": "5949"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Part I other income lines",
+          "reason": "The Per Grok column has no income besides Schedule C."
+        },
+        {
+          "line": "Part II other adjustments",
+          "reason": "The Per Grok column has no adjustment besides half of the self-employment tax."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Cross-check",
+          "reason": "Line 10 equals Form 1040 line 8. Line 26 equals Form 1040 line 10."
+        }
+      ],
+      "problems": [],
+      "filledCount": 6,
+      "totalCount": 8
+    },
+    "sch-2": {
+      "file": "f1040s2_lena_hart.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name",
+          "value": "Lena Hart"
+        },
+        {
+          "line": "SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "4 Self-employment tax",
+          "value": "11897"
+        },
+        {
+          "line": "21 Total additional taxes",
+          "value": "11897"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Part I Additional taxes",
+          "reason": "The Per Grok column has no Part I additional tax."
+        },
+        {
+          "line": "Other additional taxes",
+          "reason": "The Per Grok column has no additional tax besides self-employment tax."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Cross-check",
+          "reason": "Line 4 equals the Schedule SE tax and Form 1040 line 23."
+        }
+      ],
+      "problems": [],
+      "filledCount": 4,
+      "totalCount": 6
+    }
+  }
+}

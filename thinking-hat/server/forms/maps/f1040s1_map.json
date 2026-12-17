@@ -1,0 +1,41 @@
+{
+  "form": "f1040s1_map.json",
+  "lines": [
+    {
+      "line": "Name",
+      "field": "topmostSubform[0].Page1[0].f1_01[0]",
+      "key": "Name",
+      "kind": "text"
+    },
+    {
+      "line": "SSN",
+      "field": "topmostSubform[0].Page1[0].f1_02[0]",
+      "key": "SSN",
+      "kind": "text"
+    },
+    {
+      "line": "3 Business income",
+      "field": "topmostSubform[0].Page1[0].f1_07[0]",
+      "key": "3 Business income",
+      "kind": "amount"
+    },
+    {
+      "line": "10 Additional income",
+      "field": "topmostSubform[0].Page1[0].f1_38[0]",
+      "key": "10 Additional income",
+      "kind": "amount"
+    },
+    {
+      "line": "15 Deductible part of self-employment tax",
+      "field": "topmostSubform[0].Page2[0].f2_05[0]",
+      "key": "15 Deductible part of self-employment tax",
+      "kind": "amount"
+    },
+    {
+      "line": "26 Total adjustments",
+      "field": "topmostSubform[0].Page2[0].f2_30[0]",
+      "key": "26 Total adjustments",
+      "kind": "amount"
+    }
+  ]
+}

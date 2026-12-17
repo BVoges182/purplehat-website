@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-12-17T11:58:57.309Z",
+  "source": "Per Grok",
+  "ordinaryIncome": 117900,
+  "forms": {
+    "1120s": {
+      "file": "f1120s_filled.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name",
+          "value": "Seabreeze Marine Services Inc."
+        },
+        {
+          "line": "City",
+          "value": "Fort Lauderdale"
+        },
+        {
+          "line": "State",
+          "value": "FL"
+        },
+        {
+          "line": "ZIP",
+          "value": "33301"
+        },
+        {
+          "line": "D EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "I Number of shareholders",
+          "value": "1"
+        },
+        {
+          "line": "1a Gross receipts",
+          "value": "480000"
+        },
+        {
+          "line": "1b Returns and allowances",
+          "value": "8000"
+        },
+        {
+          "line": "1c Balance",
+          "value": "472000"
+        },
+        {
+          "line": "2 Cost of goods sold",
+          "value": "190000"
+        },
+        {
+          "line": "3 Gross profit",
+          "value": "282000"
+        },
+        {
+          "line": "6 Total income",
+          "value": "282000"
+        },
+        {
+          "line": "7 Compensation of officers",
+          "value": "72000"
+        },
+        {
+          "line": "8 Salaries and wages",
+          "value": "40000"
+        },
+        {
+          "line": "11 Rents",
+          "value": "24000"
+        },
+        {
+          "line": "14 Depreciation",
+          "value": "9000"
+        },
+        {
+          "line": "16 Advertising",
+          "value": "6000"
+        },
+        {
+          "line": "20 Other deductions",
+          "value": "13100"
+        },
+        {
+          "line": "21 Total deductions",
+          "value": "164100"
+        },
+        {
+          "line": "22 Ordinary business income",
+          "value": "117900"
+        },
+        {
+          "line": "Schedule B 2a Business activity",
+          "value": "Boat repair"
+        },
+        {
+          "line": "Schedule B 2b Product or service",
+          "value": "Marine repair"
+        },
+        {
+          "line": "Schedule B 3 Disregarded or nominee shareholder, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 4a Owns a corporation, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 4b Owns a partnership, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 11 Receipts and assets under $250,000, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule K line 1 Ordinary business income",
+          "value": "117900"
+        },
+        {
+          "line": "Schedule M-1 line 1 Net income per books",
+          "value": "117900"
+        },
+        {
+          "line": "Schedule M-1 line 3a Depreciation",
+          "value": "9000"
+        },
+        {
+          "line": "Schedule M-1 line 4",
+          "value": "126900"
+        },
+        {
+          "line": "Schedule M-1 line 6a Depreciation",
+          "value": "9000"
+        },
+        {
+          "line": "Schedule M-1 line 7",
+          "value": "9000"
+        },
+        {
+          "line": "Schedule M-1 line 8 Income per return",
+          "value": "117900"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Street",
+          "reason": "The client profile has the city and ZIP only. No street is stored."
+        },
+        {
+          "line": "A S election date",
+          "reason": "The profile does not say when the S election started."
+        },
+        {
+          "line": "B Business activity code",
+          "reason": "No business activity code is in the client profile."
+        },
+        {
+          "line": "E Date incorporated",
+          "reason": "No incorporation date is in the client profile."
+        },
+        {
+          "line": "F Total assets",
+          "reason": "No balance sheet is in the dummy data."
+        },
+        {
+          "line": "G Electing S status this year",
+          "reason": "The company is already an S corporation. The profile does not say this is the first S year."
+        },
+        {
+          "line": "4 Net gain from Form 4797",
+          "reason": "No Form 4797 gain is in the Per Grok column."
+        },
+        {
+          "line": "5 Other income",
+          "reason": "No other income is in the Per Grok column."
+        },
+        {
+          "line": "9 Repairs and maintenance",
+          "reason": "No repairs amount is in the Per Grok column."
+        },
+        {
+          "line": "10 Bad debts",
+          "reason": "No bad debt amount is in the Per Grok column."
+        },
+        {
+          "line": "12 Taxes and licenses",
+          "reason": "No tax expense is in the Per Grok column."
+        },
+        {
+          "line": "13 Interest",
+          "reason": "No interest expense is in the Per Grok column."
+        },
+        {
+          "line": "15 Depletion",
+          "reason": "No depletion is in the Per Grok column."
+        },
+        {
+          "line": "17 Pension plans",
+          "reason": "No pension amount is in the Per Grok column."
+        },
+        {
+          "line": "18 Employee benefit programs",
+          "reason": "No employee benefit amount is in the Per Grok column."
+        },
+        {
+          "line": "19 Energy efficient buildings",
+          "reason": "No energy deduction is in the Per Grok column."
+        },
+        {
+          "line": "23 through 28 Tax and payments",
+          "reason": "The Per Grok column has no entity-level federal tax or payments."
+        },
+        {
+          "line": "Signature and preparer",
+          "reason": "Signature blocks stay blank. Nothing is filed from this screen."
+        },
+        {
+          "line": "Schedule B 1 Accounting method",
+          "reason": "The profile does not say cash or accrual."
+        },
+        {
+          "line": "Schedule L Balance sheet",
+          "reason": "No balance-sheet figures are in the dummy data, so beginning and end of year stay blank."
+        },
+        {
+          "line": "Schedule M-2 Accumulated adjustments account",
+          "reason": "No beginning AAA balance and no distribution amount are in the dummy data."
+        }
+      ],
+      "notes": [
+        {
+          "line": "20 Other deductions",
+          "reason": "Merchant fees, shipping, and other deductions are combined. Advertising is on line 16."
+        },
+        {
+          "line": "Schedule B 3",
+          "reason": "The only shareholder is Carlos Reyes, an individual."
+        },
+        {
+          "line": "Schedule B 4",
+          "reason": "No owned entity is in the client profile."
+        },
+        {
+          "line": "Schedule B 11",
+          "reason": "Gross receipts are 480,000, so the under-$250,000 test is not met. Schedules L and M-1 are still required, and L has no balance sheet to fill."
+        },
+        {
+          "line": "Schedule B other questions",
+          "reason": "The remaining Schedule B questions stay blank. The profile does not answer them."
+        },
+        {
+          "line": "Schedule K other lines",
+          "reason": "The Per Grok column has no other shareholder items and no distribution amount."
+        },
+        {
+          "line": "Schedule M-1",
+          "reason": "Book depreciation and tax depreciation are both the Per Grok figure, so income per return equals ordinary business income."
+        },
+        {
+          "line": "Cross-check",
+          "reason": "Page 1 line 22 equals Schedule K line 1 and the Schedule K-1 ordinary income."
+        }
+      ],
+      "problems": [
+        {
+          "line": "Schedule L and M-2",
+          "detail": "There is no balance sheet, so total assets cannot be tied to liabilities and capital, and M-2 cannot be tied to Schedule L."
+        }
+      ],
+      "filledCount": 33,
+      "totalCount": 54
+    },
+    "k1-carlos": {
+      "file": "f1120ssk_carlos_reyes.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Corporation EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "Corporation name and address",
+          "value": "Seabreeze Marine Services Inc.\nFort Lauderdale, FL 33301"
+        },
+        {
+          "line": "Shareholder SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "Shareholder name",
+          "value": "Carlos Reyes"
+        },
+        {
+          "line": "Current year allocation percentage",
+          "value": "100"
+        },
+        {
+          "line": "Box 1 Ordinary business income",
+          "value": "117900"
+        }
+      ],
+      "blank": [
+        {
+          "line": "IRS center",
+          "reason": "The IRS filing center is not in the profile."
+        },
+        {
+          "line": "Corporation shares",
+          "reason": "The number of shares is not in the profile. The allocation percentage is 100."
+        },
+        {
+          "line": "Shareholder address",
+          "reason": "The shareholder street, city, and ZIP are not in the client profile."
+        },
+        {
+          "line": "Other K-1 boxes",
+          "reason": "The Per Grok column has no other shareholder items."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Cross-check",
+          "reason": "Box 1 equals Form 1120-S line 22. Carlos Reyes owns 100 percent."
+        }
+      ],
+      "problems": [],
+      "filledCount": 6,
+      "totalCount": 10
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "form": "f1120ssk_map.json",
+  "lines": [
+    {
+      "line": "Corporation EIN",
+      "field": "topmostSubform[0].Page1[0].LeftCol[0].f1_06[0]",
+      "key": "Corporation EIN",
+      "kind": "text"
+    },
+    {
+      "line": "Corporation name and address",
+      "field": "topmostSubform[0].Page1[0].LeftCol[0].f1_07[0]",
+      "key": "Corporation name and address",
+      "kind": "text"
+    },
+    {
+      "line": "Shareholder SSN",
+      "field": "topmostSubform[0].Page1[0].LeftCol[0].f1_11[0]",
+      "key": "Shareholder SSN",
+      "kind": "text"
+    },
+    {
+      "line": "Shareholder name",
+      "field": "topmostSubform[0].Page1[0].LeftCol[0].f1_12[0]",
+      "key": "Shareholder name",
+      "kind": "text"
+    },
+    {
+      "line": "Current year allocation percentage",
+      "field": "topmostSubform[0].Page1[0].LeftCol[0].f1_16[0]",
+      "key": "Current year allocation percentage",
+      "kind": "text"
+    },
+    {
+      "line": "Box 1 Ordinary business income",
+      "field": "topmostSubform[0].Page1[0].RightCol[0].Lines1-12[0].f1_21[0]",
+      "key": "Box 1 Ordinary business income",
+      "kind": "amount"
+    }
+  ]
+}

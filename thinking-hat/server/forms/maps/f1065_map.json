@@ -188,6 +188,24 @@
       "kind": "check"
     },
     {
+      "line": "Schedule B 7 Reportable transaction, No",
+      "field": "topmostSubform[0].Page2[0].c2_9[1]",
+      "key": "Schedule B 7 Reportable transaction, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 14 Foreign partners, No",
+      "field": "topmostSubform[0].Page3[0].c3_9[1]",
+      "key": "Schedule B 14 Foreign partners, No",
+      "kind": "check"
+    },
+    {
+      "line": "Schedule B 24 Tax shelter or business interest limit, No",
+      "field": "topmostSubform[0].Page3[0].c3_17[1]",
+      "key": "Schedule B 24 Tax shelter or business interest limit, No",
+      "kind": "check"
+    },
+    {
       "line": "Schedule K line 1 Ordinary business income",
       "field": "topmostSubform[0].Page5[0].f5_1[0]",
       "key": "Schedule K line 1 Ordinary business income",
@@ -242,6 +260,18 @@
       "kind": "amount"
     },
     {
+      "line": "Schedule L line 14 Total assets, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line14[0].f6_87[0]",
+      "key": "Schedule L line 14 Total assets, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 14 Total assets, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Assets[0].Line14[0].f6_89[0]",
+      "key": "Schedule L line 14 Total assets, end column (d)",
+      "kind": "amount"
+    },
+    {
       "line": "Schedule L line 21 Partners' capital, beginning column (b)",
       "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line21[0].f6_119[0]",
       "key": "Schedule L line 21 Partners' capital, beginning column (b)",
@@ -251,6 +281,18 @@
       "line": "Schedule L line 21 Partners' capital, end column (d)",
       "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line21[0].f6_121[0]",
       "key": "Schedule L line 21 Partners' capital, end column (d)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 22 Total liabilities and capital, beginning column (b)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line22[0].f6_123[0]",
+      "key": "Schedule L line 22 Total liabilities and capital, beginning column (b)",
+      "kind": "amount"
+    },
+    {
+      "line": "Schedule L line 22 Total liabilities and capital, end column (d)",
+      "field": "topmostSubform[0].Page6[0].Table_Liabilities[0].Line22[0].f6_125[0]",
+      "key": "Schedule L line 22 Total liabilities and capital, end column (d)",
       "kind": "amount"
     },
     {
