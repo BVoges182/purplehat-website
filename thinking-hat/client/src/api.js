@@ -147,6 +147,7 @@ export const api = {
   updateUser: (id, body) => request(`/api/admin/users/${id}`, { method: "PATCH", body }),
   assignUserTemplate: (id, templateId) => request(`/api/admin/users/${id}/template`, { method: "PATCH", body: { templateId } }),
   enableDrakeCheck: (id, enabled) => request(`/api/admin/users/${id}/drake-check`, { method: "PATCH", body: { enabled } }),
+  setTaxAccess: (id, enabled) => request(`/api/admin/users/${id}/tax-access`, { method: "PATCH", body: { enabled } }),
   drakeCheckStatus: () => request("/api/me/drake-check/status"),
   drakeCheckPrefill: () => request("/api/me/drake-check/prefill"),
   drakeCheckUpload: (files) => {

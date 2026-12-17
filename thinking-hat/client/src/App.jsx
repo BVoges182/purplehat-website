@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
 import { useAuth } from "./auth";
-import Shell from "./components/Shell";
+import Shell, { canOpenTax } from "./components/Shell";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -55,6 +55,12 @@ function Home() {
   return <Navigate to="/dashboard" replace />;
 }
 
+function TaxRoute() {
+  const { user } = useAuth();
+  if (!canOpenTax(user)) return <Navigate to="/dashboard" replace />;
+  return <Tax />;
+}
+
 export default function App() {
   return (
     <Routes>
@@ -75,7 +81,7 @@ export default function App() {
           <Route path="kpis" element={<Kpis />} />
           <Route path="valuation" element={<Valuation />} />
           <Route path="drake-check" element={<DrakeCheckLite />} />
-          <Route path="tax" element={<Tax />} />
+          <Route path="tax" element={<TaxRoute />} />
           <Route path="billing" element={<Billing />} />
           <Route path="request" element={<RequestBuild />} />
           <Route path="business" element={<Business />} />

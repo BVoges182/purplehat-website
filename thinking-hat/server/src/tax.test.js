@@ -33,6 +33,7 @@ import {
 } from "./taxCompare.js";
 import { PDFDocument } from "pdf-lib";
 import { fillLenaReturn, fillPurpleReturn, fillSeabreezeReturn, pdfViewFor } from "./taxFormFill.js";
+import { grantDrakeTaxAccess } from "./taxAccessGrant.js";
 
 function openTemp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-"));
@@ -693,6 +694,50 @@ test("filled Form 1065 and K-1s keep the Per Grok income", async () => {
       fs.rmSync(lenaDir, { recursive: true, force: true });
     }
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("Drake tax access is granted by email only and leaves every other column alone", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-grant-"));
+  const database = new DatabaseSync(path.join(dir, "tax.sqlite"));
+  const lines = [];
+  const original = console.log;
+  console.log = (...args) => { lines.push(args.join(" ")); };
+  try {
+    database.exec(`
+      CREATE TABLE users (
+        id INTEGER PRIMARY KEY,
+        email TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL,
+        tax_access INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL
+      )
+    `);
+    database.prepare(
+      "INSERT INTO users (id, email, password_hash, role, tax_access, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(4, "  DGens@thefinteam.com ", "hash-stay", "admin", 0, "2026-01-01T00:00:00.000Z");
+    database.prepare(
+      "INSERT INTO users (id, email, password_hash, role, tax_access, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(6, "demo@purplehat.fun", "demo-hash", "client", 0, "2026-01-01T00:00:00.000Z");
+    assert.equal(grantDrakeTaxAccess(database), 1);
+    assert.deepEqual(lines, ["tax_access granted to dgens@thefinteam.com"]);
+    const drake = database.prepare("SELECT * FROM users WHERE id = 4").get();
+    assert.equal(drake.tax_access, 1);
+    assert.equal(drake.role, "admin");
+    assert.equal(drake.password_hash, "hash-stay");
+    assert.equal(drake.updated_at, "2026-01-01T00:00:00.000Z");
+    const demo = database.prepare("SELECT tax_access, role, password_hash FROM users WHERE id = 6").get();
+    assert.equal(demo.tax_access, 0);
+    assert.equal(demo.role, "client");
+    assert.equal(demo.password_hash, "demo-hash");
+    assert.equal(grantDrakeTaxAccess(database), 0);
+    assert.equal(lines.length, 1);
+    assert.equal(database.prepare("SELECT tax_access FROM users WHERE id = 4").get().tax_access, 1);
+  } finally {
+    console.log = original;
+    database.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

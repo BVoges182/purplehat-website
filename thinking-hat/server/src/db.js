@@ -21,6 +21,7 @@ import {
 } from "./templateBuilder.js";
 import { applySectionAction, normalizeEditorSections, sectionTypeChoices } from "./templateSections.js";
 import { chooseInsightClient, grokBotInput, insightsFileLabel } from "./insights.js";
+import { grantDrakeTaxAccess } from "./taxAccessGrant.js";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 dotenv.config({ path: path.join(rootDir, ".env") });
@@ -262,14 +263,7 @@ if (!userColumns.some((column) => column.name === "drake_check_enabled")) {
 if (!userColumns.some((column) => column.name === "tax_access")) {
   db.exec("ALTER TABLE users ADD COLUMN tax_access INTEGER NOT NULL DEFAULT 0");
 }
-const drakeTaxUser = db.prepare(
-  "SELECT id FROM users WHERE id = 27 AND lower(trim(email)) = 'dgens@thefinteam.com' AND role = 'client'",
-).get();
-if (drakeTaxUser) {
-  db.prepare(
-    "UPDATE users SET tax_access = 1 WHERE id = 27 AND lower(trim(email)) = 'dgens@thefinteam.com' AND role = 'client'",
-  ).run();
-}
+grantDrakeTaxAccess(db);
 const templateColumns = db.prepare("PRAGMA table_info(client_templates)").all();
 if (!templateColumns.some((column) => column.name === "report_template")) {
   db.exec("ALTER TABLE client_templates ADD COLUMN report_template TEXT NOT NULL DEFAULT 'wealth-tech'");

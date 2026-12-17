@@ -42,9 +42,18 @@ function withDrakeCheck(links, user) {
   return [...links.slice(0, billingAt), item, ...links.slice(billingAt)];
 }
 
+export function canOpenTax(user) {
+  if (!user) return false;
+  if (user.role === "admin" || Boolean(user.taxAccess)) return true;
+  return String(user.email || "").trim().toLowerCase() === "demo@purplehat.fun";
+}
+
 function linksFor(user) {
-  if (user.role === "admin") return adminLinks;
-  return withDrakeCheck(demoClient(user) ? demoLinks : clientLinks, user);
+  const links = user.role === "admin"
+    ? adminLinks
+    : withDrakeCheck(demoClient(user) ? demoLinks : clientLinks, user);
+  if (canOpenTax(user)) return links;
+  return links.filter(([to]) => to !== "/tax");
 }
 
 const adminLinks = [

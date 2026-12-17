@@ -1143,6 +1143,20 @@ app.patch("/api/admin/users/:id/drake-check", requireAuth, requireAdmin, (req, r
   res.json({ user: publicUser(user) });
 });
 
+app.patch("/api/admin/users/:id/tax-access", requireAuth, requireAdmin, (req, res) => {
+  if (typeof req.body?.enabled !== "boolean") {
+    res.status(400).json({ error: "Choose whether Tax access is on." });
+    return;
+  }
+  const existing = db.prepare("SELECT id FROM users WHERE id = ?").get(req.params.id);
+  if (!existing) {
+    res.status(404).json({ error: "That person was not found." });
+    return;
+  }
+  db.prepare("UPDATE users SET tax_access = ? WHERE id = ?").run(req.body.enabled ? 1 : 0, existing.id);
+  res.json({ user: publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(existing.id)) });
+});
+
 app.patch("/api/admin/users/:id/template", requireAuth, requireAdmin, (req, res) => {
   const result = assignClientTemplate(Number(req.params.id), Number(req.body.templateId));
   if (result.error) {
