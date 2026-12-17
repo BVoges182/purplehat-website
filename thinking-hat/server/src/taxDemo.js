@@ -19,6 +19,7 @@ import {
   taxForms,
 } from "./taxContent.js";
 import { buildComparison, seedComparisons } from "./taxCompare.js";
+import { pdfViewFor, readFormReports } from "./taxFormFill.js";
 import {
   CHECKLIST_CATALOG,
   ENTITY_TYPES,
@@ -1182,6 +1183,7 @@ function presentForms(database, engagementId) {
   const signoffs = database.prepare(
     "SELECT * FROM tax_form_signoffs WHERE engagement_id = ?",
   ).all(engagementId);
+  const reports = readFormReports();
   return taxForms().map((form) => {
     const slots = REVIEWERS.map((reviewer, index) => {
       const saved = signoffs.find((item) => item.form_key === form.key && item.slot === reviewer.key && item.ticked_at);
@@ -1196,8 +1198,10 @@ function presentForms(database, engagementId) {
         enabled: previous,
       };
     });
+    const pdf = pdfViewFor(form.key, reports);
     return {
       ...form,
+      ...(pdf || {}),
       dueLabel: formatTaxDate(form.dueOn),
       review: { done: slots.filter((slot) => slot.ticked).length, total: slots.length, slots },
     };

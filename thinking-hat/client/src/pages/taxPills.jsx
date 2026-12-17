@@ -12,6 +12,7 @@ const TONES = {
   Overdue: "overdue",
   "In review": "review",
   "Filled - draft": "collect",
+  "Not generated": "wait",
   "Needs signature": "review",
   Filed: "received",
   Draft: "idle",

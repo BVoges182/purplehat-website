@@ -27,6 +27,7 @@ import {
   updateClickUpTask,
   uploadRecord,
 } from "./taxDemo.js";
+import { ensureFormPdfs, formPdfPath } from "./taxFormFill.js";
 import {
   commitCompareImport,
   comparisonCsv,
@@ -48,7 +49,11 @@ function ensureTaxDir() {
 }
 
 export function seedTaxDemo() {
-  return seedTaxDemoOn(db);
+  const id = seedTaxDemoOn(db);
+  ensureFormPdfs().catch((error) => {
+    console.error(error && error.message ? error.message : error);
+  });
+  return id;
 }
 
 function actorFrom(user, req) {
@@ -439,6 +444,40 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="${name}"`);
     res.send(bytes);
+  });
+
+  app.get("/api/tax/forms/:key/pdf", requireAuth, requireAdmin, (req, res) => {
+    const actor = actorFrom(req.user, req);
+    const engagement = loadTaxForActor(db, actor, Number(req.query.engagement) || null);
+    if (!engagement || engagement.clientKey !== "purple-hat") {
+      res.status(404).json({ error: "No filled PDF is stored for this return." });
+      return;
+    }
+    const file = formPdfPath(req.params.key);
+    if (!file) {
+      res.status(404).json({ error: "That form has not been generated." });
+      return;
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${path.basename(file)}"`);
+    res.setHeader("Cache-Control", "no-store");
+    res.sendFile(file);
+  });
+
+  app.post("/api/tax/forms/:key/regenerate", requireAuth, requireAdmin, (req, res) => {
+    const actor = actorFrom(req.user, req);
+    const engagementId = Number(req.body?.engagementId) || actor.engagementId;
+    const engagement = loadTaxForActor(db, actor, engagementId);
+    const rebuildable = new Set(["1065", "k1-john", "k1-betty", "b1", "fl-f1065"]);
+    if (!engagement || engagement.clientKey !== "purple-hat" || !rebuildable.has(req.params.key)) {
+      res.status(404).json({ error: "No filled PDF is stored for this return." });
+      return;
+    }
+    ensureFormPdfs({ force: true }).then(() => {
+      sendTax(res, { status: 200, role: actor.role, engagement: loadTaxForActor(db, actor, engagement.id), message: "Draft PDFs rebuilt from the latest figures. Nothing has been filed." });
+    }).catch(() => {
+      res.status(500).json({ error: "Could not rebuild the draft PDF." });
+    });
   });
 
   app.patch("/api/tax/forms/:key/signoff", requireAuth, requireAdmin, (req, res) => {

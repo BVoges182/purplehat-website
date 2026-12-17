@@ -242,6 +242,17 @@ export function allocate(total, shares) {
   return out;
 }
 
+export function perGrok(profile, engagement) {
+  const book = BOOKS[profile];
+  if (!book) return null;
+  const lines = linesFor(profile, engagement);
+  return {
+    inputs: { ...book.inputs },
+    lines,
+    values: evaluateColumn(lines, book.inputs),
+  };
+}
+
 export function evaluateColumn(lines, inputs) {
   const values = {};
   const allocs = lines.filter((line) => line.kind === "alloc");

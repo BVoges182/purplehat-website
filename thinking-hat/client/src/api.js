@@ -53,6 +53,24 @@ function photoBody(file) {
   return body;
 }
 
+export async function fetchAuthorizedBlob(path) {
+  const headers = {};
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let response;
+  try {
+    response = await fetch(path, { headers });
+  } catch {
+    throw new ApiError("Cannot reach Thinking Hat. Start the server and try again.", 0);
+  }
+  if (response.status === 401) onUnauthorized();
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new ApiError(data.error || "Could not open that PDF.", response.status);
+  }
+  return response.blob();
+}
+
 export async function downloadAuthorized(path, filename) {
   const headers = {};
   const token = localStorage.getItem(TOKEN_KEY);
@@ -261,6 +279,12 @@ export const api = {
   taxSaveEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}`, { method: "PATCH", body: { body, engagementId } }),
   taxSendEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}/send`, { method: "POST", body: { body, engagementId } }),
   taxSignoff: (key, slot, ticked, engagementId) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked, engagementId } }),
+  taxFormPdf: (key, engagementId) => fetchAuthorizedBlob(`/api/tax/forms/${encodeURIComponent(key)}/pdf?engagement=${encodeURIComponent(engagementId)}`),
+  taxFormDownload: (key, engagementId, filename) => downloadAuthorized(
+    `/api/tax/forms/${encodeURIComponent(key)}/pdf?engagement=${encodeURIComponent(engagementId)}`,
+    filename,
+  ),
+  taxFormRegenerate: (key, engagementId) => request(`/api/tax/forms/${encodeURIComponent(key)}/regenerate`, { method: "POST", body: { engagementId } }),
   taxStage: (engagementId, body) => request("/api/tax/stage", { method: "PATCH", body: { engagementId, ...body } }),
   taxSaveClient: (body) => request(body.id ? `/api/tax/clients/${body.id}` : "/api/tax/clients", { method: body.id ? "PATCH" : "POST", body }),
   taxClickUpCreate: (body) => request("/api/tax/clickup/tasks", { method: "POST", body }),

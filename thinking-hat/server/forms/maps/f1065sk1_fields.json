@@ -1,0 +1,895 @@
+{
+  "file": "f1065sk1",
+  "pages": 1,
+  "count": 111,
+  "fields": [
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].ForCalendarYear[0].f1_1[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 108,
+      "y": 684,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].ForCalendarYear[0].f1_2[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 132,
+      "y": 684,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].ForCalendarYear[0].f1_3[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 223,
+      "y": 684,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].ForCalendarYear[0].f1_4[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 248,
+      "y": 684,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].ForCalendarYear[0].f1_5[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 269,
+      "y": 684,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].c1_1[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 324,
+      "y": 746,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].Pg1Header[0].c1_2[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 403,
+      "y": 746,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_6[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 36,
+      "y": 612,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_7[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 38,
+      "y": 564,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_8[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 189,
+      "y": 552,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_3[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 542,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_9[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 36,
+      "y": 504,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_10[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 38,
+      "y": 456,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_4[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 446,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_4[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 180,
+      "y": 446,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_5[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 422,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_5[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 180,
+      "y": 422,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_6[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 410,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_11[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 72,
+      "y": 396,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_12[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 166,
+      "y": 396,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].f1_13[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 173,
+      "y": 384,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_7[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 294,
+      "y": 373,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Profit[0].f1_14[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 79,
+      "y": 336,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Profit[0].f1_15[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 336,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Loss[0].f1_16[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 79,
+      "y": 324,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Loss[0].f1_17[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 324,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Capital[0].f1_18[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 79,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineJTable[0].Capital[0].f1_19[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_8[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 290,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_8[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 101,
+      "y": 290,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].Nonrecourse[0].f1_20[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 144,
+      "y": 252,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].Nonrecourse[0].f1_21[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 230,
+      "y": 252,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].QualifiedNonrecourse[0].f1_22[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 144,
+      "y": 228,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].QualifiedNonrecourse[0].f1_23[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 230,
+      "y": 228,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].Recourse[0].f1_24[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 144,
+      "y": 216,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].LineK1Table[0].Recourse[0].f1_25[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 230,
+      "y": 216,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].c1_9[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 294,
+      "y": 206,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineK1Table[0].c1_10[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 294,
+      "y": 184,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row1[0].f1_26[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 156,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row2[0].f1_27[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 144,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row3[0].f1_28[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 132,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row4[0].f1_29[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 120,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row5[0].f1_30[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 198,
+      "y": 108,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LIneLTable[0].LineLTable[0].Row6[0].f1_31[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 96,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_11[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 58,
+      "y": 74,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].c1_11[1]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 101,
+      "y": 74,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineN[0].f1_32[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 48,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].LeftCol[0].LineN[0].f1_33[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 194,
+      "y": 36,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_34[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 696,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_35[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 672,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_36[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 648,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_37[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 624,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_38[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 600,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_39[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 576,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_40[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 552,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_41[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 528,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_42[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 504,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_43[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 480,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_44[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 456,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_45[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 432,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_46[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 408,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_47[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 384,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_48[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 360,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_49[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 336,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_50[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 310,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_51[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_52[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 310,
+      "y": 288,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_53[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 288,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_54[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 264,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].Line13[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 310,
+      "y": 240,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_55[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 240,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_56[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 310,
+      "y": 216,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_57[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 216,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_58[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 310,
+      "y": 192,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_59[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 331,
+      "y": 192,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line14[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 696,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_60[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 696,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_61[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 672,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_62[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 672,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line15[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 648,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_63[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 648,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_64[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 624,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_65[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 624,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].c1_12[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 562,
+      "y": 604,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line17[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 576,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_79[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 576,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_80[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 552,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_81[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 552,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_82[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 528,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_83[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 528,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line18[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 492,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_84[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 492,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_85[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 468,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_86[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 468,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_87[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 444,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_88[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 444,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line19[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 420,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_89[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 420,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_90[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 396,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_91[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 396,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].Line20[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 360,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_92[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 360,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_93[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 336,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_94[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 336,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_95[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_96[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 312,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_97[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 446,
+      "y": 288,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_98[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 288,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].RightCol2[0].f1_66[0]",
+      "type": "TextField",
+      "page": 0,
+      "x": 468,
+      "y": 264,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].c1_13[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 331,
+      "y": 182,
+      "tooltip": ""
+    },
+    {
+      "name": "topmostSubform[0].Page1[0].RightCol[0].c1_14[0]",
+      "type": "CheckBox",
+      "page": 0,
+      "x": 331,
+      "y": 170,
+      "tooltip": ""
+    }
+  ]
+}

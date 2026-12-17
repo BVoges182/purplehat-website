@@ -1,0 +1,751 @@
+{
+  "generatedAt": "2026-12-17T11:00:09.579Z",
+  "source": "Per Grok",
+  "ordinaryIncome": 14791,
+  "forms": {
+    "1065": {
+      "file": "f1065_filled.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name of partnership",
+          "value": "Purple Hat Demo LLC"
+        },
+        {
+          "line": "Street",
+          "value": "750 Jefferson Ave"
+        },
+        {
+          "line": "City",
+          "value": "Miami Beach"
+        },
+        {
+          "line": "State",
+          "value": "FL"
+        },
+        {
+          "line": "ZIP",
+          "value": "33139"
+        },
+        {
+          "line": "A Principal business activity",
+          "value": "Online retail"
+        },
+        {
+          "line": "B Principal product or service",
+          "value": "E-commerce goods"
+        },
+        {
+          "line": "D EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "F Total assets",
+          "value": "204507"
+        },
+        {
+          "line": "H Accounting method, accrual",
+          "value": "Yes"
+        },
+        {
+          "line": "I Number of Schedules K-1",
+          "value": "2"
+        },
+        {
+          "line": "1a Gross receipts",
+          "value": "720000"
+        },
+        {
+          "line": "1b Returns and allowances",
+          "value": "15000"
+        },
+        {
+          "line": "1c Balance",
+          "value": "705000"
+        },
+        {
+          "line": "2 Cost of goods sold",
+          "value": "420000"
+        },
+        {
+          "line": "3 Gross profit",
+          "value": "285000"
+        },
+        {
+          "line": "8 Total income",
+          "value": "285000"
+        },
+        {
+          "line": "9 Salaries and wages",
+          "value": "180000"
+        },
+        {
+          "line": "13 Rent",
+          "value": "36000"
+        },
+        {
+          "line": "16a Depreciation",
+          "value": "6000"
+        },
+        {
+          "line": "16c Depreciation",
+          "value": "6000"
+        },
+        {
+          "line": "21 Other deductions",
+          "value": "48209"
+        },
+        {
+          "line": "22 Total deductions",
+          "value": "270209"
+        },
+        {
+          "line": "23 Ordinary business income",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule B 1c Domestic LLC",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 2a Entity owner of 50% or more, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 2b Individual owner of 50% or more, Yes",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 3a Owns a corporation, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 3b Owns another partnership, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 4 Receipts under $250,000 and the other three conditions, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule B 5 Publicly traded partnership, No",
+          "value": "Yes"
+        },
+        {
+          "line": "Schedule K line 1 Ordinary business income",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule K line 19a Cash distributions",
+          "value": "22000"
+        },
+        {
+          "line": "Analysis of net income line 1",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule L line 1 Cash, beginning column (b)",
+          "value": "132586"
+        },
+        {
+          "line": "Schedule L line 1 Cash, end column (d)",
+          "value": "102007"
+        },
+        {
+          "line": "Schedule L line 2a Accounts receivable, beginning column (b)",
+          "value": "10000"
+        },
+        {
+          "line": "Schedule L line 2a Accounts receivable, end column (d)",
+          "value": "12500"
+        },
+        {
+          "line": "Schedule L line 3 Inventory, beginning column (b)",
+          "value": "42000"
+        },
+        {
+          "line": "Schedule L line 3 Inventory, end column (d)",
+          "value": "54000"
+        },
+        {
+          "line": "Schedule L line 21 Partners' capital, beginning column (b)",
+          "value": "156735"
+        },
+        {
+          "line": "Schedule L line 21 Partners' capital, end column (d)",
+          "value": "149526"
+        },
+        {
+          "line": "Schedule M-1 line 1 Net income per books",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule M-1 line 4a Depreciation",
+          "value": "6000"
+        },
+        {
+          "line": "Schedule M-1 line 4 Expenses on books not on the return",
+          "value": "6000"
+        },
+        {
+          "line": "Schedule M-1 line 5",
+          "value": "20791"
+        },
+        {
+          "line": "Schedule M-1 line 7a Depreciation",
+          "value": "6000"
+        },
+        {
+          "line": "Schedule M-1 line 7 Deductions on the return not on the books",
+          "value": "6000"
+        },
+        {
+          "line": "Schedule M-1 line 8",
+          "value": "6000"
+        },
+        {
+          "line": "Schedule M-1 line 9 Income per return",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule M-2 line 1 Balance at beginning of year",
+          "value": "156735"
+        },
+        {
+          "line": "Schedule M-2 line 3 Net income",
+          "value": "14791"
+        },
+        {
+          "line": "Schedule M-2 line 5",
+          "value": "171526"
+        },
+        {
+          "line": "Schedule M-2 line 6a Cash distributions",
+          "value": "22000"
+        },
+        {
+          "line": "Schedule M-2 line 8",
+          "value": "22000"
+        },
+        {
+          "line": "Schedule M-2 line 9 Balance at end of year",
+          "value": "149526"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Room or suite",
+          "reason": "The engagement letter address has no suite."
+        },
+        {
+          "line": "Country",
+          "reason": "The profile address has no separate country."
+        },
+        {
+          "line": "C Business code number",
+          "reason": "No business activity code is in the client profile."
+        },
+        {
+          "line": "E Date business started",
+          "reason": "No start date is in the client profile."
+        },
+        {
+          "line": "G Initial, final, name, address, amended",
+          "reason": "The dummy return is not an initial, final, changed, or amended return."
+        },
+        {
+          "line": "J Schedules C and M-3",
+          "reason": "Schedules C and M-3 are not attached."
+        },
+        {
+          "line": "K Aggregated or grouped activities",
+          "reason": "The profile does not say the partnership is aggregated or grouped."
+        },
+        {
+          "line": "Fiscal year beginning and ending",
+          "reason": "Calendar year 2026 is printed on the form."
+        },
+        {
+          "line": "4 Ordinary income from other partnerships",
+          "reason": "No other partnership income is in the Per Grok column."
+        },
+        {
+          "line": "5 Net farm profit",
+          "reason": "No farm income is in the Per Grok column."
+        },
+        {
+          "line": "6 Net gain from Form 4797",
+          "reason": "No Form 4797 gain is in the Per Grok column."
+        },
+        {
+          "line": "7 Other income",
+          "reason": "No other income is in the Per Grok column."
+        },
+        {
+          "line": "10 Guaranteed payments",
+          "reason": "The tax computation shows guaranteed payments as a dash."
+        },
+        {
+          "line": "11 Repairs and maintenance",
+          "reason": "No repairs amount is in the Per Grok column."
+        },
+        {
+          "line": "12 Bad debts",
+          "reason": "No bad debt amount is in the Per Grok column."
+        },
+        {
+          "line": "14 Taxes and licenses",
+          "reason": "Payroll taxes are on the other-taxes list, not in the Per Grok deduction column."
+        },
+        {
+          "line": "15 Interest",
+          "reason": "No interest expense is in the Per Grok column."
+        },
+        {
+          "line": "16b Depreciation reported elsewhere",
+          "reason": "No depreciation is reported on Form 1125-A."
+        },
+        {
+          "line": "17 Depletion",
+          "reason": "No depletion is in the Per Grok column."
+        },
+        {
+          "line": "18 Retirement plans",
+          "reason": "No retirement plan amount is in the Per Grok column."
+        },
+        {
+          "line": "19 Employee benefit programs",
+          "reason": "No employee benefit amount is in the Per Grok column."
+        },
+        {
+          "line": "20 Energy efficient buildings",
+          "reason": "No energy deduction is in the Per Grok column."
+        },
+        {
+          "line": "24 through 32 Tax and payments",
+          "reason": "Form 1065 is an information return. The computation shows no entity-level federal tax or payments."
+        },
+        {
+          "line": "Signature and preparer",
+          "reason": "Signature blocks stay blank. Nothing is filed from this screen."
+        },
+        {
+          "line": "Analysis line 2 partner type",
+          "reason": "Partner active or passive classification is not in the profile."
+        },
+        {
+          "line": "Schedule L columns (a) and (c)",
+          "reason": "Book amounts are in columns (b) and (d). There is no gross-and-allowance split."
+        },
+        {
+          "line": "Schedule L line 14 Total assets",
+          "reason": "Cash, receivables, and inventory do not add to total assets. The 36,000 gap is not a named account, so the total lines stay blank. Item F still shows 204,507."
+        },
+        {
+          "line": "Schedule L liability lines",
+          "reason": "Total liabilities are on the sheet, but the liability accounts are not itemized, so no liability line is filled."
+        }
+      ],
+      "notes": [
+        {
+          "line": "H Accounting method",
+          "reason": "Accrual is checked because the dummy balance sheet has accounts receivable and inventory. There is no cash-or-accrual flag on the profile."
+        },
+        {
+          "line": "21 Other deductions",
+          "reason": "Advertising, merchant fees, shipping, and other deductions are combined. Form 1065 page 1 has no separate line for them."
+        },
+        {
+          "line": "Schedule B-1",
+          "reason": "John Doe and Betty Doe each own 50%, so question 2b is Yes and Schedule B-1 is attached."
+        },
+        {
+          "line": "Schedule B 3",
+          "reason": "No other entities are in the client profile."
+        },
+        {
+          "line": "Schedule B 4",
+          "reason": "Gross receipts are 720,000, so the under-$250,000 condition is not met. Schedules L, M-1, and M-2 are required."
+        },
+        {
+          "line": "Schedule B questions 6 through 24",
+          "reason": "Left blank. The dummy profile does not answer them, so they are not marked No."
+        },
+        {
+          "line": "Schedule K other lines",
+          "reason": "Left blank. The Per Grok column has no other partnership items."
+        },
+        {
+          "line": "Capital dollar",
+          "reason": "Each partner's stored ending capital is $1 away from beginning plus income minus distributions. The partnership totals tie, so the stored sheet endings are used."
+        }
+      ],
+      "problems": [],
+      "filledCount": 56,
+      "totalCount": 84
+    },
+    "k1-john": {
+      "file": "f1065sk1_john_doe.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Partnership EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "Partnership name and address",
+          "value": "Purple Hat Demo LLC\n750 Jefferson Ave\nMiami Beach, FL 33139"
+        },
+        {
+          "line": "Partner SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "Partner name",
+          "value": "John Doe"
+        },
+        {
+          "line": "I1 Type of entity",
+          "value": "Individual"
+        },
+        {
+          "line": "J Profit, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Profit, ending",
+          "value": "50"
+        },
+        {
+          "line": "J Loss, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Loss, ending",
+          "value": "50"
+        },
+        {
+          "line": "J Capital, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Capital, ending",
+          "value": "50"
+        },
+        {
+          "line": "Box 1 Ordinary business income",
+          "value": "7396"
+        },
+        {
+          "line": "Box 14 code",
+          "value": "A"
+        },
+        {
+          "line": "Box 14 Self-employment earnings",
+          "value": "7396"
+        },
+        {
+          "line": "Box 19 code",
+          "value": "A"
+        },
+        {
+          "line": "Box 19 Distributions",
+          "value": "11000"
+        },
+        {
+          "line": "L Beginning capital",
+          "value": "78368"
+        },
+        {
+          "line": "L Current year net income",
+          "value": "7396"
+        },
+        {
+          "line": "L Withdrawals and distributions",
+          "value": "11000"
+        },
+        {
+          "line": "L Ending capital",
+          "value": "74763"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Part I C IRS center",
+          "reason": "The IRS filing center is not in the profile."
+        },
+        {
+          "line": "Partner address",
+          "reason": "Partner street, city, and ZIP are not in the client profile."
+        },
+        {
+          "line": "G General or limited partner",
+          "reason": "Member-manager versus member is not in the profile."
+        },
+        {
+          "line": "H1 Domestic or foreign partner",
+          "reason": "Domestic or foreign status is not in the profile."
+        },
+        {
+          "line": "D Publicly traded partnership",
+          "reason": "This is not a publicly traded partnership."
+        },
+        {
+          "line": "I2 Retirement plan",
+          "reason": "The profile does not say the partner is a retirement plan."
+        },
+        {
+          "line": "K1 Liabilities",
+          "reason": "No partner share of liabilities is in the data."
+        },
+        {
+          "line": "Capital account method",
+          "reason": "The figures are QuickBooks book capital. Tax basis, 704(b), or other is not stated, so the method box stays blank."
+        },
+        {
+          "line": "L Capital contributed",
+          "reason": "No capital contribution is in the sheet."
+        },
+        {
+          "line": "L Other increase or decrease",
+          "reason": "No other capital change is in the sheet."
+        },
+        {
+          "line": "M Built-in gain",
+          "reason": "No built-in gain statement is in the data."
+        },
+        {
+          "line": "N Section 704(c)",
+          "reason": "No section 704(c) amount is in the data."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Box 14",
+          "reason": "Code A is net earnings from self-employment. The amount equals box 1."
+        },
+        {
+          "line": "Box 19",
+          "reason": "Code A is cash and marketable securities."
+        },
+        {
+          "line": "Capital dollar",
+          "reason": "The stored ending capital is $1 away from beginning plus income minus the distribution. The stored ending is filled."
+        }
+      ],
+      "problems": [],
+      "filledCount": 20,
+      "totalCount": 32
+    },
+    "k1-betty": {
+      "file": "f1065sk1_betty_doe.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Partnership EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "Partnership name and address",
+          "value": "Purple Hat Demo LLC\n750 Jefferson Ave\nMiami Beach, FL 33139"
+        },
+        {
+          "line": "Partner SSN",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "Partner name",
+          "value": "Betty Doe"
+        },
+        {
+          "line": "I1 Type of entity",
+          "value": "Individual"
+        },
+        {
+          "line": "J Profit, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Profit, ending",
+          "value": "50"
+        },
+        {
+          "line": "J Loss, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Loss, ending",
+          "value": "50"
+        },
+        {
+          "line": "J Capital, beginning",
+          "value": "50"
+        },
+        {
+          "line": "J Capital, ending",
+          "value": "50"
+        },
+        {
+          "line": "Box 1 Ordinary business income",
+          "value": "7395"
+        },
+        {
+          "line": "Box 14 code",
+          "value": "A"
+        },
+        {
+          "line": "Box 14 Self-employment earnings",
+          "value": "7395"
+        },
+        {
+          "line": "Box 19 code",
+          "value": "A"
+        },
+        {
+          "line": "Box 19 Distributions",
+          "value": "11000"
+        },
+        {
+          "line": "L Beginning capital",
+          "value": "78367"
+        },
+        {
+          "line": "L Current year net income",
+          "value": "7395"
+        },
+        {
+          "line": "L Withdrawals and distributions",
+          "value": "11000"
+        },
+        {
+          "line": "L Ending capital",
+          "value": "74763"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Part I C IRS center",
+          "reason": "The IRS filing center is not in the profile."
+        },
+        {
+          "line": "Partner address",
+          "reason": "Partner street, city, and ZIP are not in the client profile."
+        },
+        {
+          "line": "G General or limited partner",
+          "reason": "Member-manager versus member is not in the profile."
+        },
+        {
+          "line": "H1 Domestic or foreign partner",
+          "reason": "Domestic or foreign status is not in the profile."
+        },
+        {
+          "line": "D Publicly traded partnership",
+          "reason": "This is not a publicly traded partnership."
+        },
+        {
+          "line": "I2 Retirement plan",
+          "reason": "The profile does not say the partner is a retirement plan."
+        },
+        {
+          "line": "K1 Liabilities",
+          "reason": "No partner share of liabilities is in the data."
+        },
+        {
+          "line": "Capital account method",
+          "reason": "The figures are QuickBooks book capital. Tax basis, 704(b), or other is not stated, so the method box stays blank."
+        },
+        {
+          "line": "L Capital contributed",
+          "reason": "No capital contribution is in the sheet."
+        },
+        {
+          "line": "L Other increase or decrease",
+          "reason": "No other capital change is in the sheet."
+        },
+        {
+          "line": "M Built-in gain",
+          "reason": "No built-in gain statement is in the data."
+        },
+        {
+          "line": "N Section 704(c)",
+          "reason": "No section 704(c) amount is in the data."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Box 14",
+          "reason": "Code A is net earnings from self-employment. The amount equals box 1."
+        },
+        {
+          "line": "Box 19",
+          "reason": "Code A is cash and marketable securities."
+        },
+        {
+          "line": "Capital dollar",
+          "reason": "The stored ending capital is $1 away from beginning plus income minus the distribution. The stored ending is filled."
+        }
+      ],
+      "problems": [],
+      "filledCount": 20,
+      "totalCount": 32
+    },
+    "b1": {
+      "file": "f1065sb1_filled.pdf",
+      "yearLabel": "2026 IRS form",
+      "filled": [
+        {
+          "line": "Name of partnership",
+          "value": "Purple Hat Demo LLC"
+        },
+        {
+          "line": "EIN",
+          "value": "00-0000000"
+        },
+        {
+          "line": "Part II John Doe",
+          "value": "John Doe"
+        },
+        {
+          "line": "Part II John Doe identifying number",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "Part II John Doe percentage",
+          "value": "50"
+        },
+        {
+          "line": "Part II Betty Doe",
+          "value": "Betty Doe"
+        },
+        {
+          "line": "Part II Betty Doe identifying number",
+          "value": "000-00-0000"
+        },
+        {
+          "line": "Part II Betty Doe percentage",
+          "value": "50"
+        }
+      ],
+      "blank": [
+        {
+          "line": "Part II John Doe country of citizenship",
+          "reason": "Country of citizenship is not in the profile."
+        },
+        {
+          "line": "Part II Betty Doe country of citizenship",
+          "reason": "Country of citizenship is not in the profile."
+        }
+      ],
+      "notes": [
+        {
+          "line": "Part I",
+          "reason": "Part I is for entities. Question 2a is No, so Part I is blank."
+        }
+      ],
+      "problems": [],
+      "filledCount": 8,
+      "totalCount": 10
+    }
+  }
+}

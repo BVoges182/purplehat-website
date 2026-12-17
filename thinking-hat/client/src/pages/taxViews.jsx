@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui";
 import { TaxPill, statusTone } from "./taxPills";
 
@@ -128,7 +128,61 @@ function Signoff({ review, busy, onToggle }) {
   );
 }
 
-export function FormsView({ engagement, busy, onOpenDoc, onSignoff }) {
+function PdfPanel({ form, busy, onOpenPdf, onDownload, onRegenerate }) {
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState("");
+  const pdf = form.pdf;
+  const openRef = useRef(onOpenPdf);
+  openRef.current = onOpenPdf;
+  useEffect(() => {
+    if (!pdf?.ready) {
+      setUrl("");
+      setFailed("");
+      return undefined;
+    }
+    let alive = true;
+    let objectUrl = "";
+    setFailed("");
+    openRef.current(form.key).then((blob) => {
+      if (!alive) return;
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+    }).catch((error) => {
+      if (alive) setFailed(error.message || "Could not open the PDF.");
+    });
+    return () => {
+      alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [form.key, pdf?.ready, pdf?.linesFilled]);
+  return (
+    <div>
+      <p className="tax-muted">{pdf.yearLabel}. Lines filled: {pdf.linesFilled} of {pdf.linesTotal}.</p>
+      <div className="tax-pdf-actions">
+        <Button type="button" variant="secondary" disabled={!pdf.ready} onClick={() => onDownload(form.key, `${form.key}.pdf`)}>Download</Button>
+        <Button type="button" variant="secondary" disabled={busy} onClick={() => onRegenerate(form.key)}>Regenerate</Button>
+      </div>
+      {failed ? <p className="tax-flag">{failed}</p> : null}
+      {url ? <iframe className="tax-pdf-frame" title={form.name} src={url} /> : null}
+      <div className="tax-pdf-report">
+        {pdf.problems?.map((item) => (
+          <p key={item.line} className="tax-mismatch">{item.line}. {item.detail}</p>
+        ))}
+        {pdf.filled?.map((item) => (
+          <p key={`${item.line}-${item.value}`} className="tax-muted">{item.line}: {item.value}</p>
+        ))}
+        {pdf.blank?.map((item) => (
+          <p key={item.line} className="tax-muted">{item.line}. Blank. {item.reason}</p>
+        ))}
+        {pdf.notes?.map((item) => (
+          <p key={item.line} className="tax-note">{item.line}. {item.reason}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function FormsView({ engagement, busy, onOpenDoc, onSignoff, onOpenPdf, onDownload, onRegenerate }) {
   const [key, setKey] = useState(engagement.forms[0]?.key || "");
   const form = engagement.forms.find((item) => item.key === key) || engagement.forms[0];
   if (!form) return null;
@@ -169,8 +223,14 @@ export function FormsView({ engagement, busy, onOpenDoc, onSignoff }) {
           <h2>{form.name}</h2>
           <p className="tax-muted">{form.who}. Due {form.dueLabel}. {form.status}.</p>
           {form.waiting ? <p className="tax-flag">{form.waiting}</p> : null}
-          {form.lines.length ? <FigureTable columns={form.columns} rows={form.lines} /> : null}
-          {form.note ? <p className="tax-note">{form.note}</p> : null}
+          {form.pdf ? (
+            <PdfPanel form={form} busy={busy} onOpenPdf={onOpenPdf} onDownload={onDownload} onRegenerate={onRegenerate} />
+          ) : (
+            <>
+              {form.lines.length ? <FigureTable columns={form.columns} rows={form.lines} /> : null}
+              {form.note ? <p className="tax-note">{form.note}</p> : null}
+            </>
+          )}
           <h3>Sign-off</h3>
           <p className="tax-muted">Performed by Ben, then reviewed by Moné, then Drake.</p>
           <Signoff review={form.review} busy={busy} onToggle={(slot, ticked) => onSignoff(form.key, slot, ticked)} />

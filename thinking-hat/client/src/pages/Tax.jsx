@@ -315,7 +315,15 @@ export default function Tax() {
           ) : null}
           {!loading && engagement && computation && !engagement.comparison ? <Plain title="Tax computation" text="No tax computation is stored for this client yet." /> : null}
           {!loading && engagement && forms && engagement.forms.length ? (
-            <FormsView engagement={engagement} busy={busy} onOpenDoc={openDoc} onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked, engagement.id))} />
+            <FormsView
+              engagement={engagement}
+              busy={busy}
+              onOpenDoc={openDoc}
+              onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked, engagement.id))}
+              onOpenPdf={(key) => api.taxFormPdf(key, engagement.id)}
+              onDownload={(key, filename) => api.taxFormDownload(key, engagement.id, filename).catch((err) => setError(err.message || "Could not download that PDF."))}
+              onRegenerate={(key) => run(() => api.taxFormRegenerate(key, engagement.id))}
+            />
           ) : null}
           {!loading && engagement && forms && !engagement.forms.length ? <Plain title="Forms" text="No forms are stored for this client yet." /> : null}
           {!loading && engagement && (emails || messages) ? (

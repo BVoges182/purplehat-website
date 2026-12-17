@@ -225,6 +225,12 @@ export function taxForms() {
       ["Capital, beginning", 78367],
       ["Capital, ending", 74763],
     ])),
+    form("b1", "Schedule B-1", shared, due1065, "draft", [], {
+      note: "Attached because each member owns 50% of profit, loss, and capital.",
+    }),
+    form("fl-f1065", "Florida F-1065", shared, due1065, "draft", [], {
+      note: "The official Florida blank could not be downloaded, so this form is not generated.",
+    }),
     form("sch-b", "Schedule B", shared, due1065, "draft", formLines([
       ["Gross receipts", 694110],
       ["Cost of goods sold", 454030],

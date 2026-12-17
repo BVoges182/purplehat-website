@@ -31,6 +31,8 @@ import {
   previewCompareImport,
   saveCompareAmounts,
 } from "./taxCompare.js";
+import { PDFDocument } from "pdf-lib";
+import { fillPurpleReturn, pdfViewFor } from "./taxFormFill.js";
 
 function openTemp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-tax-"));
@@ -632,6 +634,34 @@ test("three computations stay on the selected return and the demo client cannot 
     assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
   } finally {
     database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("filled Form 1065 and K-1s keep the Per Grok income", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "finteam-1065-"));
+  try {
+    const report = await fillPurpleReturn(dir);
+    assert.equal(report.ordinaryIncome, 14791);
+    const read = async (name, field) => {
+      const pdf = await PDFDocument.load(fs.readFileSync(path.join(dir, name)), { ignoreEncryption: true });
+      return pdf.getForm().getTextField(field).getText();
+    };
+    const line23 = "topmostSubform[0].Page1[0].f1_45[0]";
+    const box1 = "topmostSubform[0].Page1[0].RightCol[0].RightCol1[0].f1_34[0]";
+    assert.equal(await read("f1065_filled.pdf", line23), "14791");
+    assert.equal(await read("f1065_filled.pdf", "topmostSubform[0].Page1[0].f1_19[0]"), "720000");
+    assert.equal(await read("f1065_filled.pdf", "topmostSubform[0].Page1[0].f1_44[0]"), "270209");
+    assert.equal(await read("f1065sk1_john_doe.pdf", box1), "7396");
+    assert.equal(await read("f1065sk1_betty_doe.pdf", box1), "7395");
+    const raw = fs.readFileSync(path.join(dir, "f1065_filled.pdf"));
+    assert.equal(raw.includes(Buffer.from("/XFA")), false);
+    assert.equal(pdfViewFor("1099nec", report.forms), null);
+    const waiting = pdfViewFor("fl-f1065", report.forms);
+    assert.equal(waiting.status, "Not generated");
+    assert.match(waiting.pdf.blank[0].reason, /floridarevenue/);
+    assert.equal(report.forms["1065"].filledCount > 0, true);
+  } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

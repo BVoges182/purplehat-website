@@ -401,6 +401,31 @@
   min-width: 0;
 }
 
+.tax-pdf-frame {
+  display: block;
+  width: 100%;
+  height: 720px;
+  border: 1px solid var(--hairline);
+  background: #fff;
+}
+
+.tax-pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.tax-pdf-report {
+  max-height: 220px;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.tax-mismatch {
+  color: #9B2C2C;
+}
+
 
 
 .tax-need {
