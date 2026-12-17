@@ -5,12 +5,15 @@ import multer from "multer";
 import db, { localDate, nowIso, uploadsDir } from "./db.js";
 import {
   attachUpload,
+  loadFirm,
   loadTaxForActor,
   rebuildReminder,
   recordTaxEvent,
   saveEmailDraft,
+  saveTaxClient,
   seedTaxDemoOn,
   sendEmailDraft,
+  setEngagementStage,
   setFilingStatus,
   setFormSignoff,
   setItemReminder,
@@ -34,12 +37,15 @@ export function seedTaxDemo() {
   return seedTaxDemoOn(db);
 }
 
-function actorFrom(user) {
+function actorFrom(user, req) {
+  const raw = req?.body?.engagementId ?? req?.query?.engagement;
+  const engagementId = Number(raw);
   return {
     id: Number(user.id),
     role: user.role,
     name: user.name || user.business_name || "",
     business_name: user.business_name || "",
+    engagementId: Number.isInteger(engagementId) && engagementId > 0 ? engagementId : null,
   };
 }
 
@@ -54,11 +60,13 @@ function sendTax(res, outcome) {
     res.status(outcome.status || 400).json({ error: outcome.error });
     return;
   }
-  res.status(outcome.status || 200).json({
+  const body = {
     role: outcome.role,
     engagement: outcome.engagement,
     message: outcome.message || "",
-  });
+  };
+  if (outcome.firm) body.firm = outcome.firm;
+  res.status(outcome.status || 200).json(body);
 }
 
 function safeOriginalName(name) {
@@ -155,13 +163,39 @@ const CONTENT_TYPES = {
 
 export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
   app.get("/api/tax", requireAuth, (req, res) => {
-    const actor = actorFrom(req.user);
+    const actor = actorFrom(req.user, req);
+    const engagementId = actor.role === "admin" ? Number(req.query.engagement) || null : null;
     res.setHeader("Cache-Control", "no-store");
-    res.json({ role: actor.role, engagement: loadTaxForActor(db, actor), message: "" });
+    const body = { role: actor.role, engagement: loadTaxForActor(db, actor, engagementId), message: "" };
+    if (actor.role === "admin") body.firm = loadFirm(db);
+    res.json(body);
+  });
+
+  app.post("/api/tax/clients", requireAuth, requireAdmin, (req, res) => {
+    const outcome = saveTaxClient(db, { actor: actorFrom(req.user, req), body: req.body });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/clients/:id", requireAuth, requireAdmin, (req, res) => {
+    const outcome = saveTaxClient(db, {
+      actor: actorFrom(req.user, req),
+      clientId: Number(req.params.id),
+      body: req.body,
+    });
+    sendTax(res, { ...outcome, role: "admin" });
+  });
+
+  app.patch("/api/tax/stage", requireAuth, requireAdmin, (req, res) => {
+    const outcome = setEngagementStage(db, {
+      actor: actorFrom(req.user, req),
+      stage: req.body?.stage,
+      reset: Boolean(req.body?.reset),
+    });
+    sendTax(res, { ...outcome, role: "admin" });
   });
 
   app.get("/api/tax/documents/:key", requireAuth, (req, res) => {
-    const outcome = taxDocumentFor(db, actorFrom(req.user), String(req.params.key || ""));
+    const outcome = taxDocumentFor(db, actorFrom(req.user, req), String(req.params.key || ""));
     if (outcome.error) {
       res.status(outcome.status || 404).json({ error: outcome.error });
       return;
@@ -172,7 +206,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.patch("/api/tax/items/:id", requireAuth, requireAdmin, (req, res) => {
     const outcome = setItemTicked(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       itemId: Number(req.params.id),
       ticked: Boolean(req.body?.ticked),
       today: localDate(),
@@ -185,7 +219,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
       res.status(400).json({ error: "Choose a file to upload." });
       return;
     }
-    const outcome = saveFiles(actorFrom(req.user), [req.file], Number(req.params.id));
+    const outcome = saveFiles(actorFrom(req.user, req), [req.file], Number(req.params.id));
     sendTax(res, { ...outcome, role: req.user.role });
   });
 
@@ -195,13 +229,13 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
       res.status(400).json({ error: "Choose a file to upload." });
       return;
     }
-    const outcome = saveFiles(actorFrom(req.user), files, null);
+    const outcome = saveFiles(actorFrom(req.user, req), files, null);
     sendTax(res, { ...outcome, role: req.user.role });
   });
 
   app.patch("/api/tax/items/:id/status", requireAuth, requireAdmin, (req, res) => {
     const outcome = setItemStatus(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       itemId: Number(req.params.id),
       status: req.body?.status,
       reset: Boolean(req.body?.reset),
@@ -212,7 +246,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.patch("/api/tax/items/:id/review", requireAuth, requireAdmin, (req, res) => {
     const outcome = setItemReview(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       itemId: Number(req.params.id),
       slot: req.body?.slot,
       ticked: Boolean(req.body?.ticked),
@@ -223,7 +257,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.patch("/api/tax/items/:id/reminder", requireAuth, requireAdmin, (req, res) => {
     const outcome = setItemReminder(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       itemId: Number(req.params.id),
       include: Boolean(req.body?.include),
     });
@@ -232,7 +266,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.patch("/api/tax/filings/:id/status", requireAuth, requireAdmin, (req, res) => {
     const outcome = setFilingStatus(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       filingId: Number(req.params.id),
       status: req.body?.status,
       reset: Boolean(req.body?.reset),
@@ -241,13 +275,13 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
   });
 
   app.post("/api/tax/reminder", requireAuth, requireAdmin, (req, res) => {
-    const outcome = rebuildReminder(db, { actor: actorFrom(req.user) });
+    const outcome = rebuildReminder(db, { actor: actorFrom(req.user, req) });
     sendTax(res, { ...outcome, role: "admin" });
   });
 
   app.patch("/api/tax/emails/:key", requireAuth, requireAdmin, (req, res) => {
     const outcome = saveEmailDraft(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       emailKey: req.params.key,
       body: req.body?.body,
     });
@@ -256,7 +290,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.post("/api/tax/emails/:key/send", requireAuth, requireAdmin, (req, res) => {
     const outcome = sendEmailDraft(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       emailKey: req.params.key,
       body: req.body?.body,
       today: localDate(),
@@ -266,7 +300,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.patch("/api/tax/forms/:key/signoff", requireAuth, requireAdmin, (req, res) => {
     const outcome = setFormSignoff(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       formKey: req.params.key,
       slot: req.body?.slot,
       ticked: Boolean(req.body?.ticked),
@@ -277,7 +311,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.post("/api/tax/items/:id/remind", requireAuth, requireAdmin, (req, res) => {
     const outcome = recordTaxEvent(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       kind: "remind",
       itemId: Number(req.params.id),
       today: nowIso(),
@@ -287,7 +321,7 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
 
   app.post("/api/tax/update-email", requireAuth, requireAdmin, (req, res) => {
     const outcome = recordTaxEvent(db, {
-      actor: actorFrom(req.user),
+      actor: actorFrom(req.user, req),
       kind: "update-email",
       itemId: null,
       today: nowIso(),
@@ -301,10 +335,10 @@ export function registerTaxRoutes(app, { requireAuth, requireAdmin }) {
       res.status(404).json({ error: "That file was not found." });
       return;
     }
-    const actor = actorFrom(req.user);
+    const actor = actorFrom(req.user, req);
     const engagement = db.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(row.engagement_id);
     const allowed = actor.role === "admin"
-      ? loadTaxForActor(db, actor)?.id === Number(row.engagement_id)
+      ? Boolean(engagement)
       : engagement && Number(engagement.user_id) === actor.id;
     if (!allowed) {
       res.status(404).json({ error: "That file was not found." });

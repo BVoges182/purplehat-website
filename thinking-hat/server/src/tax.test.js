@@ -8,11 +8,14 @@ import { documentByKey, taxDocuments } from "./taxContent.js";
 import {
   attachUpload,
   collectStrings,
+  loadFirm,
   loadTaxForActor,
   rebuildReminder,
   saveEmailDraft,
+  saveTaxClient,
   seedTaxDemoOn,
   sendEmailDraft,
+  setEngagementStage,
   setFormSignoff,
   setItemReview,
   setItemStatus,
@@ -56,7 +59,8 @@ test("demo pack matches the 18 JAN 2027 snapshot and never names another ledger"
     assert.equal(seedTaxDemoOn(database), id);
     const hash = database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash;
     assert.equal(hash, "hash-stay");
-    assert.equal(database.prepare("SELECT COUNT(*) AS n FROM tax_items").get().n, 28);
+    assert.equal(database.prepare("SELECT COUNT(*) AS n FROM tax_items WHERE engagement_id = ?").get(id).n, 28);
+    assert.equal(database.prepare("SELECT COUNT(*) AS n FROM tax_items").get().n, 73);
 
     const pack = loadTaxForActor(database, { id: 6, role: "client" });
     assert.equal(pack.entityName, "Purple Hat Demo LLC");
@@ -188,6 +192,7 @@ test("status, review order, reminder draft, and documents stay on this demo retu
     const reset = setItemStatus(database, { actor: admin, itemId: loan.id, reset: true, today: "2027-01-18" });
     assert.equal(reset.engagement.requests.items.find((item) => item.id === loan.id).status, "Collecting");
 
+    setItemReview(database, { actor: admin, itemId: pnl.id, slot: "ben", ticked: false, stamp: "2027-01-18T08:00" });
     const early = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "mone", ticked: true, stamp: "2027-01-18T09:00" });
     assert.equal(early.status, 400);
     const ben = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "ben", ticked: true, stamp: "2027-01-18T09:00" });
@@ -222,6 +227,119 @@ test("status, review order, reminder draft, and documents stay on this demo retu
     assert.equal(clientPack.computation, null);
     assert.equal(clientPack.requests.items.find((item) => item.sheetNo === 13).status, "Waiting on client");
     assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
+  } finally {
+    database.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("firm dashboard is live across three clients and a client cannot see the others", () => {
+  const { database, dir } = openTemp();
+  try {
+    seedDemo(database);
+    const firm = loadFirm(database);
+    assert.equal(firm.clients.length, 3);
+    assert.equal(firm.tiles.clients.detail, "All active for 2026");
+    assert.equal(firm.tiles.returns.count, 6);
+    assert.equal(firm.tiles.returns.detail, "1 x 1065, 1 x 1120-S, 4 x 1040");
+    assert.equal(firm.tiles.items.done, 46);
+    assert.equal(firm.tiles.items.total, 73);
+    assert.equal(firm.tiles.items.percent, 63);
+    assert.equal(firm.tiles.inReview.count, 1);
+    assert.equal(firm.tiles.inReview.detail, "Lena Hart Consulting");
+    assert.equal(firm.tiles.filed.count, 0);
+    assert.equal(firm.tiles.overdue.count, 3);
+    const purple = firm.clients.find((client) => client.clientKey === "purple-hat");
+    const sea = firm.clients.find((client) => client.clientKey === "seabreeze");
+    const lena = firm.clients.find((client) => client.clientKey === "lena-hart");
+    assert.equal(purple.progress.received, 14);
+    assert.equal(purple.progress.total, 28);
+    assert.equal(purple.progress.percent, 50);
+    assert.equal(purple.reviews.ben, 14);
+    assert.equal(purple.reviews.mone, 6);
+    assert.equal(purple.reviews.drake, 3);
+    assert.equal(purple.overdue, 2);
+    assert.equal(purple.stage, 3);
+    assert.equal(sea.progress.received, 15);
+    assert.equal(sea.progress.total, 25);
+    assert.equal(sea.stage, 4);
+    assert.equal(sea.overdue, 1);
+    assert.equal(sea.reviews.ben, 12);
+    assert.equal(sea.reviews.mone, 10);
+    assert.equal(sea.reviews.drake, 7);
+    assert.equal(sea.nextDue.date, "15 MAR 2027");
+    assert.equal(lena.progress.received, 17);
+    assert.equal(lena.stage, 7);
+    assert.equal(lena.overdue, 0);
+    assert.equal(lena.reviews.ben, 17);
+    assert.equal(lena.reviews.mone, 15);
+    assert.equal(lena.reviews.drake, 9);
+    assert.equal(lena.nextDue.date, "15 APR 2027");
+    assert.equal(firm.stages.find((stage) => stage.n === 3).clients.join(","), "Purple Hat");
+    assert.equal(firm.stages.find((stage) => stage.n === 4).clients.join(","), "Seabreeze");
+    assert.equal(firm.stages.find((stage) => stage.n === 7).clients.join(","), "Lena");
+
+    const client = loadTaxForActor(database, { id: 6, role: "client" });
+    const clientText = collectStrings(client).join("\n");
+    assert.equal(clientText.includes("Seabreeze"), false);
+    assert.equal(clientText.includes("Lena Hart"), false);
+    assert.equal(client.computation, null);
+
+    const admin = { id: 2, role: "admin", name: "Purple Hat" };
+    const opened = loadTaxForActor(database, admin, sea.id);
+    assert.equal(opened.entityName, "Seabreeze Marine Services Inc.");
+    assert.equal(opened.computation, null);
+    assert.equal(opened.forms.length, 0);
+    const afterOpen = loadFirm(database);
+    assert.equal(afterOpen.tiles.returns.count, 6);
+    assert.equal(afterOpen.tiles.returns.detail, "1 x 1065, 1 x 1120-S, 4 x 1040");
+    const loan = loadTaxForActor(database, admin).requests.items.find((item) => item.sheetNo === 13);
+    const marked = setItemStatus(database, { actor: admin, itemId: loan.id, status: "Not applicable", today: "2027-01-18" });
+    assert.equal(marked.firm.clients.find((row) => row.clientKey === "purple-hat").progress.total, 27);
+    assert.equal(marked.engagement.progress.total, 27);
+    assert.equal(marked.engagement.progress.received, 14);
+
+    const kept = setEngagementStage(database, { actor: { ...admin, engagementId: sea.id }, stage: 6 });
+    assert.equal(kept.engagement.stage, 6);
+    assert.equal(kept.engagement.stageManual, true);
+    const reset = setEngagementStage(database, { actor: { ...admin, engagementId: sea.id }, reset: true });
+    assert.equal(reset.engagement.stage, 3);
+    assert.equal(reset.engagement.stageManual, false);
+
+    const created = saveTaxClient(database, {
+      actor: admin,
+      body: {
+        legalName: "Harbour Test LLC",
+        entityType: "Partnership",
+        state: "Florida",
+        taxYear: 2026,
+        contact: "Alex Example",
+        contactEmail: "alex@example.com",
+        accountingSystem: "Xero",
+        members: [{ name: "Alex Example", role: "Member", share: "100%" }],
+        returns: ["1065", "1040"],
+      },
+    });
+    assert.equal(created.status, 200);
+    assert.equal(created.engagement.accountingSystem, "QuickBooks");
+    const before = created.engagement.requests.total + created.engagement.existing.total;
+    const dropped = saveTaxClient(database, {
+      actor: admin,
+      clientId: created.engagement.id,
+      body: {
+        legalName: "Harbour Test LLC",
+        entityType: "Partnership",
+        state: "Florida",
+        taxYear: 2026,
+        members: [{ name: "Alex Example", role: "Member", share: "100%" }],
+        returns: ["1065"],
+      },
+    });
+    const after = dropped.engagement.requests.total + dropped.engagement.existing.total;
+    assert.equal(after < before, true);
+    assert.equal(dropped.firm.clients.some((row) => row.name === "Harbour Test LLC"), true);
+    assert.equal(database.prepare("SELECT password_hash FROM users WHERE id = 6").get().password_hash, "hash-stay");
+    assert.equal(database.prepare("SELECT COUNT(*) AS n FROM users").get().n, 3);
   } finally {
     database.close();
     fs.rmSync(dir, { recursive: true, force: true });

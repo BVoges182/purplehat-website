@@ -18,22 +18,35 @@ import {
   taxComputation,
   taxForms,
 } from "./taxContent.js";
+import {
+  CHECKLIST_CATALOG,
+  ENTITY_TYPES,
+  PURPLE_GROUPS,
+  PURPLE_REVIEW_DEPTH,
+  automaticStage,
+  extraClients,
+  isApplicableRow,
+  normaliseClientInput,
+  returnBreakdown,
+  returnCodeForFiling,
+  templateLines,
+} from "./taxFirm.js";
 
 export const TAX_YEAR = 2026;
 export const AS_OF = "2027-01-18";
 export const DEMO_EMAIL = "demo@purplehat.fun";
 
 export const STAGES = [
-  { n: 1, label: "Engagement" },
-  { n: 2, label: "Information requested" },
-  { n: 3, label: "Partly received" },
-  { n: 4, label: "Waiting on you" },
-  { n: 5, label: "All information received" },
-  { n: 6, label: "Preparing" },
-  { n: 7, label: "In review" },
-  { n: 8, label: "Ready to sign" },
-  { n: 9, label: "Filed" },
-  { n: 10, label: "Complete" },
+  { n: 1, label: "Engagement", firm: "Engagement" },
+  { n: 2, label: "Information requested", firm: "Information requested" },
+  { n: 3, label: "Partly received", firm: "Partly received" },
+  { n: 4, label: "Waiting on you", firm: "Waiting on client" },
+  { n: 5, label: "All information received", firm: "All received" },
+  { n: 6, label: "Preparing", firm: "Preparing" },
+  { n: 7, label: "In review", firm: "In review" },
+  { n: 8, label: "Ready to sign", firm: "Ready to sign" },
+  { n: 9, label: "Filed", firm: "Filed" },
+  { n: 10, label: "Complete", firm: "Complete" },
 ];
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -415,6 +428,22 @@ export function ensureTaxTables(database) {
   addColumn(database, "tax_filings", "status_manual", "INTEGER NOT NULL DEFAULT 0");
   addColumn(database, "tax_filings", "status_base", "TEXT NOT NULL DEFAULT ''");
   addColumn(database, "tax_filings", "tone_base", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_filings", "return_code", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_items", "checklist_group", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "client_key", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "short_name", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "trading_name", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "city", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "ein", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "contact_name", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "contact_email", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "accounting_system", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "preparer", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "description", "TEXT NOT NULL DEFAULT ''");
+  addColumn(database, "tax_engagements", "returns_json", "TEXT NOT NULL DEFAULT '[]'");
+  addColumn(database, "tax_engagements", "chips_json", "TEXT NOT NULL DEFAULT '[]'");
+  addColumn(database, "tax_engagements", "stage_manual", "INTEGER NOT NULL DEFAULT 0");
+  addColumn(database, "tax_engagements", "active", "INTEGER NOT NULL DEFAULT 1");
 }
 
 function addColumn(database, table, column, definition) {
@@ -445,20 +474,27 @@ export function seedTaxDemoOn(database) {
   const existing = database.prepare(
     "SELECT id FROM tax_engagements WHERE user_id = ? AND tax_year = ?",
   ).get(userId, TAX_YEAR);
+  let id;
   if (existing) {
-    backfillTaxWorkflow(database, Number(existing.id));
-    return Number(existing.id);
+    id = Number(existing.id);
+  } else {
+    database.exec("BEGIN");
+    try {
+      id = insertTaxDemo(database, userId);
+      database.exec("COMMIT");
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
   }
-  database.exec("BEGIN");
-  try {
-    const id = insertTaxDemo(database, userId);
-    backfillTaxWorkflow(database, id);
-    database.exec("COMMIT");
-    return id;
-  } catch (error) {
-    database.exec("ROLLBACK");
-    throw error;
+  backfillPurpleProfile(database, id);
+  ensureExtraClients(database);
+  for (const row of database.prepare("SELECT id FROM tax_engagements").all()) {
+    backfillTaxWorkflow(database, Number(row.id));
+    seedReviewDepth(database, Number(row.id));
+    syncAutomaticStage(database, Number(row.id));
   }
+  return id;
 }
 
 const SOURCE_LABELS = {
@@ -474,10 +510,194 @@ const SOURCE_LABELS = {
   10: "FinTeam files",
 };
 
+function backfillPurpleProfile(database, engagementId) {
+  const row = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(engagementId);
+  if (!row || row.client_key) return;
+  database.prepare(`
+    UPDATE tax_engagements
+    SET client_key = 'purple-hat',
+        short_name = 'Purple Hat',
+        trading_name = 'Purple Hat Demo LLC',
+        city = 'Miami Beach, FL 33139',
+        ein = 'Dummy',
+        contact_name = 'John Doe',
+        contact_email = ?,
+        accounting_system = 'QuickBooks',
+        preparer = 'Ben, Moné, Drake',
+        description = 'Partnership - Florida online retailer',
+        returns_json = ?,
+        chips_json = ?,
+        active = 1
+    WHERE id = ? AND client_key = ''
+  `).run(
+    DEMO_EMAIL,
+    JSON.stringify(["1065", "k1", "1040", "state"]),
+    JSON.stringify(["1065", "K-1 x2", "1040 x2", "FL filings"]),
+    engagementId,
+  );
+}
+
+function ensureExtraClients(database) {
+  for (const spec of extraClients()) {
+    const found = database.prepare("SELECT id FROM tax_engagements WHERE client_key = ?").get(spec.clientKey);
+    if (found) continue;
+    insertClientSpec(database, spec);
+  }
+}
+
+function insertClientSpec(database, spec) {
+  const created = database.prepare(`
+    INSERT INTO tax_engagements (
+      user_id, tax_year, entity_name, entity_type, region, members_json,
+      stage, stage_count, as_of, portal_name, greeting_lead, greeting_emphasis,
+      lede, privacy_note, client_tiles_json, client_key, short_name, trading_name,
+      city, ein, contact_name, contact_email, accounting_system, preparer,
+      description, returns_json, chips_json, stage_manual, active
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `).run(
+    spec.userId,
+    TAX_YEAR,
+    spec.legalName,
+    spec.entityType,
+    spec.state,
+    JSON.stringify(spec.members),
+    spec.stage,
+    STAGES.length,
+    AS_OF,
+    spec.portalName,
+    spec.greetingLead,
+    spec.greetingEmphasis,
+    spec.lede,
+    PRIVACY_NOTE,
+    JSON.stringify(spec.tiles),
+    spec.clientKey,
+    spec.shortName,
+    spec.tradingName,
+    spec.city,
+    spec.ein,
+    spec.contact,
+    spec.contactEmail,
+    spec.accountingSystem,
+    spec.preparer,
+    spec.description,
+    JSON.stringify(spec.returns),
+    JSON.stringify(spec.chips),
+    spec.stageManual ? 1 : 0,
+  );
+  const engagementId = Number(created.lastInsertRowid);
+  insertFilings(database, engagementId, spec.filings);
+  insertItems(database, engagementId, spec.items);
+  insertActivities(database, engagementId, spec.activities);
+  applyStoredReviews(database, engagementId, spec.items);
+  const toName = spec.members.map((member) => member.name).join(" and ") || spec.legalName;
+  database.prepare(`
+    INSERT INTO tax_emails (
+      engagement_id, email_key, sent_on, direction, status, from_name, to_name, subject, body, attachments_json, body_edited
+    ) VALUES (?, 'batch-reminder', '', 'Sent', 'draft', 'FinTeam', ?, ?, ?, '[]', 0)
+  `).run(
+    engagementId,
+    toName,
+    `Your 2026 tax return - items still needed - Dummy`,
+    `Hello ${toName},\n\nDummy - this draft lists items still needed. Nothing has been sent.\n\nKind regards,`,
+  );
+  return engagementId;
+}
+
+function insertFilings(database, engagementId, filings) {
+  const insertFiling = database.prepare(`
+    INSERT INTO tax_filings (
+      engagement_id, sort_order, filing, who, start_collecting, client_info_due,
+      file_by, due_date, status, tone, deadline_detail, info_detail, return_code
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const row of filings) {
+    insertFiling.run(
+      engagementId, row.sortOrder, row.filing, row.who, row.startCollecting, row.clientInfoDue,
+      row.fileBy, row.dueDate, row.status, row.tone, row.deadlineDetail, row.infoDetail, row.returnCode || "",
+    );
+  }
+}
+
+function insertItems(database, engagementId, items) {
+  const insertItem = database.prepare(`
+    INSERT INTO tax_items (
+      engagement_id, sheet_no, name, client_label, client_note, note_tone, needed_for,
+      source_kind, source_label, due_on, received_on, ticked, portal, portal_order,
+      highlight, bundle, short_name, checklist_group
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  for (const row of items) {
+    insertItem.run(
+      engagementId, row.sheetNo, row.name, row.clientLabel || "", row.clientNote || "", row.noteTone || "", row.neededFor,
+      row.sourceKind, row.sourceLabel, row.dueOn || "", row.receivedOn || "", row.ticked ? 1 : 0, row.portal ? 1 : 0,
+      row.portalOrder || 0, row.highlight || "", row.bundle || "", row.shortName || "", row.checklistGroup || "",
+    );
+  }
+}
+
+function insertActivities(database, engagementId, activities) {
+  const insertActivity = database.prepare(`
+    INSERT INTO tax_activities (engagement_id, sort_order, title, when_label, tone)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  for (const row of activities) insertActivity.run(engagementId, row.sortOrder, row.title, row.whenLabel, row.tone);
+}
+
+function applyStoredReviews(database, engagementId, specs) {
+  const items = database.prepare("SELECT id, sheet_no FROM tax_items WHERE engagement_id = ?").all(engagementId);
+  for (const item of items) {
+    const spec = specs.find((row) => row.sheetNo === item.sheet_no);
+    writeReviewDepth(database, item.id, spec?.reviewDepth || 0);
+  }
+}
+
+function seedReviewDepth(database, engagementId) {
+  const engagement = database.prepare("SELECT client_key FROM tax_engagements WHERE id = ?").get(engagementId);
+  if (!engagement || engagement.client_key !== "purple-hat") return;
+  const groups = database.prepare("SELECT id, sheet_no FROM tax_items WHERE engagement_id = ? AND checklist_group = ''").all(engagementId);
+  const setGroup = database.prepare("UPDATE tax_items SET checklist_group = ? WHERE id = ?");
+  for (const item of groups) {
+    if (PURPLE_GROUPS[item.sheet_no]) setGroup.run(PURPLE_GROUPS[item.sheet_no], item.id);
+  }
+  const any = database.prepare(`
+    SELECT id FROM tax_items
+    WHERE engagement_id = ? AND (review_ben_at != '' OR review_mone_at != '' OR review_drake_at != '')
+    LIMIT 1
+  `).get(engagementId);
+  if (any) return;
+  const items = database.prepare("SELECT id, sheet_no FROM tax_items WHERE engagement_id = ?").all(engagementId);
+  for (const item of items) writeReviewDepth(database, item.id, PURPLE_REVIEW_DEPTH[item.sheet_no] || 0);
+}
+
+function writeReviewDepth(database, itemId, depth) {
+  if (!depth) return;
+  const stamp = "2027-01-18T09:00";
+  const slots = ["ben", "mone", "drake"].slice(0, depth);
+  for (const slot of slots) {
+    database.prepare(`UPDATE tax_items SET review_${slot}_at = ?, review_${slot}_by = 'FinTeam' WHERE id = ? AND review_${slot}_at = ''`).run(stamp, itemId);
+  }
+}
+
+function syncAutomaticStage(database, engagementId) {
+  const engagement = database.prepare("SELECT stage_manual FROM tax_engagements WHERE id = ?").get(engagementId);
+  if (!engagement || Number(engagement.stage_manual)) return;
+  const rows = database.prepare("SELECT ticked, status_manual, status_override FROM tax_items WHERE engagement_id = ?").all(engagementId);
+  const stage = automaticStage(rows);
+  database.prepare("UPDATE tax_engagements SET stage = ? WHERE id = ?").run(stage, engagementId);
+}
+
 function backfillTaxWorkflow(database, engagementId) {
+  const engagement = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(engagementId);
   database.prepare(
     "UPDATE tax_filings SET status_base = status, tone_base = tone WHERE engagement_id = ? AND status_base = ''",
   ).run(engagementId);
+  const filings = database.prepare("SELECT id, filing, return_code FROM tax_filings WHERE engagement_id = ?").all(engagementId);
+  const setCode = database.prepare("UPDATE tax_filings SET return_code = ? WHERE id = ? AND return_code != ?");
+  for (const filing of filings) {
+    const code = returnCodeForFiling(filing.filing);
+    setCode.run(code, filing.id, code);
+  }
+  if (!engagement || engagement.client_key !== "purple-hat") return;
   const items = database.prepare("SELECT id, sheet_no FROM tax_items WHERE engagement_id = ?").all(engagementId);
   const setDoc = database.prepare("UPDATE tax_items SET doc_key = ? WHERE id = ? AND doc_key = ''");
   const setSource = database.prepare("UPDATE tax_items SET source_label = ? WHERE id = ?");
@@ -633,8 +853,9 @@ function reviewSlots(row, received) {
 
 function presentItem(row, uploads, asOf, reminderSent) {
   const ticked = Boolean(row.ticked);
-  const overdue = Boolean(row.due_on) && row.due_on < asOf && !ticked;
   const manual = Boolean(row.status_manual) && Boolean(row.status_override);
+  const status = manual ? row.status_override : automaticItemStatus(row, asOf, reminderSent);
+  const overdue = status !== "Not applicable" && Boolean(row.due_on) && row.due_on < asOf && !ticked;
   const slots = reviewSlots(row, ticked);
   return {
     id: Number(row.id),
@@ -658,9 +879,10 @@ function presentItem(row, uploads, asOf, reminderSent) {
     highlight: row.highlight,
     bundle: row.bundle,
     shortName: row.short_name,
+    checklistGroup: row.checklist_group || "",
     uploads,
     docKey: row.doc_key || "",
-    status: manual ? row.status_override : automaticItemStatus(row, asOf, reminderSent),
+    status,
     statusManual: manual,
     remindInclude: Number(row.remind_include) !== 0,
     reminderGroup: reminderGroupForSheet(row.sheet_no),
@@ -763,21 +985,48 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
     tone: row.tone,
   }));
   const tiles = JSON.parse(engagement.client_tiles_json);
-  const members = JSON.parse(engagement.members_json);
+  const members = JSON.parse(engagement.members_json).map((member) => ({
+    name: member.name,
+    share: member.share || "",
+    role: member.role || "",
+  }));
+  const stageInfo = STAGES.find((stage) => stage.n === engagement.stage);
+  const people = members.map((member) => member.name).join(" and ");
+  const shareLine = members.map((member) => String(member.share).replace("%", "")).join("/");
+  const whoLine = members.length === 1 && members[0].role
+    ? `${members[0].role} ${people}, ${members[0].share}`
+    : `Members ${people}, ${shareLine}`;
+  const purple = engagement.client_key === "purple-hat";
+  const presentedItems = items;
   return {
     id: Number(engagement.id),
     userId: Number(engagement.user_id),
+    clientKey: engagement.client_key || "",
     taxYear: engagement.tax_year,
     entityName: engagement.entity_name,
+    tradingName: engagement.trading_name || "",
     entityType: engagement.entity_type,
     region: engagement.region,
+    city: engagement.city || "",
+    ein: engagement.ein || "",
+    description: engagement.description || "",
+    contactName: engagement.contact_name || "",
+    contactEmail: engagement.contact_email || "",
+    accountingSystem: engagement.accounting_system || "QuickBooks",
+    preparer: engagement.preparer || "",
+    returns: readJson(engagement.returns_json, []),
+    chips: readJson(engagement.chips_json, []),
     members,
-    memberLine: members.map((member) => member.name).join(" and "),
-    shareLine: members.map((member) => member.share.replace("%", "")).join("/"),
+    memberLine: people,
+    shareLine,
+    whoLine,
     stage: engagement.stage,
     stageCount: engagement.stage_count,
-    stageLabel: STAGES.find((stage) => stage.n === engagement.stage)?.label || "",
-    stages: STAGES,
+    stageLabel: stageInfo?.label || "",
+    stageFirmLabel: stageInfo?.firm || "",
+    stageManual: Boolean(engagement.stage_manual),
+    stages: STAGES.map((stage) => ({ n: stage.n, label: stage.label, firm: stage.firm })),
+    progress: progressFromItems(presentedItems),
     asOf: engagement.as_of,
     asOfLabel: formatTaxDate(engagement.as_of),
     portalName: engagement.portal_name,
@@ -813,8 +1062,40 @@ export function presentEngagement(database, engagement, actor = { role: "admin" 
     itemStatuses: ITEM_STATUSES,
     filingStatuses: FILING_STATUSES,
     emails: admin ? emails : emails.filter((message) => message.statusKey === "sent"),
-    computation: admin ? taxComputation() : null,
-    forms: admin ? presentForms(database, engagement.id) : [],
+    computation: admin && purple ? taxComputation() : null,
+    forms: admin && purple ? presentForms(database, engagement.id) : [],
+  };
+}
+
+function readJson(text, fallback) {
+  try {
+    const value = JSON.parse(text || "");
+    return Array.isArray(fallback) && !Array.isArray(value) ? fallback : (value ?? fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+function progressFromItems(items) {
+  const applicable = items.filter((item) => item.status !== "Not applicable");
+  const received = applicable.filter((item) => item.ticked);
+  const outstanding = applicable.filter((item) => !item.ticked);
+  const reviews = { ben: 0, mone: 0, drake: 0 };
+  for (const item of items) {
+    for (const slot of item.review?.slots || []) {
+      if (slot.ticked) reviews[slot.key] += 1;
+    }
+  }
+  const total = applicable.length;
+  return {
+    received: received.length,
+    total,
+    percent: total ? Math.round((received.length / total) * 100) : 0,
+    outstanding: outstanding.length,
+    overdue: outstanding.filter((item) => item.overdue).length,
+    fromSystem: received.filter((item) => item.sourceKind === "existing").length,
+    fromClient: received.filter((item) => item.sourceKind !== "existing").length,
+    reviews,
   };
 }
 
@@ -883,23 +1164,23 @@ function presentForms(database, engagementId) {
   });
 }
 
-export function loadTaxForActor(database, actor) {
+export function loadTaxForActor(database, actor, engagementId = null) {
   ensureTaxTables(database);
   if (!actor) return null;
   let engagement;
   if (actor.role === "admin") {
-    const userId = findDemoClientId(database);
-    if (!userId) return null;
-    engagement = database.prepare(
-      "SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?",
-    ).get(userId, TAX_YEAR);
+    const wanted = Number(engagementId || actor.engagementId) || 0;
+    if (wanted) engagement = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(wanted);
+    if (!engagement) engagement = demoEngagement(database);
   } else {
     engagement = database.prepare(
       "SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?",
     ).get(actor.id, TAX_YEAR);
   }
-  if (!engagement) return null;
+  if (!engagement || !canTouch(database, actor, engagement)) return null;
   backfillTaxWorkflow(database, Number(engagement.id));
+  syncAutomaticStage(database, Number(engagement.id));
+  engagement = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(engagement.id);
   return presentEngagement(database, engagement, actor);
 }
 
@@ -915,12 +1196,15 @@ function engagementForItem(database, itemId) {
 
 function canTouch(database, actor, engagement) {
   if (!actor || !engagement) return false;
-  if (actor.role === "admin") return Number(engagement.user_id) === findDemoClientId(database);
-  return Number(engagement.user_id) === Number(actor.id);
+  if (actor.role === "admin") return true;
+  return Number(engagement.user_id) === Number(actor.id) && Number(actor.id) > 0;
 }
 
 function result(database, actor, status, extra = {}) {
-  return { status, engagement: loadTaxForActor(database, actor), ...extra };
+  const engagementId = extra.engagementId || actor?.engagementId || null;
+  const payload = { status, engagement: loadTaxForActor(database, actor, engagementId), ...extra };
+  if (actor?.role === "admin") payload.firm = loadFirm(database);
+  return payload;
 }
 
 export function setItemTicked(database, { actor, itemId, ticked, today }) {
@@ -947,7 +1231,7 @@ export function setItemTicked(database, { actor, itemId, ticked, today }) {
       WHERE id = ?
     `).run(itemId);
   }
-  return result(database, actor, 200);
+  return result(database, actor, 200, { engagementId: Number(row.id) });
 }
 
 export function attachUpload(database, { actor, itemId, originalName, storedName, uploadedAt, receivedOn }) {
@@ -961,7 +1245,9 @@ export function attachUpload(database, { actor, itemId, originalName, storedName
     }
   } else {
     engagement = actor.role === "admin"
-      ? database.prepare("SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(findDemoClientId(database), TAX_YEAR)
+      ? (Number(actor.engagementId)
+        ? database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(Number(actor.engagementId))
+        : database.prepare("SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(findDemoClientId(database), TAX_YEAR))
       : database.prepare("SELECT * FROM tax_engagements WHERE user_id = ? AND tax_year = ?").get(actor.id, TAX_YEAR);
     if (!engagement || !canTouch(database, actor, engagement)) {
       return { status: 404, error: "No tax return is open for this account." };
@@ -981,7 +1267,10 @@ export function attachUpload(database, { actor, itemId, originalName, storedName
       WHERE id = ?
     `).run(receivedOn, itemId);
   }
-  return result(database, actor, 201, { message: itemId ? "File received." : "File received. It is not tied to a checklist line yet." });
+  return result(database, actor, 201, {
+    engagementId: Number(engagement.id),
+    message: itemId ? "File received." : "File received. It is not tied to a checklist line yet.",
+  });
 }
 
 export function recordTaxEvent(database, { actor, kind, itemId, today }) {
@@ -1005,7 +1294,7 @@ export function recordTaxEvent(database, { actor, kind, itemId, today }) {
   const message = kind === "remind"
     ? `Reminder noted for ${note}. Email sending is in the next build.`
     : "Update email noted for Purple Hat Demo LLC. Sending is in the next build.";
-  return result(database, actor, 200, { message });
+  return result(database, actor, 200, { engagementId: Number(engagementId.id), message });
 }
 
 function reminderBodyFor(database, engagementId) {
@@ -1031,7 +1320,10 @@ function demoEngagement(database) {
 
 function requireAdminEngagement(database, actor) {
   if (actor?.role !== "admin") return { error: { status: 403, error: "Admin access only." } };
-  const engagement = demoEngagement(database);
+  const wanted = Number(actor?.engagementId) || 0;
+  const engagement = wanted
+    ? database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(wanted)
+    : demoEngagement(database);
   if (!engagement || !canTouch(database, actor, engagement)) {
     return { error: { status: 404, error: "No tax return is open for this account." } };
   }
@@ -1044,7 +1336,7 @@ export function setItemStatus(database, { actor, itemId, status, reset, today })
   if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   if (reset) {
     database.prepare("UPDATE tax_items SET status_manual = 0, status_override = '' WHERE id = ?").run(itemId);
-    return result(database, actor, 200, { message: "Status reset to automatic." });
+    return result(database, actor, 200, { engagementId: Number(row.id), message: "Status reset to automatic." });
   }
   if (!ITEM_STATUSES.includes(status)) return { status: 400, error: "Choose a status from the list." };
   database.prepare("UPDATE tax_items SET status_manual = 1, status_override = ? WHERE id = ?").run(status, itemId);
@@ -1053,7 +1345,7 @@ export function setItemStatus(database, { actor, itemId, status, reset, today })
       "UPDATE tax_items SET ticked = 1, received_on = CASE WHEN received_on = '' THEN ? ELSE received_on END WHERE id = ?",
     ).run(today, itemId);
   }
-  return result(database, actor, 200, { message: "Status saved." });
+  return result(database, actor, 200, { engagementId: Number(row.id), message: "Status saved." });
 }
 
 export function setItemReminder(database, { actor, itemId, include }) {
@@ -1061,7 +1353,7 @@ export function setItemReminder(database, { actor, itemId, include }) {
   if (!row) return { status: 404, error: "That item is not on this return." };
   if (actor?.role !== "admin" || !canTouch(database, actor, row)) return { status: 403, error: "Admin access only." };
   database.prepare("UPDATE tax_items SET remind_include = ? WHERE id = ?").run(include ? 1 : 0, itemId);
-  return result(database, actor, 200);
+  return result(database, actor, 200, { engagementId: Number(row.id) });
 }
 
 export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) {
@@ -1086,7 +1378,7 @@ export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) 
       itemId,
     );
   }
-  return result(database, actor, 200, { message: "Review saved." });
+  return result(database, actor, 200, { engagementId: Number(row.id), message: "Review saved." });
 }
 
 export function setFilingStatus(database, { actor, filingId, status, reset }) {
@@ -1098,13 +1390,13 @@ export function setFilingStatus(database, { actor, filingId, status, reset }) {
     database.prepare(
       "UPDATE tax_filings SET status = status_base, tone = tone_base, status_manual = 0 WHERE id = ?",
     ).run(filingId);
-    return result(database, actor, 200, { message: "Status reset to automatic." });
+    return result(database, actor, 200, { engagementId: Number(gate.engagement.id), message: "Status reset to automatic." });
   }
   if (!FILING_STATUSES.includes(status)) return { status: 400, error: "Choose a status from the list." };
   database.prepare(
     "UPDATE tax_filings SET status = ?, tone = ?, status_manual = 1 WHERE id = ?",
   ).run(status, filingToneFor(status), filingId);
-  return result(database, actor, 200, { message: "Status saved." });
+  return result(database, actor, 200, { engagementId: Number(gate.engagement.id), message: "Status saved." });
 }
 
 export function rebuildReminder(database, { actor }) {
@@ -1116,7 +1408,7 @@ export function rebuildReminder(database, { actor }) {
     SET body = ?, body_edited = 0, status = 'draft', sent_on = ''
     WHERE engagement_id = ? AND email_key = ?
   `).run(body, gate.engagement.id, REMINDER_KEY);
-  return result(database, actor, 200, { message: "Reminder draft saved on the Emails tab. Nothing has been sent." });
+  return result(database, actor, 200, { engagementId: Number(gate.engagement.id), message: "Reminder draft saved on the Emails tab. Nothing has been sent." });
 }
 
 export function saveEmailDraft(database, { actor, emailKey, body }) {
@@ -1128,7 +1420,7 @@ export function saveEmailDraft(database, { actor, emailKey, body }) {
   database.prepare(
     "UPDATE tax_emails SET body = ?, body_edited = 1 WHERE id = ?",
   ).run(String(body || "").slice(0, 20000), row.id);
-  return result(database, actor, 200, { message: "Draft saved. Nothing has been sent." });
+  return result(database, actor, 200, { engagementId: Number(gate.engagement.id), message: "Draft saved. Nothing has been sent." });
 }
 
 export function sendEmailDraft(database, { actor, emailKey, body, today }) {
@@ -1141,6 +1433,7 @@ export function sendEmailDraft(database, { actor, emailKey, body, today }) {
     "UPDATE tax_emails SET body = ?, status = 'sent', sent_on = ?, body_edited = 1 WHERE id = ?",
   ).run(String(body || row.body).slice(0, 20000), today, row.id);
   return result(database, actor, 200, {
+    engagementId: Number(gate.engagement.id),
     message: "Marked as sent in this demo. No email was delivered.",
   });
 }
@@ -1165,7 +1458,7 @@ export function setFormSignoff(database, { actor, formKey, slot, ticked, stamp }
       ON CONFLICT (engagement_id, form_key, slot) DO UPDATE SET ticked_at = excluded.ticked_at, ticked_by = excluded.ticked_by
     `).run(gate.engagement.id, formKey, person.key, on ? stamp : "", on ? actorName(actor) : "");
   }
-  return result(database, actor, 200, { message: "Sign-off saved. Nothing has been filed." });
+  return result(database, actor, 200, { engagementId: Number(gate.engagement.id), message: "Sign-off saved. Nothing has been filed." });
 }
 
 export function taxDocumentFor(database, actor, key) {
@@ -1200,6 +1493,244 @@ function actorName(actor) {
 
 export function uploadRecord(database, uploadId) {
   return database.prepare("SELECT * FROM tax_uploads WHERE id = ?").get(uploadId) || null;
+}
+
+export function loadFirm(database) {
+  ensureTaxTables(database);
+  const rows = database.prepare(
+    "SELECT * FROM tax_engagements WHERE tax_year = ? AND client_key != '' ORDER BY id",
+  ).all(TAX_YEAR);
+  const clients = rows.map((engagement) => summarizeClient(database, engagement));
+  const received = clients.reduce((sum, client) => sum + client.progress.received, 0);
+  const total = clients.reduce((sum, client) => sum + client.progress.total, 0);
+  const overdueClients = clients.filter((client) => client.overdue > 0);
+  const inReview = clients.filter((client) => client.stage === 7);
+  const filed = clients.filter((client) => client.stage >= 9);
+  const filings = rows.flatMap((engagement) => database.prepare(
+    "SELECT return_code FROM tax_filings WHERE engagement_id = ?",
+  ).all(engagement.id));
+  const active = clients.filter((client) => client.active).length;
+  return {
+    asOf: AS_OF,
+    asOfLabel: formatTaxDate(AS_OF),
+    taxYear: TAX_YEAR,
+    stages: STAGES.map((stage) => ({
+      n: stage.n,
+      label: stage.firm,
+      clients: clients.filter((client) => client.stage === stage.n).map((client) => client.shortName),
+    })),
+    tiles: {
+      clients: {
+        count: clients.length,
+        detail: active === clients.length ? `All active for ${TAX_YEAR}` : `${active} active for ${TAX_YEAR}`,
+      },
+      returns: returnBreakdown(filings),
+      items: { done: received, total, percent: total ? Math.round((received / total) * 100) : 0 },
+      inReview: { count: inReview.length, detail: inReview.map((client) => client.name).join(", ") || "None" },
+      filed: { count: filed.length, detail: filed.length ? filed.map((client) => client.name).join(", ") : "None filed yet" },
+      overdue: {
+        count: clients.reduce((sum, client) => sum + client.overdue, 0),
+        detail: overdueClients.map((client) => `${client.overdue} ${client.shortName}`).join(", ") || "None",
+      },
+    },
+    clients,
+    checklistCatalog: CHECKLIST_CATALOG.map((group) => ({ key: group.key, label: group.label, count: group.items.length })),
+    entityTypes: ENTITY_TYPES,
+  };
+}
+
+function summarizeClient(database, engagement) {
+  const items = database.prepare("SELECT * FROM tax_items WHERE engagement_id = ?").all(engagement.id);
+  const applicable = items.filter((row) => isApplicableRow(row));
+  const got = applicable.filter((row) => Number(row.ticked));
+  const open = applicable.filter((row) => !Number(row.ticked));
+  const filings = database.prepare(
+    "SELECT * FROM tax_filings WHERE engagement_id = ? ORDER BY due_date, sort_order",
+  ).all(engagement.id);
+  const next = filings.find((row) => row.tone !== "filed" && row.due_date && row.due_date >= engagement.as_of);
+  const stage = STAGES.find((item) => item.n === Number(engagement.stage));
+  const total = applicable.length;
+  return {
+    id: Number(engagement.id),
+    clientKey: engagement.client_key,
+    name: engagement.entity_name,
+    shortName: engagement.short_name || engagement.entity_name,
+    description: engagement.description || "",
+    chips: readJson(engagement.chips_json, []),
+    stage: Number(engagement.stage),
+    stageLabel: stage?.firm || "",
+    stageManual: Boolean(engagement.stage_manual),
+    active: Number(engagement.active) !== 0,
+    progress: {
+      received: got.length,
+      total,
+      percent: total ? Math.round((got.length / total) * 100) : 0,
+    },
+    nextDue: next ? { date: formatTaxDate(next.due_date), detail: next.deadline_detail || next.filing } : null,
+    outstanding: open.length,
+    overdue: open.filter((row) => row.due_on && row.due_on < engagement.as_of).length,
+    reviews: {
+      ben: items.filter((row) => row.review_ben_at).length,
+      mone: items.filter((row) => row.review_mone_at).length,
+      drake: items.filter((row) => row.review_drake_at).length,
+    },
+  };
+}
+
+const FILING_DUE = {
+  1065: "2027-03-15",
+  k1: "2027-03-15",
+  1120: "2027-04-15",
+  "1120s": "2027-03-15",
+  1040: "2027-04-15",
+  schc: "2027-04-15",
+  990: "2027-05-17",
+  state: "2027-05-01",
+};
+
+const FILING_CODE = { 1065: "1065", 1120: "1120", "1120s": "1120-S", 1040: "1040", 990: "990" };
+
+export function saveTaxClient(database, { actor, clientId, body }) {
+  if (actor?.role !== "admin") return { status: 403, error: "Admin access only." };
+  const parsed = normaliseClientInput(body || {});
+  if (parsed.error) return { status: 400, error: parsed.error };
+  ensureTaxTables(database);
+  const value = parsed.value;
+  const members = JSON.stringify(value.members);
+  let engagementId = Number(clientId) || 0;
+  if (engagementId) {
+    const engagement = database.prepare("SELECT * FROM tax_engagements WHERE id = ?").get(engagementId);
+    if (!engagement) return { status: 404, error: "That client was not found." };
+    const previous = readJson(engagement.returns_json, []);
+    database.prepare(`
+      UPDATE tax_engagements
+      SET entity_name = ?, trading_name = ?, entity_type = ?, region = ?, city = ?, ein = ?,
+          tax_year = ?, contact_name = ?, contact_email = ?, accounting_system = ?, preparer = ?,
+          members_json = ?, returns_json = ?, description = CASE WHEN ? != '' THEN ? ELSE description END
+      WHERE id = ?
+    `).run(
+      value.legalName, value.tradingName, value.entityType, value.state, value.city, value.ein,
+      value.taxYear, value.contact, value.contactEmail, value.accountingSystem, value.preparer,
+      members, JSON.stringify(value.returns), value.description || "", value.description || "", engagementId,
+    );
+    syncChecklist(database, engagementId, previous, value.returns, value.legalName);
+  } else {
+    const userId = nextSyntheticUserId(database);
+    const first = value.members[0]?.name || value.contact || value.legalName;
+    const created = database.prepare(`
+      INSERT INTO tax_engagements (
+        user_id, tax_year, entity_name, entity_type, region, members_json,
+        stage, stage_count, as_of, portal_name, greeting_lead, greeting_emphasis,
+        lede, privacy_note, client_tiles_json, client_key, short_name, trading_name,
+        city, ein, contact_name, contact_email, accounting_system, preparer,
+        description, returns_json, chips_json, stage_manual, active
+      ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1)
+    `).run(
+      userId,
+      value.taxYear,
+      value.legalName,
+      value.entityType,
+      value.state,
+      members,
+      STAGES.length,
+      AS_OF,
+      first,
+      `Hi ${first.split(" ")[0]},`,
+      "here's where your tax return is.",
+      "Dummy - this checklist was built from the return types you ticked.",
+      PRIVACY_NOTE,
+      JSON.stringify({
+        nextDate: { date: "2027-02-01", detail: "Dummy - items from the checklist" },
+        businessReturn: { date: "2027-03-15", detail: "Dummy" },
+        personalReturns: { date: "2027-04-15", detail: "Dummy" },
+      }),
+      `client-${userId}`,
+      value.legalName.split(" ")[0],
+      value.tradingName,
+      value.city,
+      value.ein,
+      value.contact,
+      value.contactEmail,
+      value.accountingSystem,
+      value.preparer,
+      `${value.entityType} - ${value.state}`,
+      JSON.stringify(value.returns),
+      JSON.stringify(value.returns.map((key) => CHECKLIST_CATALOG.find((group) => group.key === key)?.label || key)),
+    );
+    engagementId = Number(created.lastInsertRowid);
+    syncChecklist(database, engagementId, [], value.returns, value.legalName);
+  }
+  syncAutomaticStage(database, engagementId);
+  return result(database, actor, 200, { engagementId, message: "Client saved." });
+}
+
+function nextSyntheticUserId(database) {
+  const row = database.prepare("SELECT MIN(user_id) AS n FROM tax_engagements").get();
+  const min = Number(row?.n ?? 0);
+  return min < 0 ? min - 1 : -2;
+}
+
+function syncChecklist(database, engagementId, previous, nextKeys, legalName) {
+  const removed = previous.filter((key) => !nextKeys.includes(key));
+  const added = nextKeys.filter((key) => !previous.includes(key));
+  for (const key of removed) {
+    database.prepare(
+      "DELETE FROM tax_items WHERE engagement_id = ? AND checklist_group = ? AND ticked = 0",
+    ).run(engagementId, key);
+  }
+  let sheet = Number(database.prepare(
+    "SELECT COALESCE(MAX(sheet_no), 0) AS n FROM tax_items WHERE engagement_id = ?",
+  ).get(engagementId).n);
+  for (const key of added) {
+    ensureReturnFiling(database, engagementId, key, legalName);
+    for (const line of templateLines(key)) {
+      const exists = database.prepare(
+        "SELECT id FROM tax_items WHERE engagement_id = ? AND checklist_group = ? AND name = ?",
+      ).get(engagementId, key, line.name);
+      if (exists) continue;
+      sheet += 1;
+      database.prepare(`
+        INSERT INTO tax_items (
+          engagement_id, sheet_no, name, needed_for, source_kind, source_label, due_on,
+          ticked, portal, portal_order, checklist_group
+        ) VALUES (?, ?, ?, 'Dummy', 'request', 'Client - Dummy', ?, 0, 1, ?, ?)
+      `).run(engagementId, sheet, line.name, line.dueOn, sheet, key);
+    }
+  }
+}
+
+function ensureReturnFiling(database, engagementId, key, legalName) {
+  const label = CHECKLIST_CATALOG.find((group) => group.key === key)?.label || key;
+  const code = FILING_CODE[key] || "";
+  const existing = database.prepare(
+    "SELECT id FROM tax_filings WHERE engagement_id = ? AND (filing = ? OR (return_code != '' AND return_code = ?))",
+  ).get(engagementId, label, code || "none");
+  if (existing) return;
+  const due = FILING_DUE[key] || "2027-04-15";
+  const sort = Number(database.prepare(
+    "SELECT COALESCE(MAX(sort_order), 0) AS n FROM tax_filings WHERE engagement_id = ?",
+  ).get(engagementId).n) + 1;
+  database.prepare(`
+    INSERT INTO tax_filings (
+      engagement_id, sort_order, filing, who, start_collecting, client_info_due,
+      file_by, due_date, status, tone, deadline_detail, info_detail, return_code
+    ) VALUES (?, ?, ?, ?, '2027-01-04', ?, ?, ?, 'Collecting', 'collecting', ?, ?, ?)
+  `).run(engagementId, sort, label, legalName, due, due, due, label, `For ${label}`, code);
+}
+
+export function setEngagementStage(database, { actor, stage, reset }) {
+  const gate = requireAdminEngagement(database, actor);
+  if (gate.error) return gate.error;
+  const engagementId = Number(gate.engagement.id);
+  if (reset) {
+    database.prepare("UPDATE tax_engagements SET stage_manual = 0 WHERE id = ?").run(engagementId);
+    syncAutomaticStage(database, engagementId);
+    return result(database, actor, 200, { engagementId, message: "Stage reset to automatic." });
+  }
+  const next = Number(stage);
+  if (!STAGES.some((item) => item.n === next)) return { status: 400, error: "Choose a stage from the list." };
+  database.prepare("UPDATE tax_engagements SET stage = ?, stage_manual = 1 WHERE id = ?").run(next, engagementId);
+  return result(database, actor, 200, { engagementId, message: "Stage saved." });
 }
 
 export function collectStrings(value, out = []) {

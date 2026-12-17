@@ -128,6 +128,8 @@
 
 .tax-title-row h1 {
   margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
   font-size: 1.85rem;
   font-weight: 700;
   line-height: 1.15;
@@ -610,6 +612,256 @@
   .tax-card:has(.tax-stages) {
     overflow-x: auto;
   }
+
+  .tax-firm-tiles,
+  .tax-progress,
+  .tax-form-grid,
+  .tax-glossary,
+  .tax-glossary-tools,
+  .tax-member {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tax-page button,
+.tax-page .font-display {
+  font-family: "Barlow", Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tax-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #fff;
+  font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tax-switch select,
+.tax-input,
+.tax-filter {
+  min-height: 44px;
+  border: 1px solid #1F3864;
+  background: #fff;
+  color: #1F3864;
+  padding: 8px 12px;
+  font-family: "Barlow", Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tax-switch select {
+  min-width: 240px;
+}
+
+.tax-selected {
+  margin: 0 0 8px;
+  padding: 0 12px;
+  color: #1F3864;
+  font-weight: 600;
+}
+
+.tax-firm-tiles,
+.tax-progress,
+.tax-form-grid,
+.tax-glossary,
+.tax-glossary-tools,
+.tax-member {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tax-firm-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 16px 0;
+}
+
+.tax-figure-alert,
+.tax-overdue {
+  color: #9F1239;
+}
+
+.tax-progress {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  margin-bottom: 16px;
+}
+
+.tax-stage-strip,
+.tax-firm-stages {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(88px, 1fr));
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.tax-stage-strip li,
+.tax-firm-stage-name {
+  font-size: 0.75rem;
+  color: var(--text-mute);
+}
+
+.tax-stage-strip .is-done,
+.tax-firm-stages .is-on .tax-firm-stage-name {
+  color: #0E7C7B;
+  font-weight: 700;
+}
+
+.tax-stage-strip .is-current {
+  color: #9A3412;
+  font-weight: 700;
+}
+
+.tax-firm-bar {
+  display: block;
+  height: 8px;
+  margin-bottom: 6px;
+  background: #E7EEF5;
+}
+
+.tax-firm-stages .is-on .tax-firm-bar {
+  background: #1F3864;
+}
+
+.tax-pill,
+.tax-filter,
+.tax-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid #1F3864;
+  color: #1F3864;
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+.tax-pill.is-wait {
+  border-color: #9A3412;
+  color: #9A3412;
+}
+
+.tax-pill.is-review {
+  border-color: #0E7C7B;
+  color: #0E7C7B;
+}
+
+.tax-filter.is-active,
+.tax-download {
+  background: #1F3864;
+  color: #fff;
+  text-decoration: none;
+}
+
+.tax-client-table {
+  min-width: 0;
+}
+
+.tax-client-table th {
+  white-space: normal;
+}
+
+.tax-client-table td:last-child,
+.tax-client-table td:last-child .tax-actions {
+  white-space: nowrap;
+}
+
+.tax-client-table tbody tr {
+  cursor: pointer;
+}
+
+.tax-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tax-glossary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tax-glossary-tools {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.tax-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tax-glossary-card p {
+  margin: 8px 0;
+}
+
+.tax-glossary-download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tax-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+
+.tax-form label,
+.tax-member label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #1F3864;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tax-member {
+  grid-template-columns: 1.4fr 1fr 0.6fr auto;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.tax-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.tax-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.tax-tag-individual {
+  border-color: #1F3864;
+}
+
+.tax-tag-payroll {
+  border-color: #9A3412;
+  color: #9A3412;
+}
+
+.tax-tag-state {
+  border-color: #0E7C7B;
+  color: #0E7C7B;
 }
 
 .tax-table-wide {

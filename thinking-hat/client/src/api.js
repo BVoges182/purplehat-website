@@ -237,7 +237,7 @@ export const api = {
   revokeInvite: (id) => request(`/api/admin/invites/${id}/revoke`, { method: "POST" }),
   adminRequests: () => request("/api/admin/requests"),
   updateRequest: (id, body) => request(`/api/admin/requests/${id}`, { method: "PATCH", body }),
-  tax: () => request("/api/tax"),
+  tax: (engagementId) => request(engagementId ? `/api/tax?engagement=${encodeURIComponent(engagementId)}` : "/api/tax"),
   taxTick: (id, ticked) => request(`/api/tax/items/${id}`, { method: "PATCH", body: { ticked } }),
   taxUploadItem: (id, file) => {
     const body = new FormData();
@@ -257,8 +257,10 @@ export const api = {
   taxReview: (id, slot, ticked) => request(`/api/tax/items/${id}/review`, { method: "PATCH", body: { slot, ticked } }),
   taxReminderInclude: (id, include) => request(`/api/tax/items/${id}/reminder`, { method: "PATCH", body: { include } }),
   taxFilingStatus: (id, body) => request(`/api/tax/filings/${id}/status`, { method: "PATCH", body }),
-  taxBuildReminder: () => request("/api/tax/reminder", { method: "POST" }),
-  taxSaveEmail: (key, body) => request(`/api/tax/emails/${key}`, { method: "PATCH", body: { body } }),
-  taxSendEmail: (key, body) => request(`/api/tax/emails/${key}/send`, { method: "POST", body: { body } }),
-  taxSignoff: (key, slot, ticked) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked } }),
+  taxBuildReminder: (engagementId) => request("/api/tax/reminder", { method: "POST", body: { engagementId } }),
+  taxSaveEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}`, { method: "PATCH", body: { body, engagementId } }),
+  taxSendEmail: (key, body, engagementId) => request(`/api/tax/emails/${key}/send`, { method: "POST", body: { body, engagementId } }),
+  taxSignoff: (key, slot, ticked, engagementId) => request(`/api/tax/forms/${key}/signoff`, { method: "PATCH", body: { slot, ticked, engagementId } }),
+  taxStage: (engagementId, body) => request("/api/tax/stage", { method: "PATCH", body: { engagementId, ...body } }),
+  taxSaveClient: (body) => request(body.id ? `/api/tax/clients/${body.id}` : "/api/tax/clients", { method: body.id ? "PATCH" : "POST", body }),
 };

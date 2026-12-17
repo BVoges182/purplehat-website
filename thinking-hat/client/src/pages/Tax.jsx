@@ -3,11 +3,19 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { Alert, Button } from "../components/ui";
 import { ComputationView, DocumentModal, EmailsView, FormsView } from "./taxViews";
+import { ClientForm, DashboardView, GlossaryView } from "./taxFirmViews";
 import "./tax.css";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.txt,.heic";
+const CLIENT_KEY = "finteamTaxClient";
 
-const ADMIN_TABS = [
+const FIRM_TABS = [
+  ["dashboard", "Dashboard"],
+  ["clients", "Clients"],
+  ["glossary", "Glossary"],
+];
+
+const WORK_TABS = [
   ["planner", "Planner and checklist"],
   ["client", "Client view"],
   ["computation", "Tax computation"],
@@ -24,13 +32,16 @@ const CLIENT_TABS = [
   ["returns", "Your returns"],
   ["signed", "Signed documents"],
   ["help", "Help"],
+  ["glossary", "Glossary"],
 ];
 
 export default function Tax() {
   const { user } = useAuth();
   const admin = user.role === "admin";
-  const [tab, setTab] = useState(admin ? "planner" : "overview");
+  const [tab, setTab] = useState(admin ? "dashboard" : "overview");
   const [engagement, setEngagement] = useState(null);
+  const [firm, setFirm] = useState(null);
+  const [adding, setAdding] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -39,9 +50,12 @@ export default function Tax() {
 
   useEffect(() => {
     let stop = false;
-    api.tax()
+    const stored = Number(sessionStorage.getItem(CLIENT_KEY) || 0);
+    api.tax(admin && stored ? stored : undefined)
       .then((data) => {
-        if (!stop) setEngagement(data.engagement || null);
+        if (stop) return;
+        setEngagement(data.engagement || null);
+        setFirm(data.firm || null);
       })
       .catch((err) => {
         if (!stop) setError(err.message || "Could not load the tax return.");
@@ -52,12 +66,44 @@ export default function Tax() {
     return () => {
       stop = true;
     };
-  }, []);
+  }, [admin]);
 
   function apply(data) {
     if (data && Object.prototype.hasOwnProperty.call(data, "engagement")) setEngagement(data.engagement);
+    if (data?.firm) setFirm(data.firm);
+    if (data?.engagement?.id) sessionStorage.setItem(CLIENT_KEY, String(data.engagement.id));
     setNotice(data?.message || "");
     setError("");
+  }
+
+  async function selectClient(id, nextTab) {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api.tax(id);
+      apply(data);
+      setAdding(false);
+      if (nextTab) setTab(nextTab);
+    } catch (err) {
+      setError(err.message || "Could not open that client.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveClient(body) {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api.taxSaveClient(body);
+      apply(data);
+      setAdding(false);
+      setTab("planner");
+    } catch (err) {
+      setError(err.message || "Could not save that client.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function run(action) {
@@ -98,20 +144,21 @@ export default function Tax() {
 
   function openReminder() {
     return run(async () => {
-      const data = await api.taxBuildReminder();
+      const data = await api.taxBuildReminder(engagement?.id);
       setTab("emails");
       return data;
     });
   }
 
-  const tabs = admin ? ADMIN_TABS : CLIENT_TABS;
   const portal = (admin && tab === "client") || (!admin && tab === "overview");
   const planner = admin && tab === "planner";
   const computation = admin && tab === "computation";
   const forms = admin && tab === "forms";
   const emails = admin && tab === "emails";
   const messages = !admin && tab === "messages";
-  const placeholder = !planner && !portal && !computation && !forms && !emails && !messages;
+  const firmPage = admin && (tab === "dashboard" || tab === "clients");
+  const glossary = tab === "glossary";
+  const placeholder = !planner && !portal && !computation && !forms && !emails && !messages && !firmPage && !glossary;
 
   return (
     <div className="tax-page">
@@ -120,30 +167,58 @@ export default function Tax() {
           FinTeam <span>Tax</span>
           <span className="tax-powered">powered by FinTeam</span>
         </p>
-        <p className="tax-brand-side">{admin ? "FinTeam internal" : `Client portal - ${engagement?.portalName || "John Doe"}`}</p>
+        {admin && firm ? (
+          <label className="tax-switch">
+            Client
+            <select aria-label="Client" value={engagement?.id || ""} onChange={(event) => selectClient(Number(event.target.value))}>
+              {firm.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}
+            </select>
+          </label>
+        ) : null}
+        <p className="tax-brand-side">{admin ? `FinTeam internal - ${user.name || "FinTeam"}` : `Client portal - ${engagement?.portalName || "John Doe"}`}</p>
       </header>
       <div className="tax-layout">
         <nav className="tax-tabs" aria-label="Tax">
-          {admin ? <p className="tax-tabs-label">Clients</p> : null}
-          {tabs.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={tab === id ? "tax-tab is-active" : "tax-tab"}
-              aria-current={tab === id ? "page" : undefined}
-              onClick={() => {
-                setTab(id);
-                setNotice("");
-              }}
-            >
-              {label}
-            </button>
+          {admin ? (
+            <>
+              <p className="tax-tabs-label">Firm</p>
+              {FIRM_TABS.map(([id, label]) => (
+                <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); if (id !== "clients") setAdding(false); }}>{label}</button>
+              ))}
+              <p className="tax-tabs-label">Selected client</p>
+              <p className="tax-selected">{engagement?.entityName || "None"}</p>
+              {WORK_TABS.map(([id, label]) => (
+                <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); }}>{label}</button>
+              ))}
+            </>
+          ) : CLIENT_TABS.map(([id, label]) => (
+            <button key={id} type="button" className={tab === id ? "tax-tab is-active" : "tax-tab"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setNotice(""); }}>{label}</button>
           ))}
         </nav>
         <div className="tax-main">
           {error ? <div className="tax-alert"><Alert>{error}</Alert></div> : null}
           {notice ? <p className="tax-notice" role="status">{notice}</p> : null}
           {loading ? <p className="tax-muted">Loading the tax return…</p> : null}
+          {!loading && admin && tab === "dashboard" && firm ? (
+            <DashboardView
+              firm={firm}
+              onOpen={(id) => selectClient(id, "planner")}
+              onEdit={(id) => { setAdding(false); selectClient(id, "clients"); }}
+              onAdd={() => { setAdding(true); setTab("clients"); setNotice(""); }}
+              onManage={() => { setAdding(false); setTab("clients"); setNotice(""); }}
+            />
+          ) : null}
+          {!loading && admin && tab === "clients" && firm ? (
+            <ClientForm
+              client={adding ? null : engagement}
+              catalog={firm.checklistCatalog}
+              entityTypes={firm.entityTypes}
+              busy={busy}
+              onCancel={() => { setAdding(false); setTab("dashboard"); }}
+              onSave={saveClient}
+            />
+          ) : null}
+          {!loading && tab === "glossary" ? <GlossaryView /> : null}
           {!loading && (planner || portal) && !engagement ? <Empty admin={admin} /> : null}
           {!loading && engagement && planner ? (
             <Planner
@@ -161,6 +236,8 @@ export default function Tax() {
               onRemindInclude={(item, include) => run(() => api.taxReminderInclude(item.id, include))}
               onFilingStatus={(filing, status) => run(() => api.taxFilingStatus(filing.id, { status }))}
               onFilingReset={(filing) => run(() => api.taxFilingStatus(filing.id, { reset: true }))}
+              onStage={(stage) => run(() => api.taxStage(engagement.id, { stage }))}
+              onStageReset={() => run(() => api.taxStage(engagement.id, { reset: true }))}
               onView={viewItem}
             />
           ) : null}
@@ -172,10 +249,12 @@ export default function Tax() {
               onUploadFiles={(files) => run(() => api.taxUploadFiles(files))}
             />
           ) : null}
-          {!loading && engagement && computation ? <ComputationView engagement={engagement} /> : null}
-          {!loading && engagement && forms ? (
-            <FormsView engagement={engagement} busy={busy} onOpenDoc={openDoc} onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked))} />
+          {!loading && engagement && computation && engagement.computation ? <ComputationView engagement={engagement} /> : null}
+          {!loading && engagement && computation && !engagement.computation ? <Plain title="Tax computation" text="No tax computation is stored for this client yet." /> : null}
+          {!loading && engagement && forms && engagement.forms.length ? (
+            <FormsView engagement={engagement} busy={busy} onOpenDoc={openDoc} onSignoff={(key, slot, ticked) => run(() => api.taxSignoff(key, slot, ticked, engagement.id))} />
           ) : null}
+          {!loading && engagement && forms && !engagement.forms.length ? <Plain title="Forms" text="No forms are stored for this client yet." /> : null}
           {!loading && engagement && (emails || messages) ? (
             <EmailsView
               engagement={engagement}
@@ -183,11 +262,11 @@ export default function Tax() {
               readOnly={messages}
               onOpenDoc={openDoc}
               onRebuild={openReminder}
-              onSave={(key, body) => run(() => api.taxSaveEmail(key, body))}
-              onSend={(key, body) => run(() => api.taxSendEmail(key, body))}
+              onSave={(key, body) => run(() => api.taxSaveEmail(key, body, engagement.id))}
+              onSend={(key, body) => run(() => api.taxSendEmail(key, body, engagement.id))}
             />
           ) : null}
-          {!loading && placeholder ? <Coming title={tabs.find(([id]) => id === tab)?.[1] || "Tax"} /> : null}
+          {!loading && placeholder ? <Coming title={[...FIRM_TABS, ...WORK_TABS, ...CLIENT_TABS].find(([id]) => id === tab)?.[1] || "Tax"} /> : null}
         </div>
       </div>
       {doc ? <DocumentModal document={doc} onClose={() => setDoc(null)} /> : null}
@@ -213,6 +292,15 @@ function Coming({ title }) {
   );
 }
 
+function Plain({ title, text }) {
+  return (
+    <section className="tax-card">
+      <h2>{title}</h2>
+      <p className="tax-muted">{text}</p>
+    </section>
+  );
+}
+
 function Tile({ label, value, detail, meter }) {
   return (
     <article className="tax-tile">
@@ -228,9 +316,9 @@ function Tile({ label, value, detail, meter }) {
   );
 }
 
-function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onFilingStatus, onFilingReset, onView }) {
-  const { tiles } = engagement;
-  const meter = tiles.itemsIn.total ? Math.round((tiles.itemsIn.done / tiles.itemsIn.total) * 100) : 0;
+function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onResetStatus, onReview, onRemindInclude, onFilingStatus, onFilingReset, onStage, onStageReset, onView }) {
+  const { tiles, progress } = engagement;
+  const reviews = progress?.reviews || { ben: 0, mone: 0, drake: 0 };
   return (
     <div>
       <p className="tax-kicker">Planner and checklist - as at {engagement.asOfLabel}</p>
@@ -238,18 +326,48 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
         <h1>{engagement.entityName} - tax year {engagement.taxYear}</h1>
         <div className="tax-actions">
           <Button type="button" variant="secondary" disabled={busy} onClick={onPreview}>Preview client view</Button>
-          <Button type="button" disabled={busy} onClick={onEmail}>Remind client</Button>
+          <Button type="button" disabled={busy} onClick={onEmail}>Remind client ({progress.outstanding} outstanding)</Button>
         </div>
       </div>
       <p className="tax-sub">
-        {engagement.entityType}, {engagement.region}. Members {engagement.memberLine}, {engagement.shareLine}. Stage {engagement.stage} of {engagement.stageCount} - {engagement.stageLabel.toLowerCase()}.
+        {engagement.entityType}, {engagement.region}. {engagement.whoLine}. {engagement.chips?.length ? `Returns: ${engagement.chips.join(", ")}.` : ""}
       </p>
-      <div className="tax-tiles">
-        <Tile label="Items in" value={`${tiles.itemsIn.done} of ${tiles.itemsIn.total}`} meter={meter} />
-        <Tile label="Next deadline" value={tiles.nextDeadline?.date || "None"} detail={tiles.nextDeadline?.detail} />
-        <Tile label="Client info due" value={tiles.clientInfoDue?.date || "None"} detail={tiles.clientInfoDue?.detail} />
-        <Tile label="Needs attention" value={`${tiles.needsAttention.count} overdue`} detail={tiles.needsAttention.detail} />
-      </div>
+      <section className="tax-card">
+        <div className="tax-progress">
+          <div>
+            <p className="tax-kicker">Overall progress</p>
+            <p className="tax-figure">{progress.percent}%</p>
+            <div className="tax-meter" aria-hidden="true"><span style={{ width: `${progress.percent}%` }} /></div>
+            <p>{progress.received} of {progress.total} items received</p>
+            <p className="tax-muted">{progress.fromSystem} from our system, {progress.fromClient} from the client - {progress.outstanding} outstanding, {progress.overdue} overdue</p>
+          </div>
+          <div>
+            <div className="tax-card-head">
+              <p className="tax-kicker">Stage {engagement.stage} of {engagement.stageCount} - {engagement.stageFirmLabel}</p>
+              <label className="tax-mini">
+                Change stage
+                <select className="tax-select" aria-label="Change stage" value={String(engagement.stage)} disabled={busy} onChange={(event) => onStage(Number(event.target.value))}>
+                  {engagement.stages.map((stage) => <option key={stage.n} value={stage.n}>{stage.n}. {stage.firm}</option>)}
+                </select>
+              </label>
+            </div>
+            {engagement.stageManual ? <button type="button" className="tax-link" disabled={busy} onClick={onStageReset}>Reset to automatic</button> : null}
+          </div>
+        </div>
+        <ol className="tax-stage-strip">
+          {engagement.stages.map((stage) => (
+            <li key={stage.n} className={stage.n < engagement.stage ? "is-done" : stage.n === engagement.stage ? "is-current" : ""}>
+              {stage.n}. {stage.firm}
+            </li>
+          ))}
+        </ol>
+        <div className="tax-tiles">
+          <Tile label="Next deadline" value={tiles.nextDeadline?.date || "None"} detail={tiles.nextDeadline?.detail} />
+          <Tile label="Client info due" value={tiles.clientInfoDue?.date || "None"} detail={tiles.clientInfoDue?.detail} />
+          <Tile label="Needs attention" value={`${tiles.needsAttention.count} overdue`} detail={tiles.needsAttention.detail} />
+          <Tile label="Reviewed by" value={`Ben ${reviews.ben} · Moné ${reviews.mone} · Drake ${reviews.drake}`} detail={`Items signed off, of ${progress.received} received`} />
+        </div>
+      </section>
       <section className="tax-card">
         <h2>Filings and dates</h2>
         <div className="tax-scroll">
@@ -297,11 +415,10 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
           <div className="tax-legend">
             <span className="tax-tag">Existing = pulled from QuickBooks</span>
             <span className="tax-tag tax-tag-request">Request = ask the client</span>
-            <Button type="button" disabled={busy} onClick={onEmail}>Remind client</Button>
           </div>
         </div>
         <ChecklistTable
-          title={`Already in our system - ${engagement.existing.ticked} of ${engagement.existing.total} ticked`}
+          title={`Already in our system - ${engagement.existing.ticked} of ${engagement.existing.total} received`}
           items={engagement.existing.items}
           statuses={engagement.itemStatuses}
           busy={busy}
@@ -451,7 +568,7 @@ function Portal({ engagement, busy, onUploadItem, onUploadFiles }) {
   const { have } = engagement;
   return (
     <div>
-      <p className="tax-kicker">Client view - what John and Betty see - {engagement.asOfLabel}</p>
+      <p className="tax-kicker">Client view - {engagement.clientKey === "purple-hat" ? "what John and Betty see" : `what ${engagement.portalName} sees`} - {engagement.asOfLabel}</p>
       <h1 className="tax-greeting">
         {engagement.greetingLead} <em>{engagement.greetingEmphasis}</em>
       </h1>
