@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui";
 import { GLOSSARY, GLOSSARY_FILTERS } from "./taxGlossary";
+import { TaxPill } from "./taxPills";
 
 const EMPTY_CLIENT = {
   legalName: "",
@@ -18,10 +19,11 @@ const EMPTY_CLIENT = {
   returns: [],
 };
 
-function stageClass(label) {
-  if (label === "Waiting on client") return "tax-pill is-wait";
-  if (label === "In review") return "tax-pill is-review";
-  return "tax-pill";
+function stageTone(label) {
+  if (label === "Waiting on client") return "wait";
+  if (label === "In review") return "review";
+  if (label === "All received") return "received";
+  return "navy";
 }
 
 export function DashboardView({ firm, onOpen, onEdit, onAdd, onManage }) {
@@ -36,7 +38,7 @@ export function DashboardView({ firm, onOpen, onEdit, onAdd, onManage }) {
   const tiles = [
     ["Clients", firm.tiles.clients.count, firm.tiles.clients.detail],
     ["Returns", firm.tiles.returns.count, firm.tiles.returns.detail],
-    ["Items received", `${firm.tiles.items.done} of ${firm.tiles.items.total}`, `${firm.tiles.items.percent}% across all clients`, firm.tiles.items.percent],
+    ["Items received", `${firm.tiles.items.done} of ${firm.tiles.items.total}`, `${firm.tiles.items.percent}% across all clients, ${firm.tiles.items.completed || 0} completed`, firm.tiles.items.percent],
     ["In review", firm.tiles.inReview.count, firm.tiles.inReview.detail],
     ["Filed", firm.tiles.filed.count, firm.tiles.filed.detail],
     ["Overdue items", firm.tiles.overdue.count, firm.tiles.overdue.detail, null, true],
@@ -72,7 +74,7 @@ export function DashboardView({ firm, onOpen, onEdit, onAdd, onManage }) {
             <li key={item.n} className={item.clients.length ? "is-on" : ""}>
               <span className="tax-firm-bar" />
               <span className="tax-firm-stage-name">{item.n}. {item.label}</span>
-              {item.clients.map((name) => <span key={name} className="tax-pill">{name}</span>)}
+              {item.clients.map((name) => <TaxPill key={name} tone="navy">{name}</TaxPill>)}
             </li>
           ))}
         </ol>
@@ -111,16 +113,17 @@ export function DashboardView({ firm, onOpen, onEdit, onAdd, onManage }) {
                   </td>
                   <td>
                     <div className="tax-chips">
-                      {client.chips.map((chip) => <span key={chip} className="tax-tag">{chip}</span>)}
+                      {client.chips.map((chip) => <TaxPill key={chip} tone="files">{chip}</TaxPill>)}
                     </div>
                   </td>
                   <td>
                     <div className="tax-meter" aria-hidden="true"><span style={{ width: `${client.progress.percent}%` }} /></div>
                     <p>{client.progress.percent}%</p>
                     <p className="tax-muted">{client.progress.received} of {client.progress.total} received</p>
+                    <p className="tax-muted">{client.progress.completed || 0} of {client.progress.total} completed</p>
                   </td>
                   <td>
-                    <span className={stageClass(client.stageLabel)}>{client.stageLabel}</span>
+                    <TaxPill tone={stageTone(client.stageLabel)}>{client.stageLabel}</TaxPill>
                     <p className="tax-muted">{client.stage} of 10</p>
                   </td>
                   <td>
@@ -183,7 +186,7 @@ export function GlossaryView() {
           <article key={form.key} className="tax-card tax-glossary-card">
             <div className="tax-card-head">
               <h2>{form.name}</h2>
-              <span className={`tax-tag tax-tag-${form.category.toLowerCase()}`}>{form.category}</span>
+              <TaxPill tone={form.category === "Payroll" ? "wait" : form.category === "State" ? "review" : "navy"}>{form.category}</TaxPill>
             </div>
             <p className="tax-muted">{form.title}</p>
             <p><strong>What it is: </strong>{form.what}</p>

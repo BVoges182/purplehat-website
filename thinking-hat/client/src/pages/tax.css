@@ -294,16 +294,17 @@
 }
 
 .tax-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .tax-check input {
   width: 18px;
   height: 18px;
-  margin-top: 2px;
+  margin: 0;
   accent-color: #1F3864;
 }
 
@@ -381,6 +382,26 @@
   align-items: start;
   min-width: 0;
 }
+
+.tax-forms {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.tax-forms > .tax-card,
+.tax-forms .tax-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tax-forms .tax-table {
+  min-width: 0;
+}
+
+
 
 .tax-need {
   display: flex;
@@ -557,6 +578,18 @@
   padding: 12px 14px;
 }
 
+.tax-clickup-banner {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid #D9DEE6;
+  background: #F7F9FB;
+  color: #5C6B7E;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
 .tax-files {
   margin: 0 0 12px;
   padding-left: 18px;
@@ -620,6 +653,16 @@
   .tax-glossary-tools,
   .tax-member,
   .tax-clickup-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tax-clickup-banner {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1100px) {
+  .tax-forms {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -866,7 +909,12 @@
 }
 
 .tax-table-wide {
-  min-width: 760px;
+  min-width: 1098px;
+}
+
+.tax-table-wide th,
+.tax-table-wide td {
+  padding: 8px 5px;
 }
 
 .tax-table-wide th:first-child,
@@ -883,23 +931,131 @@
   background: #F4F7FB;
 }
 
-.tax-clickup-add,
-.tax-clickup-chip {
-  min-height: 44px;
-  max-width: 12.5rem;
-  border: 1px solid #1F3864;
-  background: #fff;
-  color: #1F3864;
-  padding: 6px 10px;
-  font: inherit;
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
+.tax-pill-ui {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid #C9D1DC;
+  background: #F1F4F8;
+  color: #5C6B7E;
+  font-family: "Barlow", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  border-radius: 0;
+}
+
+button.tax-pill-ui {
   cursor: pointer;
 }
 
+.tax-pill-ui.is-idle { color: #5C6B7E; background: #F1F4F8; border-color: #C9D1DC; }
+.tax-pill-ui.is-collect { color: #1D4E89; background: #E8F0FA; border-color: #1D4E89; }
+.tax-pill-ui.is-wait { color: #8A5A12; background: #FDF3E1; border-color: #B7791F; }
+.tax-pill-ui.is-received { color: #1E7F4F; background: #E8F5EE; border-color: #1E7F4F; }
+.tax-pill-ui.is-done { color: #FFFFFF; background: #1E7F4F; border-color: #1E7F4F; }
+.tax-pill-ui.is-na { color: #6B7789; background: #F7F9FB; border-color: #D9DEE6; }
+.tax-pill-ui.is-overdue { color: #B42318; background: #FDECEA; border-color: #B42318; }
+.tax-pill-ui.is-review { color: #0E7C7B; background: #E3F2F1; border-color: #0E7C7B; }
+.tax-pill-ui.is-books { color: #fff; background: #1B365D; border-color: #1B365D; }
+.tax-pill-ui.is-ask { color: #fff; background: #0E7C7B; border-color: #0E7C7B; }
+.tax-pill-ui.is-files { color: #1B365D; background: #EEF2F7; border-color: #1B365D; }
+.tax-pill-ui.is-navy { color: #1F3864; background: #fff; border-color: #1F3864; }
+.tax-pill-ui.is-manual { color: #8A5A12; background: #FFFFFF; border-color: #B7791F; font-size: 10.5px; }
+.tax-pill-ui.is-count { color: #5C6B7E; background: #F1F4F8; border-color: #D9DEE6; }
+
+.tax-caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 6px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+}
+
+.tax-status-menu {
+  position: fixed;
+  z-index: 50;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #1F3864;
+  min-width: 180px;
+}
+
+.tax-status-menu button {
+  display: flex;
+  width: 100%;
+  margin: 4px 0;
+  text-align: left;
+}
+
+.tax-status-menu button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tax-nowrap {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tax-clickup-add,
 .tax-clickup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  border: 1px solid #7B68EE;
+  background: #fff;
+  color: #7B68EE;
+  padding: 2px 8px;
+  font-family: "Barlow", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.tax-clickup-add:hover,
+.tax-clickup-chip:hover {
+  background: #F1EFFD;
+}
+
+.tax-clickup-chip {
+  color: #5B4BC4;
+  background: #F1EFFD;
+  border-color: #7B68EE;
+}
+
+.tax-clickup-faces {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tax-clickup-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #1B365D;
+  color: #fff;
+  font-size: 10px;
   font-weight: 700;
+  line-height: 1;
 }
 
 .tax-clickup-add:disabled,
@@ -979,10 +1135,17 @@
 }
 
 .tax-status-pick {
-  display: flex;
-  flex-wrap: wrap;
+  display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
+  vertical-align: middle;
+}
+
+.tax-status-pick .tax-link {
+  min-height: 0;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tax-select {
@@ -1013,17 +1176,20 @@
 }
 
 .tax-review {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
   gap: 8px;
 }
 
 .tax-review-box {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-height: 44px;
+  gap: 2px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tax-figures th:not(:first-child),

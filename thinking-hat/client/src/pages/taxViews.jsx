@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "../components/ui";
+import { TaxPill, statusTone } from "./taxPills";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[char]));
@@ -20,7 +21,7 @@ function FigureTable({ columns, rows }) {
               <td>
                 {row.label}
                 {row.placeholder ? <span className="tax-flag">{row.placeholder}</span> : null}
-                {row.dummy ? <span className="tax-tag">Dummy</span> : null}
+                {row.dummy ? <TaxPill tone="idle">Dummy</TaxPill> : null}
                 {row.note ? <p className="tax-note">{row.note}</p> : null}
               </td>
               {row.values.map((value, valueIndex) => (
@@ -147,7 +148,7 @@ function Signoff({ review, busy, onToggle }) {
           <span>{slot.label}</span>
         </label>
       ))}
-      <span className="tax-muted">{review.done} of {review.total}</span>
+      <TaxPill tone="count">{review.done} of {review.total}</TaxPill>
     </div>
   );
 }
@@ -158,9 +159,9 @@ export function FormsView({ engagement, busy, onOpenDoc, onSignoff }) {
   if (!form) return null;
   return (
     <div>
-      <p className="tax-kicker">Dummy - draft. Nothing is filed from this tab.</p>
+      <p><TaxPill tone="idle">Dummy - draft</TaxPill> Nothing is filed from this tab.</p>
       <h1>Forms - tax year {engagement.taxYear}</h1>
-      <div className="tax-split">
+      <div className="tax-forms">
         <section className="tax-card">
           <h2>Form list</h2>
           <div className="tax-scroll">
@@ -180,8 +181,8 @@ export function FormsView({ engagement, busy, onOpenDoc, onSignoff }) {
                       <button type="button" className="tax-link" onClick={() => setKey(item.key)}>{item.name}</button>
                     </td>
                     <td>{item.who}</td>
-                    <td>{item.dueLabel}</td>
-                    <td><span className={item.state === "waiting" ? "tax-status tax-status-waiting" : "tax-status"}>{item.status}</span></td>
+                    <td className="tax-nowrap">{item.dueLabel}</td>
+                    <td className="tax-nowrap"><TaxPill tone={statusTone(item.status)}>{item.status}</TaxPill></td>
                   </tr>
                 ))}
               </tbody>
@@ -189,7 +190,7 @@ export function FormsView({ engagement, busy, onOpenDoc, onSignoff }) {
           </div>
         </section>
         <section className="tax-card">
-          <p className="tax-doc-banner">{form.mark}</p>
+          <p className="tax-doc-banner"><TaxPill tone="idle">{form.mark}</TaxPill></p>
           <h2>{form.name}</h2>
           <p className="tax-muted">{form.who}. Due {form.dueLabel}. {form.status}.</p>
           {form.waiting ? <p className="tax-flag">{form.waiting}</p> : null}
@@ -239,7 +240,7 @@ export function EmailsView({ engagement, busy, readOnly, onOpenDoc, onSave, onSe
                 <button type="button" className={item.key === message.key ? "tax-mail is-active" : "tax-mail"} onClick={() => setKey(item.key)}>
                   <span className="tax-mail-top">
                     <span>{item.sentLabel || "Draft"}</span>
-                    <span className="tax-tag">{item.status}</span>
+                    <TaxPill tone={statusTone(item.status)}>{item.status}</TaxPill>
                   </span>
                   <strong>{item.subject}</strong>
                   <span className="tax-muted">{item.direction}. {item.fromName} to {item.toName}</span>
@@ -251,7 +252,7 @@ export function EmailsView({ engagement, busy, readOnly, onOpenDoc, onSave, onSe
           </ul>
         </section>
         <section className="tax-card">
-          <p className="tax-kicker">{message.status} - {message.direction}</p>
+          <p><TaxPill tone={statusTone(message.status)}>{message.status}</TaxPill> <span className="tax-muted">{message.direction}</span></p>
           <h2>{message.subject}</h2>
           <p className="tax-muted">From {message.fromName} to {message.toName}. {message.sentLabel || "Not sent"}.</p>
           {message.attachments.map((file) => (

@@ -2,7 +2,7 @@
 // Figures are the ones in the 16 DEC 2026 build prompt, which came from the sheet.
 // A figure that was not in that prompt is the word "Dummy", not a made-up number.
 
-export const ITEM_STATUSES = ["Not started", "Collecting", "Waiting on client", "Received", "Not applicable"];
+export const ITEM_STATUSES = ["Not started", "Collecting", "Waiting on client", "Received", "Completed", "Not applicable"];
 export const FILING_STATUSES = ["Not started", "Collecting", "Waiting on client", "Waiting on W-9s", "Filed", "Not applicable"];
 export const REVIEWERS = [
   { key: "ben", label: "Ben" },

@@ -5,6 +5,7 @@ import { Alert, Button } from "../components/ui";
 import { ComputationView, DocumentModal, EmailsView, FormsView } from "./taxViews";
 import { ClientForm, DashboardView, GlossaryView } from "./taxFirmViews";
 import { ClickUpPanel } from "./taxClickupPanel";
+import { StatusPick, TaxPill } from "./taxPills";
 import "./tax.css";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.doc,.docx,.txt,.heic";
@@ -389,6 +390,7 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
             <p className="tax-figure">{progress.percent}%</p>
             <div className="tax-meter" aria-hidden="true"><span style={{ width: `${progress.percent}%` }} /></div>
             <p>{progress.received} of {progress.total} items received</p>
+            <p>{progress.completed || 0} of {progress.total} completed</p>
             <p className="tax-muted">{progress.fromSystem} from our system, {progress.fromClient} from the client - {progress.outstanding} outstanding, {progress.overdue} overdue</p>
           </div>
           <div>
@@ -463,12 +465,13 @@ function Planner({ engagement, busy, onPreview, onEmail, onTick, onStatus, onRes
         <div className="tax-card-head">
           <h2>Information checklist</h2>
           <div className="tax-legend">
-            <span className="tax-tag">Existing = pulled from QuickBooks</span>
-            <span className="tax-tag tax-tag-request">Request = ask the client</span>
+            <TaxPill tone="books" title="Already in our system - pulled from QuickBooks">QuickBooks</TaxPill>
+            <TaxPill tone="ask" title="We need to ask the client for this">Ask client</TaxPill>
+            <TaxPill tone="files" title="Already held by FinTeam">FinTeam files</TaxPill>
           </div>
         </div>
         {engagement.clickup && !engagement.clickup.connected ? (
-          <p className="tax-notice">ClickUp connection not set up yet - tasks are saved here only.</p>
+          <p className="tax-clickup-banner">ClickUp connection not set up yet - tasks are saved here only.</p>
         ) : null}
         <ChecklistTable
           title={`Already in our system - ${engagement.existing.ticked} of ${engagement.existing.total} received`}
@@ -550,20 +553,25 @@ function ChecklistTable({ title, items, statuses, busy, activeId, onTick, onStat
                 ) : null}
               </td>
               <td>{item.neededFor}</td>
-              <td><span className={item.sourceKind === "request" ? "tax-tag tax-tag-request" : "tax-tag"}>{item.sourceKind === "request" ? "Request" : "Existing"}</span></td>
-              <td>{item.overdue ? <span className="tax-status tax-overdue">{item.fromLabel}</span> : item.fromLabel}</td>
               <td>
+                <TaxPill tone={item.sourceTag?.key || (item.sourceKind === "request" ? "ask" : "books")} title={item.sourceTag?.title}>
+                  {item.sourceTag?.label || (item.sourceKind === "request" ? "Ask client" : "QuickBooks")}
+                </TaxPill>
+              </td>
+              <td>{item.overdue ? <TaxPill tone="overdue">{item.fromLabel}</TaxPill> : item.fromLabel}</td>
+              <td className="tax-nowrap">
                 <StatusPick
                   value={item.status}
                   options={statuses}
                   manual={item.statusManual}
                   busy={busy}
+                  canComplete={item.review.done === item.review.total}
                   label={`Status for ${item.name}`}
                   onChange={(status) => onStatus(item, status)}
                   onReset={() => onResetStatus(item)}
                 />
               </td>
-              <td>
+              <td className="tax-nowrap">
                 <label className="tax-check">
                   <input
                     type="checkbox"
@@ -575,7 +583,7 @@ function ChecklistTable({ title, items, statuses, busy, activeId, onTick, onStat
                   <span>{item.receivedLabel || "Not yet"}</span>
                 </label>
               </td>
-              <td>
+              <td className="tax-nowrap">
                 <div className="tax-review">
                   {item.review.slots.map((slot) => (
                     <label key={slot.key} className="tax-review-box" title={slot.title || slot.label}>
@@ -589,17 +597,23 @@ function ChecklistTable({ title, items, statuses, busy, activeId, onTick, onStat
                       <span>{slot.label}</span>
                     </label>
                   ))}
-                  <span className="tax-muted">{item.review.done} of {item.review.total}</span>
+                  <TaxPill tone="count">{item.review.done} of {item.review.total}</TaxPill>
                 </div>
               </td>
-              <td>
+              <td className="tax-nowrap">
                 {item.ticked ? (
                   <Button type="button" variant="quiet" className="!min-h-11 !px-3" disabled={busy} onClick={() => onView(item)}>View</Button>
                 ) : null}
               </td>
-              <td>
+              <td className="tax-nowrap">
                 {item.clickup ? (
-                  <button type="button" className="tax-clickup-chip" disabled={busy} onClick={() => onClickUp(item)}>{item.clickup.chip}</button>
+                  <button type="button" className="tax-clickup-chip" disabled={busy} aria-label={item.clickup.chip} onClick={() => onClickUp(item)}>
+                    <span className="tax-clickup-faces" aria-hidden="true">
+                      {item.clickup.assigneeLabels.map((name) => <span key={name} className="tax-clickup-face">{name.slice(0, 1).toUpperCase()}</span>)}
+                    </span>
+                    <span>{item.clickup.assigneeLabels.join(", ")}</span>
+                    <span>{item.clickup.chipStatus}</span>
+                  </button>
                 ) : (
                   <button type="button" className="tax-clickup-add" disabled={busy} aria-label={`Add ClickUp task for ${item.name}`} onClick={() => onClickUp(item)}>+ ClickUp task</button>
                 )}
@@ -608,22 +622,6 @@ function ChecklistTable({ title, items, statuses, busy, activeId, onTick, onStat
           ))}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-function StatusPick({ value, options, manual, busy, label, onChange, onReset }) {
-  return (
-    <div className="tax-status-pick">
-      <select className="tax-select" aria-label={label} value={value} disabled={busy} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
-      {manual ? (
-        <>
-          <span className="tax-tag">Manual</span>
-          <button type="button" className="tax-link" disabled={busy} onClick={onReset}>Reset to automatic</button>
-        </>
-      ) : null}
     </div>
   );
 }
@@ -688,7 +686,7 @@ function Portal({ engagement, busy, onUploadItem, onUploadFiles }) {
             {have.featured.map((row) => (
               <div key={row.key} className="tax-have-row">
                 <p><span className="tax-tick" aria-hidden="true">✓ </span>{row.label}</p>
-                <span>{row.status}</span>
+                <TaxPill tone="received">{row.status}</TaxPill>
               </div>
             ))}
             {have.more.length ? (
@@ -699,7 +697,7 @@ function Portal({ engagement, busy, onUploadItem, onUploadFiles }) {
             {showMore ? have.more.map((row) => (
               <div key={row.key} className="tax-have-row">
                 <p><span className="tax-tick" aria-hidden="true">✓ </span>{row.label}</p>
-                <span>{row.status}</span>
+                <TaxPill tone="received">{row.status}</TaxPill>
               </div>
             )) : null}
           </section>

@@ -176,7 +176,16 @@ test("status, review order, reminder draft, and documents stay on this demo retu
     const pnl = pack.existing.items.find((item) => item.sheetNo === 1);
     const w9 = pack.requests.items.find((item) => item.sheetNo === 17);
     const loan = pack.requests.items.find((item) => item.sheetNo === 13);
-    assert.equal(pnl.status, "Received");
+    assert.equal(pnl.status, "Completed");
+    assert.equal(pnl.statusManual, false);
+    assert.equal(pnl.sourceTag.label, "QuickBooks");
+    assert.equal(pnl.sourceTag.title, "Already in our system - pulled from QuickBooks");
+    const prior = pack.existing.items.find((item) => item.sheetNo === 10);
+    assert.equal(prior.status, "Completed");
+    assert.equal(prior.sourceTag.label, "FinTeam files");
+    assert.equal(prior.sourceTag.title, "Already held by FinTeam");
+    assert.equal(w9.sourceTag.label, "Ask client");
+    assert.equal(w9.sourceTag.title, "We need to ask the client for this");
     assert.equal(pnl.docKey, "pnl");
     assert.equal(w9.status, "Waiting on client");
     assert.equal(loan.status, "Collecting");
@@ -205,6 +214,19 @@ test("status, review order, reminder draft, and documents stay on this demo retu
     assert.equal(drake.status, 400);
     const mone = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "mone", ticked: true, stamp: "2027-01-18T09:10" });
     assert.equal(mone.engagement.existing.items.find((item) => item.id === pnl.id).review.done, 2);
+    assert.equal(mone.engagement.existing.items.find((item) => item.id === pnl.id).status, "Received");
+    const signed = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "drake", ticked: true, stamp: "2027-01-18T09:15" });
+    const signedRow = signed.engagement.existing.items.find((item) => item.id === pnl.id);
+    assert.equal(signedRow.review.done, 3);
+    assert.equal(signedRow.status, "Completed");
+    assert.equal(signedRow.statusManual, false);
+    const unsigned = setItemReview(database, { actor: admin, itemId: pnl.id, slot: "drake", ticked: false, stamp: "2027-01-18T09:20" });
+    const unsignedRow = unsigned.engagement.existing.items.find((item) => item.id === pnl.id);
+    assert.equal(unsignedRow.review.done, 2);
+    assert.equal(unsignedRow.status, "Received");
+    const locked = setItemStatus(database, { actor: admin, itemId: loan.id, status: "Completed", today: "2027-01-18" });
+    assert.equal(locked.status, 400);
+    assert.equal(locked.error, "Needs Ben, Moné and Drake sign-off.");
 
     const formEarly = setFormSignoff(database, { actor: admin, formKey: "1065", slot: "drake", ticked: true, stamp: "2027-01-18T10:00" });
     assert.equal(formEarly.status, 400);
@@ -249,6 +271,7 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(firm.tiles.items.done, 46);
     assert.equal(firm.tiles.items.total, 73);
     assert.equal(firm.tiles.items.percent, 63);
+    assert.equal(firm.tiles.items.completed, 19);
     assert.equal(firm.tiles.inReview.count, 1);
     assert.equal(firm.tiles.inReview.detail, "Lena Hart Consulting");
     assert.equal(firm.tiles.filed.count, 0);
@@ -259,6 +282,7 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(purple.progress.received, 14);
     assert.equal(purple.progress.total, 28);
     assert.equal(purple.progress.percent, 50);
+    assert.equal(purple.progress.completed, 3);
     assert.equal(purple.reviews.ben, 14);
     assert.equal(purple.reviews.mone, 6);
     assert.equal(purple.reviews.drake, 3);
@@ -268,6 +292,7 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(purple.nextDue.detail, "Payroll filings, 941 Q4 / 940 / W-2");
     assert.equal(sea.progress.received, 15);
     assert.equal(sea.progress.total, 25);
+    assert.equal(sea.progress.completed, 7);
     assert.equal(sea.stage, 4);
     assert.equal(sea.overdue, 1);
     assert.equal(sea.reviews.ben, 12);
@@ -275,6 +300,7 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(sea.reviews.drake, 7);
     assert.equal(sea.nextDue.date, "15 MAR 2027");
     assert.equal(lena.progress.received, 17);
+    assert.equal(lena.progress.completed, 9);
     assert.equal(lena.stage, 7);
     assert.equal(lena.overdue, 0);
     assert.equal(lena.reviews.ben, 17);
@@ -306,6 +332,7 @@ test("firm dashboard is live across three clients and a client cannot see the ot
     assert.equal(marked.firm.clients.find((row) => row.clientKey === "purple-hat").progress.total, 27);
     assert.equal(marked.engagement.progress.total, 27);
     assert.equal(marked.engagement.progress.received, 14);
+    assert.equal(marked.engagement.progress.completed, 3);
 
     const kept = setEngagementStage(database, { actor: { ...admin, engagementId: sea.id }, stage: 6 });
     assert.equal(kept.engagement.stage, 6);

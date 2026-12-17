@@ -859,11 +859,32 @@ function reviewSlots(row, received) {
   });
 }
 
+function reviewsAreComplete(row) {
+  return Boolean(row.review_ben_at && row.review_mone_at && row.review_drake_at);
+}
+
+function sourceTagFor(row) {
+  const label = String(row.source_label || "");
+  if (row.source_kind !== "existing") {
+    return { key: "ask", label: "Ask client", title: "We need to ask the client for this" };
+  }
+  if (/quickbooks/i.test(label)) {
+    return { key: "books", label: "QuickBooks", title: "Already in our system - pulled from QuickBooks" };
+  }
+  return { key: "files", label: "FinTeam files", title: "Already held by FinTeam" };
+}
+
 function presentItem(row, uploads, asOf, reminderSent) {
   const ticked = Boolean(row.ticked);
-  const manual = Boolean(row.status_manual) && Boolean(row.status_override);
-  const status = manual ? row.status_override : automaticItemStatus(row, asOf, reminderSent);
-  const overdue = status !== "Not applicable" && Boolean(row.due_on) && row.due_on < asOf && !ticked;
+  const qualified = ticked && reviewsAreComplete(row);
+  const storedManual = Boolean(row.status_manual) && Boolean(row.status_override) && row.status_override !== "Completed";
+  let status = storedManual ? row.status_override : automaticItemStatus(row, asOf, reminderSent);
+  let manual = storedManual;
+  if (qualified) {
+    status = "Completed";
+    manual = false;
+  }
+  const overdue = status !== "Not applicable" && status !== "Completed" && Boolean(row.due_on) && row.due_on < asOf && !ticked;
   const slots = reviewSlots(row, ticked);
   return {
     id: Number(row.id),
@@ -892,6 +913,7 @@ function presentItem(row, uploads, asOf, reminderSent) {
     docKey: row.doc_key || "",
     status,
     statusManual: manual,
+    sourceTag: sourceTagFor(row),
     remindInclude: Number(row.remind_include) !== 0,
     reminderGroup: reminderGroupForSheet(row.sheet_no),
     review: {
@@ -1109,6 +1131,7 @@ function progressFromItems(items) {
     overdue: outstanding.filter((item) => item.overdue).length,
     fromSystem: received.filter((item) => item.sourceKind === "existing").length,
     fromClient: received.filter((item) => item.sourceKind !== "existing").length,
+    completed: applicable.filter((item) => item.status === "Completed").length,
     reviews,
   };
 }
@@ -1353,6 +1376,9 @@ export function setItemStatus(database, { actor, itemId, status, reset, today })
     return result(database, actor, 200, { engagementId: Number(row.id), message: "Status reset to automatic." });
   }
   if (!ITEM_STATUSES.includes(status)) return { status: 400, error: "Choose a status from the list." };
+  if (status === "Completed" && !(row.ticked && reviewsAreComplete(row))) {
+    return { status: 400, error: "Needs Ben, Moné and Drake sign-off." };
+  }
   database.prepare("UPDATE tax_items SET status_manual = 1, status_override = ? WHERE id = ?").run(status, itemId);
   if (status === "Received") {
     database.prepare(
@@ -1384,6 +1410,7 @@ export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) 
       return { status: 400, error: `${reviewer.label} can tick only after ${previous.label}.` };
     }
   }
+  const wasComplete = reviewsAreComplete(row);
   const names = ticked ? [reviewer] : REVIEWERS.slice(index);
   for (const person of names) {
     database.prepare(`UPDATE tax_items SET review_${person.key}_at = ?, review_${person.key}_by = ? WHERE id = ?`).run(
@@ -1391,6 +1418,9 @@ export function setItemReview(database, { actor, itemId, slot, ticked, stamp }) 
       ticked && person.key === reviewer.key ? actorName(actor) : "",
       itemId,
     );
+  }
+  if (wasComplete && !ticked) {
+    database.prepare("UPDATE tax_items SET status_manual = 0, status_override = '' WHERE id = ?").run(itemId);
   }
   return result(database, actor, 200, { engagementId: Number(row.id), message: "Review saved." });
 }
@@ -1654,7 +1684,12 @@ export function loadFirm(database) {
         detail: active === clients.length ? `All active for ${TAX_YEAR}` : `${active} active for ${TAX_YEAR}`,
       },
       returns: returnBreakdown(filings),
-      items: { done: received, total, percent: total ? Math.round((received / total) * 100) : 0 },
+      items: {
+        done: received,
+        total,
+        percent: total ? Math.round((received / total) * 100) : 0,
+        completed: clients.reduce((sum, client) => sum + client.progress.completed, 0),
+      },
       inReview: { count: inReview.length, detail: inReview.map((client) => client.name).join(", ") || "None" },
       filed: { count: filed.length, detail: filed.length ? filed.map((client) => client.name).join(", ") : "None filed yet" },
       overdue: {
@@ -1700,6 +1735,7 @@ function summarizeClient(database, engagement) {
       received: got.length,
       total,
       percent: total ? Math.round((got.length / total) * 100) : 0,
+      completed: applicable.filter((row) => Number(row.ticked) && reviewsAreComplete(row)).length,
     },
     nextDue: next ? { date: formatTaxDate(next.due_date), detail: dashboardDueDetail(next) } : null,
     outstanding: open.length,
